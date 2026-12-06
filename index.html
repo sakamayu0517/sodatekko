@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#ffcf6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="そだてっこ">
+<title>みんなで そだてっこ</title>
+<style>
+  :root{
+    --bg:#fff7e6; --card:#ffffff; --ink:#4a3b2a; --sub:#8a7560;
+    --main:#ff9f43; --main-dark:#e67e22; --green:#4caf50; --red:#e53935;
+    --blue:#1e88e5; --yellow:#fbc02d; --line:#f0e0c8; --shadow:0 4px 0 rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","BIZ UDPGothic","Meiryo",system-ui,sans-serif;
+    -webkit-user-select:none; user-select:none; overscroll-behavior:none;
+  }
+  .app{max-width:480px; margin:0 auto; min-height:100%; padding:12px 14px 40px;}
+  .screen{display:none;} .screen.show{display:block; animation:fade .25s;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  h1{font-size:22px; margin:6px 0 10px; text-align:center;}
+  h2{font-size:18px; margin:8px 0 10px;}
+  .card{background:var(--card); border-radius:20px; padding:14px; box-shadow:var(--shadow); margin-bottom:12px;}
+  .btn{
+    display:block; width:100%; border:none; border-radius:18px; padding:14px 10px; margin:8px 0;
+    font:inherit; font-size:18px; font-weight:bold; color:#fff; background:var(--main);
+    box-shadow:0 5px 0 var(--main-dark); cursor:pointer; transition:transform .05s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--main-dark);}
+  .btn.green{background:var(--green); box-shadow:0 5px 0 #2e7d32;}
+  .btn.blue{background:var(--blue); box-shadow:0 5px 0 #1565c0;}
+  .btn.gray{background:#b0a594; box-shadow:0 5px 0 #8d8272;}
+  .btn:disabled{opacity:.45;}
+  .row{display:flex; gap:8px;} .row > *{flex:1;}
+  input[type=text],input[type=password]{
+    width:100%; font:inherit; font-size:20px; padding:12px; border-radius:14px;
+    border:3px solid var(--line); background:#fffdf8; color:var(--ink); -webkit-user-select:text; user-select:text;
+  }
+  .muted{color:var(--sub); font-size:14px;}
+  .center{text-align:center;}
+
+  /* ヘッダー */
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .chip{background:#fff; border-radius:999px; padding:6px 12px; box-shadow:var(--shadow); font-weight:bold; font-size:15px; border:none; font-family:inherit; color:var(--ink);}
+  .food{font-size:18px;}
+
+  /* そだてる こ */
+  .stage{
+    position:relative; height:260px; border-radius:24px; overflow:hidden;
+    background:linear-gradient(#bfe8ff 0%, #e6f7ff 60%, #a8d98a 60%, #8cc96b 100%);
+    box-shadow:var(--shadow); margin-bottom:10px;
+  }
+  .stage.plant{background:linear-gradient(#ffe9c2 0%, #fff4dc 62%, #c9a37a 62%, #b48a5e 100%);}
+  .pet{
+    position:absolute; left:50%; bottom:58px; transform:translateX(-50%);
+    line-height:1; cursor:pointer; text-align:center;
+  }
+  .pet .body{display:inline-block; animation:breathe 2.4s ease-in-out infinite; transform-origin:50% 100%;}
+  .pet.jump .body{animation:jump .5s;}
+  @keyframes breathe{0%,100%{transform:scale(1,1)} 50%{transform:scale(1.04,.96)}}
+  @keyframes jump{0%{transform:translateY(0)} 40%{transform:translateY(-40px) scale(1.1)} 100%{transform:translateY(0)}}
+  .egg .body{animation:wobble 1.6s ease-in-out infinite;}
+  @keyframes wobble{0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)}}
+  .pot{position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:110px; height:56px;
+    background:#d9714e; clip-path:polygon(0 0,100% 0,85% 100%,15% 100%); }
+  .pot::before{content:""; position:absolute; left:0; right:0; top:0; height:12px; background:#c35f3e;}
+  .seed{display:inline-block; width:22px; height:16px; border-radius:50%; background:#7a5230; margin-bottom:-2px;}
+  .sparkle{position:absolute; font-size:26px; animation:twinkle 1.5s infinite;}
+  @keyframes twinkle{0%,100%{opacity:.2; transform:scale(.8)} 50%{opacity:1; transform:scale(1.2)}}
+  .bubble{
+    position:absolute; left:50%; top:14px; transform:translateX(-50%);
+    background:#fff; border-radius:16px; padding:8px 14px; font-weight:bold; white-space:nowrap;
+    box-shadow:var(--shadow); font-size:16px;
+  }
+  .bubble::after{content:""; position:absolute; left:50%; bottom:-10px; margin-left:-8px; border:8px solid transparent; border-top-color:#fff;}
+  .petname{position:absolute; left:12px; bottom:10px; background:rgba(255,255,255,.85); border-radius:12px; padding:4px 10px; font-weight:bold;}
+  .petstage{position:absolute; right:12px; bottom:10px; background:rgba(255,255,255,.85); border-radius:12px; padding:4px 10px; font-size:14px;}
+  .floaty{position:absolute; left:50%; bottom:150px; font-size:34px; animation:floaty 1s forwards; pointer-events:none;}
+  @keyframes floaty{from{opacity:1; transform:translate(-50%,0)} to{opacity:0; transform:translate(-50%,-70px)}}
+
+  .meter{margin:6px 0;}
+  .meter .label{display:flex; justify-content:space-between; font-size:14px; font-weight:bold;}
+  .bar{height:16px; border-radius:999px; background:#f3e6d3; overflow:hidden;}
+  .bar > div{height:100%; border-radius:999px; transition:width .5s;}
+  .bar.exp > div{background:linear-gradient(90deg,#ffd54f,#ff9f43);}
+  .bar.full > div{background:linear-gradient(90deg,#ff8a80,#ff5252);}
+
+  .log{list-style:none; padding:0; margin:0; font-size:14px;}
+  .log li{padding:7px 0; border-bottom:1px dashed var(--line);}
+  .log .who{font-weight:bold;}
+  .log .time{color:var(--sub); font-size:12px; margin-left:4px;}
+
+  /* えらぶ */
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .pick{background:#fff; border:3px solid var(--line); border-radius:18px; padding:10px 4px; text-align:center; cursor:pointer; font-family:inherit; color:var(--ink); font-size:14px; font-weight:bold;}
+  .pick .e{font-size:44px; display:block; line-height:1.2;}
+  .pick.sel{border-color:var(--main); background:#fff1de;}
+
+  /* のうトレ えらび */
+  .gamecard{display:flex; align-items:center; gap:12px; background:#fff; border-radius:20px; padding:14px; box-shadow:var(--shadow); margin-bottom:10px; cursor:pointer; border:3px solid transparent;}
+  .gamecard:active{border-color:var(--main);}
+  .gamecard .icon{font-size:42px;}
+  .gamecard .t{font-weight:bold; font-size:18px;}
+  .levels{display:flex; gap:6px; margin-bottom:12px;}
+  .levels button{flex:1; border:3px solid var(--line); background:#fff; border-radius:14px; padding:10px 2px; font:inherit; font-weight:bold; font-size:15px; color:var(--ink);}
+  .levels button.sel{border-color:var(--main); background:#fff1de;}
+
+  /* プレイ */
+  .playhead{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .close{border:none; background:#fff; border-radius:50%; width:44px; height:44px; font-size:22px; box-shadow:var(--shadow); color:var(--ink);}
+  .info{font-weight:bold; font-size:17px; background:#fff; border-radius:999px; padding:6px 14px; box-shadow:var(--shadow);}
+  .howto{text-align:center; font-weight:bold; font-size:17px; margin:6px 0 10px;}
+  #area{position:relative;}
+
+  .numgrid{display:grid; gap:8px; margin:0 auto;}
+  .numbtn{aspect-ratio:1; border:none; border-radius:18px; background:#fff; font:inherit; font-weight:bold; color:var(--ink); box-shadow:0 5px 0 #e6d3b8;}
+  .numbtn.done{background:#c8e6c9; box-shadow:none; color:#81c784; transform:scale(.9);}
+  .numbtn.empty{visibility:hidden;}
+  .shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)}}
+
+  .question{background:#fff; border-radius:24px; height:170px; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); margin-bottom:10px; position:relative;}
+  .question .word{font-size:64px; font-weight:bold;}
+  .question .dot{width:110px; height:110px; border-radius:50%;}
+  .question .ask{position:absolute; top:8px; left:0; right:0; text-align:center; font-weight:bold; color:var(--sub);}
+  .answers{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .ans{height:76px; border:none; border-radius:18px; font:inherit; font-size:24px; font-weight:bold; background:#fff; color:var(--ink); box-shadow:0 5px 0 #e6d3b8; display:flex; align-items:center; justify-content:center; gap:8px;}
+  .ans .sw{width:34px; height:34px; border-radius:50%; display:inline-block;}
+  .ans.swonly .sw{width:52px; height:52px;}
+  .progress{height:10px; border-radius:999px; background:#f3e6d3; overflow:hidden; margin-bottom:10px;}
+  .progress > div{height:100%; background:var(--main); transition:width .1s linear;}
+
+  .popfield{position:relative; margin:0 auto; background:linear-gradient(#e8f6ff,#fdfdff); border-radius:16px; overflow:hidden; box-shadow:var(--shadow);}
+  .blk{position:absolute; border-radius:8px; transition:top .08s linear; display:flex; align-items:center; justify-content:center; font-size:20px;}
+  .blk.wall{background:repeating-linear-gradient(45deg,#8d6e63,#8d6e63 6px,#795548 6px,#795548 12px); border-radius:4px;}
+  .blk.red{background:#ef5350; box-shadow:inset 0 -5px 0 #c62828; cursor:pointer;}
+  .blk.gray{background:#bdbdbd; box-shadow:inset 0 -5px 0 #9e9e9e; cursor:pointer;}
+  .blk.green{background:#66bb6a; box-shadow:inset 0 -5px 0 #388e3c;}
+  .blk.popping{transition:transform .18s, opacity .18s; transform:scale(1.3); opacity:0;}
+  .legend{display:flex; justify-content:center; gap:12px; font-size:14px; margin:8px 0; flex-wrap:wrap;}
+  .legend span::before{content:""; display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:4px; vertical-align:-2px; background:var(--c);}
+
+  /* けっか */
+  .overlay{position:fixed; inset:0; background:rgba(60,40,20,.45); display:none; align-items:center; justify-content:center; z-index:50; padding:20px;}
+  .overlay.show{display:flex;}
+  .result{background:#fff; border-radius:26px; padding:22px; width:100%; max-width:360px; text-align:center; animation:popin .3s;}
+  @keyframes popin{from{transform:scale(.7); opacity:0} to{transform:scale(1); opacity:1}}
+  .result .big{font-size:64px;}
+  .result .msg{font-size:22px; font-weight:bold; margin:6px 0 4px;}
+
+  .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#4a3b2a; color:#fff; padding:10px 18px; border-radius:999px; font-weight:bold; opacity:0; transition:opacity .3s; z-index:60; pointer-events:none; max-width:90%; text-align:center;}
+  .toast.show{opacity:1;}
+  .album{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .album .it{background:#fff; border-radius:16px; padding:10px 4px; text-align:center; box-shadow:var(--shadow); font-size:13px;}
+  .album .it .e{font-size:40px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- はじめての せってい -->
+  <section class="screen" id="s-setup">
+    <h1>🌱 みんなで そだてっこ 🐣</h1>
+    <div class="card">
+      <h2>なまえを おしえてね</h2>
+      <input type="text" id="in-name" maxlength="10" placeholder="れい：はるちゃん">
+      <div id="pass-box" style="margin-top:14px; display:none">
+        <h2>あいことば</h2>
+        <p class="muted">おうちの ひとに きいてね</p>
+        <input type="password" id="in-pass" maxlength="30" placeholder="あいことば">
+      </div>
+      <button class="btn" id="btn-setup">はじめる</button>
+      <p class="muted center" id="setup-msg"></p>
+    </div>
+  </section>
+
+  <!-- なにを そだてる？ -->
+  <section class="screen" id="s-choose">
+    <h1>なにを そだてる？</h1>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn" id="cat-animal">🐣 どうぶつ</button>
+      <button class="btn green" id="cat-plant">🌱 しょくぶつ</button>
+    </div>
+    <div class="card">
+      <div class="grid3" id="kinds"></div>
+    </div>
+    <div class="card">
+      <h2>なまえを つけてね</h2>
+      <input type="text" id="in-petname" maxlength="10" placeholder="れい：ぽち">
+      <button class="btn" id="btn-choose">これに きめた！</button>
+    </div>
+  </section>
+
+  <!-- ホーム -->
+  <section class="screen" id="s-home">
+    <div class="topbar">
+      <button class="chip" id="me-chip">👤 </button>
+      <span class="chip food" id="food-chip">🍙 × 0</span>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="card">
+      <div class="meter">
+        <div class="label"><span id="exp-label">せいちょう</span><span id="exp-num"></span></div>
+        <div class="bar exp"><div id="exp-bar" style="width:0"></div></div>
+      </div>
+      <div class="meter">
+        <div class="label"><span>おなか</span><span id="full-num"></span></div>
+        <div class="bar full"><div id="full-bar" style="width:0"></div></div>
+      </div>
+    </div>
+    <button class="btn" id="btn-feed">🍙 ごはんを あげる</button>
+    <button class="btn blue" id="btn-games">🧠 のうトレで ごはんを もらう</button>
+    <button class="btn green" id="btn-grad" style="display:none">🎓 そつぎょう</button>
+    <div class="card">
+      <h2>📣 みんなの ようす</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+    <button class="btn gray" id="btn-album">📖 ずかん</button>
+    <p class="muted center" id="mode-note"></p>
+  </section>
+
+  <!-- のうトレ えらび -->
+  <section class="screen" id="s-games">
+    <div class="playhead">
+      <button class="close" data-go="home">✕</button>
+      <span class="info">🧠 のうトレ</span>
+      <span style="width:44px"></span>
+    </div>
+    <p class="center" style="font-weight:bold">むずかしさ</p>
+    <div class="levels" id="levels">
+      <button data-lv="1">やさしい<br>🍙1</button>
+      <button data-lv="2">ふつう<br>🍙2</button>
+      <button data-lv="3">むずかしい<br>🍙3</button>
+    </div>
+    <div class="gamecard" data-game="num"><span class="icon">🔢</span><div><div class="t">すうじ じゅんばん タッチ</div><div class="muted">1から じゅんばんに タッチ！</div></div></div>
+    <div class="gamecard" data-game="color"><span class="icon">🎨</span><div><div class="t">いろと ことば</div><div class="muted">いろを よく みて こたえよう</div></div></div>
+    <div class="gamecard" data-game="pop"><span class="icon">🟥</span><div><div class="t">ポンポン おとし</div><div class="muted">あかを けして、みどりを まもろう</div></div></div>
+  </section>
+
+  <!-- プレイ -->
+  <section class="screen" id="s-play">
+    <div class="playhead">
+      <button class="close" id="btn-quit">✕</button>
+      <span class="info" id="play-info"></span>
+      <button class="close" id="btn-retry" title="やりなおし">↻</button>
+    </div>
+    <div class="howto" id="howto"></div>
+    <div id="area"></div>
+  </section>
+
+  <!-- ずかん -->
+  <section class="screen" id="s-album">
+    <div class="playhead">
+      <button class="close" data-go="home">✕</button>
+      <span class="info">📖 ずかん</span>
+      <span style="width:44px"></span>
+    </div>
+    <div class="album" id="album"></div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay"><div class="result" id="result"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   ⚙️ せってい（ここだけ書きかえればOK）
+   API_URL … Google Apps Script の「ウェブアプリURL」を入れると、
+             家族みんなで 1匹を共有できます。
+             空のままだと、この端末の中だけで遊べます（おためし用）。
+   ========================================================= */
+const CONFIG = {
+  API_URL: '',
+  REFRESH_SEC: 20,
+};
+
+/* ---------- そだてる こ の しゅるい ---------- */
+const KINDS = {
+  animal: [
+    {k:'dog', e:'🐶', n:'いぬ'}, {k:'cat', e:'🐱', n:'ねこ'}, {k:'rabbit', e:'🐰', n:'うさぎ'},
+    {k:'bear', e:'🐻', n:'くま'}, {k:'penguin', e:'🐧', n:'ぺんぎん'}, {k:'hamster', e:'🐹', n:'はむすたー'},
+  ],
+  plant: [
+    {k:'strawberry', e:'🍓', n:'いちご'}, {k:'tomato', e:'🍅', n:'とまと'}, {k:'sunflower', e:'🌻', n:'ひまわり'},
+    {k:'tulip', e:'🌷', n:'ちゅーりっぷ'}, {k:'grape', e:'🍇', n:'ぶどう'}, {k:'peach', e:'🍑', n:'もも'},
+  ],
+};
+const STAGE_NAMES = { animal:['たまご','あかちゃん','こども','おとな'], plant:['たね','め','つぼみ','みのり'] };
+const kindOf = (cat, k) => (KINDS[cat] || []).find(x => x.k === k) || {e:'❓', n:'?'};
+const foodIcon = cat => cat === 'plant' ? '💧' : '🍙';
+const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
+
+/* =========================================================
+   🧮 ルール（GAS 側の コード.gs にも 同じものが あります。
+      かえるときは 両方 かえてね）
+   ========================================================= */
+const GROW = { thresholds:[0, 30, 100, 250], feedExp:10, feedFull:25, decayPerHour:4 };
+GROW.max = GROW.thresholds[GROW.thresholds.length - 1];
+
+function initialState(){ return { pet:null, food:3, log:[], album:[] }; }
+function fullNow(pet, now){
+  return Math.max(0, Math.min(100, pet.full - (now - pet.fullAt) / 3600000 * GROW.decayPerHour));
+}
+function stageOf(exp){
+  let s = 0; GROW.thresholds.forEach((t, i) => { if (exp >= t) s = i; }); return s;
+}
+function applyAction(state, action, p, who, now){
+  const st = JSON.parse(JSON.stringify(state));
+  const log = msg => { st.log.unshift({t:now, who:who, msg:msg}); st.log = st.log.slice(0, 20); };
+  p = p || {};
+  if (action === 'choose'){
+    if (st.pet) return {error:'もう そだてている こが いるよ'};
+    if (p.cat !== 'animal' && p.cat !== 'plant') return {error:'えらびなおしてね'};
+    const name = String(p.name || '').slice(0, 10) || 'なまえなし';
+    st.pet = {cat:p.cat, kind:String(p.kind), name:name, exp:0, full:60, fullAt:now, born:now, by:who};
+    log((p.cat === 'plant' ? 'たねを うえたよ' : 'たまごを みつけたよ') + '「' + name + '」');
+  } else if (action === 'earn'){
+    const n = Math.max(1, Math.min(3, Number(p.n) || 1));
+    st.food += n;
+    log(String(p.game || 'のうトレ').slice(0, 20) + 'で ' + foodIcon(st.pet && st.pet.cat) + n + 'こ ゲット！');
+  } else if (action === 'feed'){
+    if (!st.pet) return {error:'まだ そだてている こが いないよ'};
+    if (st.food <= 0) return {error:foodName(st.pet.cat) + 'が ないよ。のうトレで もらおう！'};
+    if (st.pet.exp >= GROW.max) return {error:'もう おおきく なったよ！'};
+    const before = stageOf(st.pet.exp);
+    st.food -= 1;
+    st.pet.exp += GROW.feedExp;
+    st.pet.full = Math.min(100, fullNow(st.pet, now) + GROW.feedFull);
+    st.pet.fullAt = now;
+    log(st.pet.name + 'に ' + foodName(st.pet.cat) + 'を あげたよ');
+    if (stageOf(st.pet.exp) > before) log('✨' + st.pet.name + 'が「' + STAGE_NAMES[st.pet.cat][stageOf(st.pet.exp)] + '」に なった！');
+  } else if (action === 'graduate'){
+    if (!st.pet || st.pet.exp < GROW.max) return {error:'まだ だよ'};
+    st.album.unshift({cat:st.pet.cat, kind:st.pet.kind, name:st.pet.name, born:st.pet.born, done:now});
+    st.album = st.album.slice(0, 60);
+    log('🎉' + st.pet.name + 'が ' + (st.pet.cat === 'plant' ? 'しゅうかく できた！' : 'そつぎょう したよ！'));
+    st.pet = null;
+  } else {
+    return {error:'わからない そうさ'};
+  }
+  return {state:st};
+}
+
+/* ---------- データの やりとり ---------- */
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem('sdk_' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('sdk_' + k, JSON.stringify(v)); } catch(e){} },
+};
+let me = { name: LS.get('name', ''), pass: LS.get('pass', '') };
+let state = null;
+let busy = false;
+
+async function api(action, payload){
+  if (!CONFIG.API_URL){
+    const cur = LS.get('state', null) || initialState();
+    if (action === 'get') return {ok:true, state:cur};
+    const r = applyAction(cur, action, payload, me.name, Date.now());
+    if (r.error) return {ok:false, error:r.error, state:cur};
+    LS.set('state', r.state);
+    return {ok:true, state:r.state};
+  }
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({pass:me.pass, who:me.name, action:action, payload:payload || {}}),
+    });
+    return await res.json();
+  } catch(e){
+    return {ok:false, error:'つながらないよ。でんぱを たしかめてね'};
+  }
+}
+
+async function refresh(){
+  const r = await api('get');
+  if (r.ok){ state = r.state; renderHome(); }
+  return r;
+}
+
+/* ---------- がめん きりかえ ---------- */
+let current = '';
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === 's-' + id));
+  current = id;
+  window.scrollTo(0, 0);
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function ago(t){
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return 'いま'; if (m < 60) return m + 'ふんまえ';
+  const h = Math.floor(m / 60); if (h < 24) return h + 'じかんまえ';
+  return Math.floor(h / 24) + 'にちまえ';
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- はじめての せってい ---------- */
+function initSetup(){
+  document.getElementById('in-name').value = me.name;
+  document.getElementById('pass-box').style.display = CONFIG.API_URL ? 'block' : 'none';
+  document.getElementById('btn-setup').onclick = async () => {
+    const name = document.getElementById('in-name').value.trim();
+    if (!name){ toast('なまえを いれてね'); return; }
+    me.name = name.slice(0, 10);
+    if (CONFIG.API_URL) me.pass = document.getElementById('in-pass').value.trim();
+    const r = await api('get');
+    if (!r.ok){ document.getElementById('setup-msg').textContent = r.error || 'うまく いかなかったよ'; return; }
+    LS.set('name', me.name); LS.set('pass', me.pass);
+    state = r.state; goHome();
+  };
+}
+
+/* ---------- なにを そだてる？ ---------- */
+let pickCat = 'animal', pickKind = null;
+function renderKinds(){
+  const box = document.getElementById('kinds');
+  box.innerHTML = KINDS[pickCat].map(x =>
+    `<button class="pick ${x.k === pickKind ? 'sel' : ''}" data-k="${x.k}"><span class="e">${x.e}</span>${x.n}</button>`).join('');
+  box.querySelectorAll('.pick').forEach(b => b.onclick = () => { pickKind = b.dataset.k; renderKinds(); });
+}
+document.getElementById('cat-animal').onclick = () => { pickCat = 'animal'; pickKind = null; renderKinds(); };
+document.getElementById('cat-plant').onclick = () => { pickCat = 'plant'; pickKind = null; renderKinds(); };
+document.getElementById('btn-choose').onclick = async () => {
+  if (!pickKind){ toast('どれか えらんでね'); return; }
+  const name = document.getElementById('in-petname').value.trim() || kindOf(pickCat, pickKind).n;
+  const r = await api('choose', {cat:pickCat, kind:pickKind, name:name});
+  if (r.state) state = r.state;
+  if (!r.ok) toast(r.error);
+  goHome();
+};
+
+/* ---------- ホーム ---------- */
+function goHome(){
+  if (!state){ show('setup'); return; }
+  if (!state.pet){ renderKinds(); show('choose'); return; }
+  renderHome(); show('home');
+}
+function petHTML(pet){
+  const st = stageOf(pet.exp), kd = kindOf(pet.cat, pet.kind);
+  if (pet.cat === 'animal'){
+    if (st === 0) return `<div class="pet egg" id="pet"><span class="body" style="font-size:110px">🥚</span></div>`;
+    const size = [0, 80, 115, 140][st];
+    return `<div class="pet" id="pet"><span class="body" style="font-size:${size}px">${kd.e}</span></div>`;
+  }
+  const inner = st === 0 ? '<span class="seed"></span>'
+    : st === 1 ? '<span style="font-size:70px">🌱</span>'
+    : st === 2 ? '<span style="font-size:100px">🌿</span>'
+    : `<span style="font-size:110px">${kd.e}</span>`;
+  return `<div class="pot"></div><div class="pet" id="pet" style="bottom:72px"><span class="body">${inner}</span></div>`;
+}
+function talk(pet){
+  const f = fullNow(pet, Date.now()), plant = pet.cat === 'plant';
+  if (pet.exp >= GROW.max) return plant ? 'しゅうかく できるよ！' : 'りっぱに なったよ！';
+  if (stageOf(pet.exp) === 0) return plant ? '……（つちの なか）' : '……（コトコト）';
+  const lines = f >= 70 ? ['おなか いっぱい！', 'たのしいね♪', 'みんな だいすき！']
+    : f >= 30 ? ['きょうも げんき！', 'のうトレ がんばって〜', 'あそぼうよ']
+    : plant ? ['のど からから…', 'おみず ちょうだい'] : ['おなか すいたよ〜', 'ごはん ちょうだい'];
+  return lines[Math.floor(Math.random() * lines.length)];
+}
+function renderHome(){
+  document.getElementById('me-chip').textContent = '👤 ' + me.name;
+  const pet = state.pet;
+  const cat = pet ? pet.cat : 'animal';
+  document.getElementById('food-chip').textContent = foodIcon(cat) + ' × ' + state.food;
+  if (!pet){ if (current === 'home') goHome(); return; }
+  const stg = document.getElementById('stage');
+  stg.className = 'stage' + (pet.cat === 'plant' ? ' plant' : '');
+  const st = stageOf(pet.exp), done = pet.exp >= GROW.max;
+  stg.innerHTML = petHTML(pet)
+    + `<div class="bubble" id="bubble">${esc(talk(pet))}</div>`
+    + `<div class="petname">${esc(pet.name)}</div>`
+    + `<div class="petstage">${STAGE_NAMES[pet.cat][st]}</div>`
+    + (done ? '<span class="sparkle" style="left:22%;top:40%">✨</span><span class="sparkle" style="right:22%;top:30%;animation-delay:.6s">✨</span>' : '');
+  document.getElementById('pet').onclick = () => {
+    const p = document.getElementById('pet'); p.classList.remove('jump'); void p.offsetWidth; p.classList.add('jump');
+    document.getElementById('bubble').textContent = talk(pet);
+  };
+  // せいちょう
+  const next = done ? GROW.max : GROW.thresholds[st + 1], prev = GROW.thresholds[st];
+  const pct = done ? 100 : (pet.exp - prev) / (next - prev) * 100;
+  document.getElementById('exp-label').textContent = done ? 'せいちょう（さいだい！）' : 'つぎの せいちょう まで';
+  document.getElementById('exp-num').textContent = done ? '★' : 'あと ' + Math.ceil((next - pet.exp) / GROW.feedExp) + 'かい';
+  document.getElementById('exp-bar').style.width = pct + '%';
+  const f = Math.round(fullNow(pet, Date.now()));
+  document.getElementById('full-num').textContent = f + '%';
+  document.getElementById('full-bar').style.width = f + '%';
+  const feed = document.getElementById('btn-feed');
+  feed.textContent = foodIcon(cat) + ' ' + foodName(cat) + 'を あげる';
+  feed.style.display = done ? 'none' : 'block';
+  const grad = document.getElementById('btn-grad');
+  grad.style.display = done ? 'block' : 'none';
+  grad.textContent = pet.cat === 'plant' ? '🧺 しゅうかく する' : '🎓 そつぎょう させる';
+  document.getElementById('btn-games').textContent = '🧠 のうトレで ' + foodName(cat) + 'を もらう';
+  // ようす
+  document.getElementById('log').innerHTML = state.log.length
+    ? state.log.map(l => `<li><span class="who">${esc(l.who)}</span>：${esc(l.msg)}<span class="time">${ago(l.t)}</span></li>`).join('')
+    : '<li class="muted">まだ なにも ないよ</li>';
+  document.getElementById('mode-note').textContent = CONFIG.API_URL ? '' : '※ いまは この たんまつだけで あそぶ モードです';
+}
+document.getElementById('btn-feed').onclick = async () => {
+  if (busy) return; busy = true;
+  const r = await api('feed');
+  busy = false;
+  if (r.state) state = r.state;
+  if (!r.ok){ toast(r.error); renderHome(); return; }
+  renderHome();
+  const stg = document.getElementById('stage');
+  const fl = document.createElement('div'); fl.className = 'floaty'; fl.textContent = foodIcon(state.pet ? state.pet.cat : 'animal') + '💕';
+  stg.appendChild(fl);
+  const p = document.getElementById('pet'); if (p) p.classList.add('jump');
+};
+document.getElementById('btn-grad').onclick = async () => {
+  const pet = state.pet; if (!pet) return;
+  const r = await api('graduate');
+  if (r.state) state = r.state;
+  if (!r.ok){ toast(r.error); return; }
+  resultBox(`<div class="big">${kindOf(pet.cat, pet.kind).e}🎉</div>
+    <div class="msg">${esc(pet.name)} ${pet.cat === 'plant' ? 'しゅうかく！' : 'そつぎょう！'}</div>
+    <p class="muted">ずかんに のったよ。<br>つぎの こを そだてよう！</p>
+    <button class="btn" id="r-ok">つぎへ</button>`);
+  document.getElementById('r-ok').onclick = () => { hideResult(); goHome(); };
+};
+document.getElementById('btn-games').onclick = () => show('games');
+document.getElementById('btn-album').onclick = () => {
+  const a = state.album || [];
+  document.getElementById('album').innerHTML = a.length
+    ? a.map(x => `<div class="it"><div class="e">${kindOf(x.cat, x.kind).e}</div><b>${esc(x.name)}</b><br><span class="muted">${new Date(x.done).toLocaleDateString('ja-JP')}</span></div>`).join('')
+    : '<p class="muted" style="grid-column:1/-1;text-align:center">まだ いないよ。<br>さいごまで そだてると ここに のるよ</p>';
+  show('album');
+};
+document.getElementById('me-chip').onclick = () => { initSetup(); show('setup'); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goHome());
+
+/* =========================================================
+   🧠 のうトレ
+   ========================================================= */
+let level = LS.get('level', 1);
+let game = null;          // いま あそんでいる ゲーム
+let timers = [];          // あとかたづけ用
+function later(fn, ms){ const id = setTimeout(fn, ms); timers.push(id); return id; }
+function every(fn, ms){ const id = setInterval(fn, ms); timers.push(id); return id; }
+function stopTimers(){ timers.forEach(id => { clearTimeout(id); clearInterval(id); }); timers = []; }
+
+function renderLevels(){
+  document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('sel', Number(b.dataset.lv) === level));
+}
+document.querySelectorAll('#levels button').forEach(b => b.onclick = () => { level = Number(b.dataset.lv); LS.set('level', level); renderLevels(); });
+renderLevels();
+document.querySelectorAll('.gamecard').forEach(c => c.onclick = () => startGame(c.dataset.game));
+document.getElementById('btn-quit').onclick = () => { stopTimers(); show('games'); };
+document.getElementById('btn-retry').onclick = () => { if (game) startGame(game); };
+
+const GAME_NAMES = { num:'すうじタッチ', color:'いろとことば', pop:'ポンポンおとし' };
+function startGame(g){
+  stopTimers(); hideResult();
+  game = g;
+  const area = document.getElementById('area'); area.innerHTML = '';
+  document.getElementById('btn-retry').style.visibility = g === 'pop' ? 'visible' : 'hidden';
+  show('play');
+  ({num:numGame, color:colorGame, pop:popGame})[g](area, level);
+}
+function setInfo(t){ document.getElementById('play-info').textContent = t; }
+function setHow(t){ document.getElementById('howto').textContent = t; }
+
+async function finish(win, note){
+  stopTimers();
+  const cat = state && state.pet ? state.pet.cat : 'animal';
+  if (win){
+    const r = await api('earn', {n:level, game:GAME_NAMES[game]});
+    if (r.state) state = r.state;
+    resultBox(`<div class="big">🎉</div><div class="msg">クリア！</div>
+      <p style="font-size:20px;font-weight:bold">${foodIcon(cat)} ${foodName(cat)} × ${level} ゲット！</p>
+      ${r.ok ? '' : '<p class="muted">' + esc(r.error) + '</p>'}
+      <div class="row"><button class="btn blue" id="r-again">もういちど</button><button class="btn" id="r-home">あげに いく</button></div>`);
+  } else {
+    resultBox(`<div class="big">😢</div><div class="msg">ざんねん…</div>
+      <p class="muted">${esc(note || 'もういちど やってみよう！')}</p>
+      <div class="row"><button class="btn blue" id="r-again">もういちど</button><button class="btn gray" id="r-home">やめる</button></div>`);
+  }
+  document.getElementById('r-again').onclick = () => startGame(game);
+  document.getElementById('r-home').onclick = () => { hideResult(); goHome(); };
+}
+function resultBox(html){ document.getElementById('result').innerHTML = html; document.getElementById('overlay').classList.add('show'); }
+function hideResult(){ document.getElementById('overlay').classList.remove('show'); }
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---- ① すうじ じゅんばん タッチ ---- */
+function numGame(area, lv){
+  const cfg = {1:{n:5, size:3, time:0}, 2:{n:9, size:3, time:25}, 3:{n:16, size:4, time:35}}[lv];
+  setHow('1から じゅんばんに タッチしてね');
+  const cells = shuffle([...Array(cfg.size * cfg.size).keys()].map(i => i < cfg.n ? i + 1 : 0));
+  const g = document.createElement('div');
+  g.className = 'numgrid';
+  g.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`;
+  g.style.maxWidth = '380px';
+  const fs = cfg.size === 3 ? 40 : 30;
+  g.innerHTML = cells.map(v => `<button class="numbtn ${v ? '' : 'empty'}" data-v="${v}" style="font-size:${fs}px">${v || ''}</button>`).join('');
+  area.appendChild(g);
+  let next = 1, left = cfg.time;
+  const info = () => setInfo('つぎは ' + (next <= cfg.n ? next : '-') + (cfg.time ? '　⏱ ' + left : ''));
+  info();
+  if (cfg.time) every(() => { left--; info(); if (left <= 0) finish(false, 'じかん ぎれ！'); }, 1000);
+  g.querySelectorAll('.numbtn').forEach(b => b.onclick = () => {
+    const v = Number(b.dataset.v);
+    if (!v || b.classList.contains('done')) return;
+    if (v === next){
+      b.classList.add('done'); next++; info();
+      if (next > cfg.n) later(() => finish(true), 300);
+    } else {
+      b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      if (lv === 3){ left = Math.max(0, left - 2); info(); }
+    }
+  });
+}
+
+/* ---- ② いろと ことば ---- */
+const COLORS = [
+  {n:'あか', c:'#e53935'}, {n:'あお', c:'#1e88e5'}, {n:'きいろ', c:'#f9a825'}, {n:'みどり', c:'#43a047'},
+];
+function colorGame(area, lv){
+  const cfg = {1:{q:5, miss:1, sec:0}, 2:{q:8, miss:1, sec:6}, 3:{q:10, miss:2, sec:4}}[lv];
+  setHow(lv === 1 ? 'おなじ いろを えらんでね' : lv === 2 ? 'もじの「いろ」を こたえてね' : 'うえの しじを よく よんでね');
+  area.innerHTML = `<div class="progress"><div id="cg-time" style="width:100%"></div></div>
+    <div class="question" id="cg-q"></div><div class="answers" id="cg-a"></div>`;
+  let i = 0, miss = 0, tick = null;
+  const info = () => setInfo(`${Math.min(i + 1, cfg.q)} / ${cfg.q}　❌ ${miss}`);
+  function ask(){
+    if (tick){ clearInterval(tick); tick = null; }
+    if (i >= cfg.q){ finish(true); return; }
+    info();
+    const word = COLORS[Math.floor(Math.random() * 4)];
+    let ink = COLORS[Math.floor(Math.random() * 4)];
+    if (lv >= 2 && ink === word && Math.random() < .7) ink = COLORS[(COLORS.indexOf(word) + 1 + Math.floor(Math.random() * 3)) % 4];
+    const q = document.getElementById('cg-q'), a = document.getElementById('cg-a');
+    let answer, swOnly = false;
+    if (lv === 1){
+      q.innerHTML = `<div class="ask">この いろは なに？</div><div class="dot" style="background:${ink.c}"></div>`;
+      answer = ink;
+    } else {
+      const askWord = lv === 3 && Math.random() < .5;
+      q.innerHTML = `<div class="ask">${askWord ? '📖 なんて かいてある？' : '🎨 もじの いろは？'}</div><div class="word" style="color:${ink.c}">${word.n}</div>`;
+      answer = askWord ? word : ink;
+      swOnly = !askWord;
+    }
+    const opts = shuffle(COLORS.slice());
+    a.innerHTML = opts.map((o, k) => swOnly
+      ? `<button class="ans swonly" data-k="${k}"><span class="sw" style="background:${o.c}"></span></button>`
+      : lv === 1 ? `<button class="ans" data-k="${k}"><span class="sw" style="background:${o.c}"></span>${o.n}</button>`
+      : `<button class="ans" data-k="${k}">${o.n}</button>`).join('');
+    a.querySelectorAll('.ans').forEach(b => b.onclick = () => judge(opts[b.dataset.k] === answer, b));
+    const bar = document.getElementById('cg-time');
+    if (cfg.sec){
+      const start = Date.now();
+      tick = setInterval(() => {
+        const r = 1 - (Date.now() - start) / (cfg.sec * 1000);
+        bar.style.width = Math.max(0, r * 100) + '%';
+        if (r <= 0) judge(false, null);
+      }, 50);
+      timers.push(tick);
+    } else bar.style.width = '100%';
+  }
+  let locked = false;
+  function judge(ok, btn){
+    if (locked) return; locked = true;
+    if (tick){ clearInterval(tick); tick = null; }
+    if (!ok){
+      miss++;
+      if (btn){ btn.classList.add('shake'); }
+      document.getElementById('cg-q').style.background = '#ffebee';
+    } else document.getElementById('cg-q').style.background = '#e8f5e9';
+    info();
+    if (miss > cfg.miss){ later(() => finish(false, 'まちがいが おおかったね'), 400); return; }
+    later(() => { document.getElementById('cg-q').style.background = '#fff'; locked = false; i++; ask(); }, 450);
+  }
+  ask();
+}
+
+/* ---- ③ ポンポン おとし ----
+   ルール：あか(red) を ぜんぶ なくす / みどり(green) を したに おとさない
+   はいいろ(gray) は タッチで けせる / ちゃいろ(wall) は うごかない
+   ステージは [しゅるい, x, y, はば, たかさ]。よこ8マス × たて10マス。
+   W=かべ R=あか G=みどり X=はいいろ。 tap = むずかしい の タッチかいすう */
+const POP_COLS = 8, POP_ROWS = 10;
+const POP_LEVELS = {
+  1: [
+    {b:[['W',0,9,8,1],['R',3,8,2,1],['G',3,7,2,1]]},
+    {b:[['W',0,9,8,1],['R',1,8,1,1],['R',6,8,1,1],['R',3,8,2,1],['G',3,7,2,1]]},
+    {b:[['W',0,9,8,1],['R',3,8,2,1],['R',3,7,2,1],['G',3,6,2,1],['R',0,8,1,1],['G',7,8,1,1]]},
+    {b:[['W',0,9,3,1],['W',5,9,3,1],['X',2,8,4,1],['G',3,7,2,1],['R',0,8,2,1],['R',6,8,2,1]]},
+  ],
+  2: [
+    {b:[['W',0,9,3,1],['W',5,9,3,1],['X',2,8,4,1],['R',3,7,2,1],['G',3,6,2,1],['R',0,8,1,1],['G',7,8,1,1]]},
+    {b:[['W',0,9,2,1],['W',3,9,2,1],['W',6,9,2,1],['X',1,8,3,1],['X',4,8,3,1],['G',2,7,1,1],['G',5,7,1,1],['R',1,7,1,1],['R',6,7,1,1],['R',3,7,1,1],['R',5,6,1,1]]},
+    {b:[['W',0,9,8,1],['W',0,5,3,1],['W',5,5,3,1],['R',2,4,4,1],['G',3,3,2,1],['R',0,8,2,1],['X',6,8,2,1],['R',6,7,2,1]]},
+    {b:[['W',0,9,2,1],['W',6,9,2,1],['X',1,8,6,1],['G',2,7,1,1],['R',3,7,2,1],['G',5,7,1,1],['R',3,6,2,1],['G',3,5,2,1]]},
+  ],
+  3: [
+    {tap:1, b:[['W',0,9,2,1],['W',6,9,2,1],['X',1,8,6,1],['R',2,7,2,1],['R',4,7,1,1],['R',5,7,1,1],['G',0,8,1,1],['G',7,8,1,1]]},
+    {tap:2, b:[['W',0,9,3,1],['W',5,9,3,1],['X',2,8,4,1],['R',3,7,2,1],['R',3,6,2,1],['G',0,8,2,1],['R',6,8,2,1],['G',6,7,1,1]]},
+    {tap:1, b:[['W',0,9,2,1],['W',3,9,2,1],['W',7,9,1,1],['X',1,8,3,1],['G',2,7,1,1],['X',4,8,4,1],['R',5,7,2,1],['R',5,6,1,1],['R',6,6,1,1],['G',7,7,1,1]]},
+    {tap:2, b:[['W',0,9,2,1],['W',4,9,1,1],['W',7,9,1,1],['X',1,8,3,1],['R',2,7,1,1],['R',3,7,1,1],['G',0,8,1,1],['X',4,8,4,1],['R',5,7,1,1],['R',6,7,1,1],['G',4,7,1,1],['G',7,7,1,1]]},
+  ],
+};
+/* --- うごきの けいさん（ここは がめんと かんけいない ぶぶん） --- */
+function popOccupant(blocks, cx, cy){
+  return blocks.find(b => cx >= b.x && cx < b.x + b.w && cy >= b.y && cy < b.y + b.h);
+}
+function popStep(blocks){
+  // ささえられている ブロックを さがす
+  const ok = new Set(blocks.filter(b => b.t === 'W'));
+  let changed = true;
+  while (changed){
+    changed = false;
+    for (const b of blocks){
+      if (ok.has(b)) continue;
+      for (let cx = b.x; cx < b.x + b.w; cx++){
+        const u = popOccupant(blocks, cx, b.y + b.h);
+        if (u && ok.has(u)){ ok.add(b); changed = true; break; }
+      }
+    }
+  }
+  const falling = blocks.filter(b => !ok.has(b));
+  falling.forEach(b => b.y++);
+  const out = falling.filter(b => b.y >= POP_ROWS);
+  return {moved:falling.length > 0, out:out};
+}
+function popGame(area, lv){
+  const list = POP_LEVELS[lv];
+  if (popGame.last === undefined || popGame.lv !== lv) popGame.idx = Math.floor(Math.random() * list.length);
+  popGame.lv = lv;
+  const L = list[popGame.idx % list.length];
+  let blocks = L.b.map((a, i) => ({id:i, t:a[0], x:a[1], y:a[2], w:a[3], h:a[4]}));
+  let taps = L.tap || 0, over = false, settledAt = 0;
+  setHow('🟥あかを ぜんぶ けしてね。🟩みどりは おとさないで！');
+  const width = Math.min(window.innerWidth - 28, 400), cell = Math.floor(width / POP_COLS);
+  area.innerHTML = `<div class="popfield" id="pf" style="width:${cell * POP_COLS}px;height:${cell * POP_ROWS}px"></div>
+    <div class="legend"><span style="--c:#ef5350">タッチで けす</span><span style="--c:#bdbdbd">けせる</span><span style="--c:#66bb6a">まもる</span><span style="--c:#8d6e63">うごかない</span></div>`;
+  const pf = document.getElementById('pf');
+  const els = {};
+  const cls = {W:'wall', R:'red', G:'green', X:'gray'};
+  blocks.forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'blk ' + cls[b.t];
+    Object.assign(d.style, {left:b.x * cell + 1 + 'px', top:b.y * cell + 1 + 'px', width:b.w * cell - 2 + 'px', height:b.h * cell - 2 + 'px'});
+    if (b.t === 'G') d.textContent = '😊';
+    d.onclick = () => tap(b, d);
+    pf.appendChild(d); els[b.id] = d;
+  });
+  const info = () => setInfo((lv === 3 ? `👆 のこり ${taps}　` : '') + `🟥 のこり ${blocks.filter(b => b.t === 'R').length}`);
+  info();
+  function remove(b){
+    blocks = blocks.filter(x => x !== b);
+    const d = els[b.id]; d.classList.add('popping'); setTimeout(() => d.remove(), 200);
+  }
+  function tap(b, d){
+    if (over) return;
+    if (b.t === 'G'){ d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); return; }
+    if (b.t === 'W') return;
+    if (lv === 3){
+      if (taps <= 0){ toast('もう タッチ できないよ ↻ で やりなおそう'); return; }
+      taps--;
+    }
+    remove(b); settledAt = 0; info();
+  }
+  every(() => {
+    if (over) return;
+    const r = popStep(blocks);
+    blocks.forEach(b => { if (els[b.id]) els[b.id].style.top = b.y * cell + 1 + 'px'; });
+    r.out.forEach(b => {
+      blocks = blocks.filter(x => x !== b);
+      const d = els[b.id]; setTimeout(() => d.remove(), 120);
+      if (b.t === 'G'){ over = true; later(() => finish(false, 'みどりが おちちゃった！'), 500); }
+    });
+    if (r.out.length) info();
+    if (r.moved){ settledAt = 0; return; }
+    if (!settledAt) settledAt = Date.now();
+    const reds = blocks.filter(b => b.t === 'R').length;
+    if (!reds && Date.now() - settledAt > 400){ over = true; popGame.idx++; later(() => finish(true), 200); }
+    else if (reds && lv === 3 && taps <= 0 && Date.now() - settledAt > 600){ over = true; later(() => finish(false, 'タッチの かいすうが たりなかったね'), 200); }
+  }, 90);
+  popGame.last = true;
+}
+
+/* ---------- スタート ---------- */
+(async function boot(){
+  if (!me.name || (CONFIG.API_URL && !me.pass)){ initSetup(); show('setup'); return; }
+  const r = await refresh();
+  if (!r.ok){ initSetup(); show('setup'); document.getElementById('setup-msg').textContent = r.error || ''; return; }
+  goHome();
+  setInterval(() => { if (current === 'home' && !document.hidden) refresh(); }, CONFIG.REFRESH_SEC * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && current === 'home') refresh(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+/**
+ * みんなで そだてっこ ── 共有用サーバー（Google Apps Script）
+ *
+ * つかいかた
+ *  1. https://script.google.com で「新しいプロジェクト」を作り、このファイルの中身をぜんぶ貼りつける
+ *  2. すぐ下の PASSWORD を、家族だけが知っている「あいことば」に書きかえる
+ *  3. 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
+ *       次のユーザーとして実行：自分 / アクセスできるユーザー：全員
+ *  4. 表示された「ウェブアプリURL」を index.html の CONFIG.API_URL に貼る
+ *
+ * データは このスクリプトの「スクリプト プロパティ」に保存されます（スプレッドシート不要）。
+ * 最初からやり直したいときは、関数 resetAll を選んで「実行」してください。
+ */
+
+const PASSWORD = 'ここを あいことばに かえてね';
+
+/* === RULES START（index.html と gas_code.gs で おなじ。かえるときは 両方） === */
+const GROW = {
+  thresholds:[0, 20, 120, 300], // せいちょうポイント：たまご→2だんかいめ→3だんかいめ→そつぎょう
+  ageHours:[0, 1, 24, 72],      // うまれてから これだけ じかんが たたないと おおきく ならない（3にちで そつぎょう）
+  feedExp:10,          // ごはん 1かいで ふえる ポイント（うんちが あると はんぶん）
+  cleanExp:3,          // うんち そうじ 1かい
+  washExp:5,           // おふろ 1かい
+  feedFull:20,         // ごはんで ふえる おなか
+  feedEveryMin:10,     // ごはんは なんぷん おきに たべられるか
+  decayPerHour:6,      // おなかが へる はやさ（1じかん あたり）
+  cleanDecayPerHour:5, // きれいさが へる はやさ
+  poopDirtyPerHour:6,  // うんち 1こ あたり、きれいさが よけいに へる はやさ
+  dirtyNoEat:30,       // きれいさが これ より ひくいと ごはんを たべない（おふろが さき）
+  washOkBelow:80,      // きれいさが これ いかで おふろに はいれる
+  poopAfterMin:30,     // ごはんの なんぷん あとに うんちが でるか
+  poopMax:3,           // うんちが これだけ たまると ごはんを たべない
+  foodMax:20,          // ごはんばこに ためられる かず
+  helpEveryMin:60,     // そつぎょうした こが おてつだい できる かんかく
+  bdGift:5,            // おたんじょうびプレゼントの ごはんの かず
+  tzMin:540,           // にほん じかん（UTC+9）で ひづけを きめる
+  nightFrom:21,        // よる 9じ から ねる（だれも ねかせないと じぶんで ねる）
+  nightTo:7,           // あさ 7じ に じぶんで おきる
+  sleepExpPer10Min:1,  // ねている 10ぷん ごとに ふえる ポイント
+  sleepExpMax:30,      // ねて ふえる ポイントの さいだい（6じかん いじょう ねると ぐっすり）
+};
+GROW.max = GROW.thresholds[GROW.thresholds.length - 1];
+
+/* そつぎょうした こ の おてつだい */
+const HELPS = {
+  jem:     {label:'うんち そうじ',    msg:'うんちを カミカミ… じゃなくて おそうじ したよ！'},
+  ryutan:  {label:'ぜんぶ おそうじ',  msg:'こまってる！ ぜんぶ おそうじ したよ！'},
+  penpen:  {label:'みずあび',         msg:'いっしょに みずあび して ぴかぴか！'},
+  happa:   {label:'げんきを わける',  msg:'げんきを わけて おなかも いっぱい！'},
+  yumenya: {label:'ゆめの おすそわけ', msg:'ゆめを あつめて ごはんを 2こ もってきたよ！'},
+  kinoko:  {label:'おみやげ',         msg:'おみやげの ごはんと いいこと を もってきたよ！'},
+};
+
+const foodIcon = cat => cat === 'plant' ? '💧' : '🍙';
+const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
+const poopIcon = cat => cat === 'plant' ? '🍂' : '💩';
+const poopName = cat => cat === 'plant' ? 'かれは' : 'うんち';
+
+function initialState(){ return { pet:null, food:3, log:[], album:[], members:{} }; }
+function hourJst(now){ return new Date(now + GROW.tzMin * 60000).getUTCHours(); }
+function isNight(now){ const h = hourJst(now); return h >= GROW.nightFrom || h < GROW.nightTo; }
+/* いちばん ちかい「かこの ○じ ちょうど」の じこく */
+function lastHourMark(now, hour){
+  const off = GROW.tzMin * 60000, d = new Date(now + off);
+  let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour) - off;
+  if (t > now) t -= 86400000;
+  return t;
+}
+function doWake(pet, t){
+  const h = hoursSince(pet.sleepAt, t), gain = sleepGain(pet, t);
+  // ねている あいだは おなかも よごれも ゆっくり（はんぶん）
+  pet.full = clamp(fullNow(pet, t) + h * GROW.decayPerHour / 2); pet.fullAt = t;
+  pet.clean = clamp(cleanNow(pet, t) + h * GROW.cleanDecayPerHour / 2); pet.cleanAt = t;
+  pet.sleepAt = 0; pet.wokeAt = t;
+  pet.exp = Math.min(GROW.max, pet.exp + gain);
+  return gain;
+}
+/* じかんで かってに ねる・おきる（あさ 7じに おきる → よる 9じに ねる） */
+function settleSleep(pet, now, log){
+  if (!pet) return;
+  const morning = lastHourMark(now, GROW.nightTo), night = lastHourMark(now, GROW.nightFrom);
+  if (pet.sleepAt && pet.sleepAt < morning){
+    const g = doWake(pet, morning);
+    if (log) log('☀️ ' + pet.name + 'が あさ ' + GROW.nightTo + 'じに じぶんで おきたよ' + (g ? '（せいちょう +' + g + '）' : ''));
+  }
+  if (!pet.sleepAt && night > morning && (pet.wokeAt || 0) < night && pet.born < night
+      && petStage(pet, night) > 0 && !canGraduate(pet, night)){
+    pet.sleepAt = night;
+    if (log) log('🌙 ' + pet.name + 'は ' + GROW.nightFrom + 'じに じぶんで ふとんに はいったよ');
+  }
+}
+function sleepGain(pet, now){
+  if (!pet.sleepAt) return 0;
+  const min = (now - pet.sleepAt) / 60000;
+  return min >= 360 ? GROW.sleepExpMax : Math.min(GROW.sleepExpMax, Math.floor(min / 10) * GROW.sleepExpPer10Min);
+}
+/* ---- おたんじょうび ---- */
+function jstDate(now){ return new Date(now + GROW.tzMin * 60000); }
+function yearOf(now){ return jstDate(now).getUTCFullYear(); }
+function mmdd(now){ const d = jstDate(now); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+function isLeap(y){ return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function bdIsToday(bd, now){
+  if (!bd) return false;
+  const t = mmdd(now);
+  return bd === t || (bd === '02-29' && t === '02-28' && !isLeap(yearOf(now)));
+}
+function birthdaysToday(st, now){ const m = st.members || {}; return Object.keys(m).filter(n => bdIsToday(m[n].bd, now)); }
+function validBd(bd){
+  const x = /^(\d\d)-(\d\d)$/.exec(bd || ''); if (!x) return false;
+  const mo = Number(x[1]), d = Number(x[2]);
+  return mo >= 1 && mo <= 12 && d >= 1 && d <= [31,29,31,30,31,30,31,31,30,31,30,31][mo - 1];
+}
+/* あと なんにちで たんじょうびか（きょうなら 0） */
+function daysUntilBd(bd, now){
+  if (!validBd(bd)) return -1;
+  if (bdIsToday(bd, now)) return 0;
+  const d = jstDate(now), y = d.getUTCFullYear(), today = Date.UTC(y, d.getUTCMonth(), d.getUTCDate());
+  const mo = Number(bd.slice(0, 2)) - 1, da = Number(bd.slice(3));
+  let t = Date.UTC(y, mo, da); if (t < today) t = Date.UTC(y + 1, mo, da);
+  return Math.round((t - today) / 86400000);
+}
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function hoursSince(t, now){ return Math.max(0, (now - t) / 3600000); }
+function stageOf(exp){
+  let s = 0; GROW.thresholds.forEach((t, i) => { if (exp >= t) s = i; }); return s;
+}
+function stageByAge(pet, now){
+  const h = hoursSince(pet.born, now);
+  let s = 0; GROW.ageHours.forEach((t, i) => { if (h >= t) s = i; }); return s;
+}
+/* いまの すがた ＝ ポイント と じかん の ひくいほう */
+function petStage(pet, now){ return Math.min(stageOf(pet.exp), stageByAge(pet, now)); }
+function canGraduate(pet, now){ return petStage(pet, now) >= GROW.thresholds.length - 1; }
+function fullNow(pet, now){ return clamp(pet.full - hoursSince(pet.fullAt, now) * GROW.decayPerHour); }
+function poopsNow(pet, now){ return (pet.poops || []).filter(p => p.at <= now); }
+function cleanNow(pet, now){
+  if (petStage(pet, now) === 0 || pet.clean === undefined) return 100;
+  let c = pet.clean - hoursSince(pet.cleanAt, now) * GROW.cleanDecayPerHour;
+  poopsNow(pet, now).forEach(p => { c -= hoursSince(Math.max(p.at, pet.cleanAt), now) * GROW.poopDirtyPerHour; });
+  return clamp(c);
+}
+function waitText(h){
+  const m = Math.max(1, Math.ceil(h * 60));
+  return m < 60 ? m + 'ふん' : Math.floor(m / 60) + 'じかん' + (m % 60 ? m % 60 + 'ふん' : '');
+}
+/* ごはんを あげられない りゆう（あげられるなら ''） */
+function feedBlock(pet, now){
+  if (canGraduate(pet, now)) return 'そつぎょう できるよ！';
+  if (pet.sleepAt) return 'ねてるよ。しーっ 🤫';
+  if (poopsNow(pet, now).length >= GROW.poopMax) return poopName(pet.cat) + 'が いっぱいで たべられないよ。そうじしてね！';
+  if (cleanNow(pet, now) < GROW.dirtyNoEat) return 'よごれてて たべたくないよ。おふろに いれてね！';
+  const wait = GROW.feedEveryMin - (now - (pet.fedAt || 0)) / 60000;
+  if (wait > 0) return 'さっき たべたよ。あと ' + Math.ceil(wait) + 'ふん';
+  return '';
+}
+function washBlock(pet, now){
+  if (petStage(pet, now) === 0) return 'たまごは まだ おふろに はいれないよ';
+  if (pet.sleepAt) return 'ねてるよ。しーっ 🤫';
+  if (cleanNow(pet, now) >= GROW.washOkBelow) return 'まだ ぴかぴか だよ';
+  return '';
+}
+function helpWait(a, now){ return Math.max(0, GROW.helpEveryMin - (now - (a.helpAt || 0)) / 60000); }
+function applyAction(state, action, p, who, now){
+  const st = JSON.parse(JSON.stringify(state));
+  const log = msg => { st.log.unshift({t:now, who:who, msg:msg}); st.log = st.log.slice(0, 20); };
+  const pet = st.pet;
+  const addExp = n => { pet.exp = Math.min(GROW.max, pet.exp + n); };
+  const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = now; };
+  p = p || {};
+  settleSleep(pet, now, log);
+  if (action === 'choose'){
+    if (pet) return {error:'もう そだてている こが いるよ'};
+    if (p.cat !== 'animal' && p.cat !== 'plant') return {error:'えらびなおしてね'};
+    const name = String(p.name || '').slice(0, 10) || 'なまえなし';
+    st.pet = {cat:p.cat, kind:String(p.kind), name:name, exp:0, full:60, fullAt:now, fedAt:0,
+              clean:100, cleanAt:now, poops:[], born:now, by:who};
+    log('たまごを みつけたよ「' + name + '」');
+  } else if (action === 'earn'){
+    if (st.food >= GROW.foodMax) return {error:'ごはんばこが いっぱい！ さきに あげてね'};
+    const n = Math.max(1, Math.min(3, Number(p.n) || 1));
+    st.food = Math.min(GROW.foodMax, st.food + n);
+    log(String(p.game || 'のうトレ').slice(0, 20) + 'で ' + foodIcon(pet && pet.cat) + n + 'こ ゲット！');
+  } else if (action === 'feed'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    if (st.food <= 0) return {error:foodName(pet.cat) + 'が ないよ。のうトレで もらおう！'};
+    const why = feedBlock(pet, now); if (why) return {error:why};
+    const before = petStage(pet, now);
+    const half = before > 0 && poopsNow(pet, now).length > 0;
+    if (before > 0) bakeClean();
+    st.food -= 1;
+    addExp(half ? GROW.feedExp / 2 : GROW.feedExp);
+    pet.full = clamp(fullNow(pet, now) + GROW.feedFull);
+    pet.fullAt = now; pet.fedAt = now;
+    pet.poops = pet.poops || [];
+    if (before > 0 && pet.poops.length < GROW.poopMax) pet.poops.push({at: now + GROW.poopAfterMin * 60000});
+    log(pet.name + 'に ' + (before === 0 ? 'ぬくもり' : foodName(pet.cat)) + 'を あげたよ' + (half ? '（' + poopName(pet.cat) + 'が あって げんき はんぶん）' : ''));
+    if (petStage(pet, now) > before) log('✨' + pet.name + 'が ' + (before === 0 ? 'うまれたよ！' : 'おおきく なった！'));
+  } else if (action === 'clean'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    const vis = poopsNow(pet, now);
+    if (!vis.length) return {error:'そうじする ものは ないよ'};
+    bakeClean();
+    pet.poops.splice(pet.poops.indexOf(vis[0]), 1);
+    addExp(GROW.cleanExp);
+    log(poopName(pet.cat) + 'を そうじしたよ 🧹');
+  } else if (action === 'wash'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    const why = washBlock(pet, now); if (why) return {error:why};
+    pet.clean = 100; pet.cleanAt = now;
+    pet.fedAt = 0; // おふろあがりは すぐ たべられる
+    addExp(GROW.washExp);
+    log(pet.name + 'を おふろで あらったよ 🫧 おなか ぺこぺこ！');
+  } else if (action === 'help'){
+    if (!pet) return {error:'いまは おてつだい する こが いないよ'};
+    const i = Number(p.i), a = st.album[i];
+    if (!a || !HELPS[a.kind]) return {error:'その こは いないよ'};
+    const w = helpWait(a, now);
+    if (w > 0) return {error:a.name + 'は ひとやすみ ちゅう。あと ' + Math.ceil(w) + 'ふん'};
+    const k = a.kind, vis = poopsNow(pet, now);
+    if (pet.sleepAt && (k === 'penpen' || k === 'happa')) return {error:pet.name + 'は ねてるよ。おきてからね'};
+    if (k === 'jem' || k === 'ryutan'){
+      if (!vis.length) return {error:'いまは おそうじ する ものが ないよ'};
+      bakeClean();
+      (k === 'jem' ? [vis[0]] : vis).forEach(v => pet.poops.splice(pet.poops.indexOf(v), 1));
+    } else if (k === 'penpen'){
+      if (petStage(pet, now) === 0) return {error:'たまごは まだ みずあび できないよ'};
+      if (cleanNow(pet, now) >= GROW.washOkBelow) return {error:'まだ ぴかぴか だよ'};
+      pet.clean = 100; pet.cleanAt = now;
+    } else if (k === 'happa'){
+      if (canGraduate(pet, now)) return {error:'もう そつぎょう できるよ'};
+      pet.full = clamp(fullNow(pet, now) + 30); pet.fullAt = now; addExp(GROW.feedExp);
+    } else if (k === 'yumenya' || k === 'kinoko'){
+      if (st.food >= GROW.foodMax) return {error:'ごはんばこが いっぱい！'};
+      st.food = Math.min(GROW.foodMax, st.food + (k === 'yumenya' ? 2 : 1));
+      if (k === 'kinoko') addExp(GROW.cleanExp);
+    }
+    a.helpAt = now;
+    log('🌟' + a.name + '：' + HELPS[k].msg);
+  } else if (action === 'sleep'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    if (petStage(pet, now) === 0) return {error:'たまごは もう ぬくぬく ねてるよ'};
+    if (canGraduate(pet, now)) return {error:'そつぎょう できるよ！'};
+    if (pet.sleepAt) return {error:'もう ねてるよ'};
+    if (!isNight(now)) return {error:'まだ ねむくないよ。よる ' + GROW.nightFrom + 'じ から ねるよ'};
+    pet.sleepAt = now;
+    log(pet.name + 'を ふとんで ねかせたよ 💤');
+  } else if (action === 'wake'){
+    if (!pet || !pet.sleepAt) return {error:'おきてるよ'};
+    const gain = doWake(pet, now);
+    log('☀️ ' + pet.name + 'が おきたよ' + (gain >= GROW.sleepExpMax ? '。ぐっすり ねたね！' : '') + (gain ? '（せいちょう +' + gain + '）' : ''));
+  } else if (action === 'setBirthday'){
+    const bd = String(p.bd || '');
+    if (bd && !validBd(bd)) return {error:'ひづけが へんだよ'};
+    st.members = st.members || {};
+    const m = st.members[who] || {};
+    m.bd = bd; st.members[who] = m;
+  } else if (action === 'bdGift'){
+    const m = (st.members || {})[who];
+    if (!m || !bdIsToday(m.bd, now)) return {error:'きょうは おたんじょうびじゃ ないよ'};
+    if (m.gift === yearOf(now)) return {error:'プレゼントは もう もらったよ'};
+    m.gift = yearOf(now);
+    st.food += GROW.bdGift; // おたんじょうびは ごはんばこが いっぱいでも もらえる
+    log('🎂 ' + who + ' おたんじょうび おめでとう！ プレゼントに ごはん' + GROW.bdGift + 'こ 🎁');
+  } else if (action === 'congrats'){
+    const to = String(p.to || ''), m = (st.members || {})[to];
+    if (!m || !bdIsToday(m.bd, now)) return {error:'きょうは おたんじょうびじゃ ないよ'};
+    if (to === who) return {error:'じぶんには いえないよ'};
+    if (m.cgYear !== yearOf(now)){ m.cgYear = yearOf(now); m.cg = []; }
+    if (m.cg.indexOf(who) >= 0) return {error:'もう おいわい したよ'};
+    m.cg.push(who); m.cg = m.cg.slice(-30);
+    log('🎉 ' + to + ' おたんじょうび おめでとう！');
+  } else if (action === 'graduate'){
+    if (!pet || !canGraduate(pet, now)) return {error:'まだ だよ'};
+    st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0});
+    st.album = st.album.slice(0, 60);
+    log('🎉' + pet.name + 'が そつぎょう したよ！ これからは みまもって おてつだい するよ');
+    st.pet = null;
+  } else {
+    return {error:'わからない そうさ'};
+  }
+  return {state:st};
+}
+/* === RULES END === */
+
+/* ===== ここから サーバーの しくみ ===== */
+function doPost(e){
+  let req;
+  try { req = JSON.parse(e.postData.contents); } catch(err){ return out({ok:false, error:'へんな データ'}); }
+  if (req.pass !== PASSWORD) return out({ok:false, error:'あいことばが ちがうよ'});
+  const who = String(req.who || 'だれか').slice(0, 10);
+
+  const lock = LockService.getScriptLock();   // 同時に押されても データが こわれないように
+  lock.waitLock(10000);
+  try {
+    let st = loadState();
+    if (req.action && req.action !== 'get'){
+      const r = applyAction(st, req.action, req.payload, who, Date.now());
+      if (r.error) return out({ok:false, error:r.error, state:st});
+      st = r.state;
+      saveState(st);
+    }
+    return out({ok:true, state:st});
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* データは 1かしょ 9KB までなので、こまかく わけて ほぞん する */
+const CHUNK = 2500;
+function loadState(){
+  const props = PropertiesService.getScriptProperties();
+  const n = Number(props.getProperty('STATE_N') || 0);
+  let json = '';
+  if (n){ for (let i = 0; i < n; i++) json += props.getProperty('STATE_' + i) || ''; }
+  else json = props.getProperty('STATE') || '';   // まえの バージョンの データ
+  const st = json ? JSON.parse(json) : initialState();
+  st.members = st.members || {};
+  return st;
+}
+function saveState(st){
+  const props = PropertiesService.getScriptProperties();
+  const json = JSON.stringify(st), data = {};
+  const n = Math.ceil(json.length / CHUNK);
+  for (let i = 0; i < n; i++) data['STATE_' + i] = json.slice(i * CHUNK, (i + 1) * CHUNK);
+  data.STATE_N = String(n);
+  props.setProperties(data);
+}
+
+function doGet(){
+  return out({ok:true, message:'みんなで そだてっこ サーバーは うごいています'});
+}
+
+function out(obj){
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** 全部リセットしたいときに 手動で実行 */
+function resetAll(){
+  PropertiesService.getScriptProperties().deleteAllProperties();
+}

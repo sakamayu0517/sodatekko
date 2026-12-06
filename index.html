@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="そだてっこ">
 <title>みんなで そだてっこ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="images/icon-192.png">
 <style>
   :root{
     --bg:#fff7e6; --card:#ffffff; --ink:#4a3b2a; --sub:#8a7560;
@@ -51,13 +54,15 @@
 
   /* そだてる こ */
   .stage{
-    position:relative; height:260px; border-radius:24px; overflow:hidden;
-    background:linear-gradient(#bfe8ff 0%, #e6f7ff 60%, #a8d98a 60%, #8cc96b 100%);
+    position:relative; height:320px; border-radius:24px; overflow:hidden;
+    background:radial-gradient(circle at 50% 70%, #ffffff 0%, #e3f3ff 55%, #c6e6ff 100%);
     box-shadow:var(--shadow); margin-bottom:10px;
   }
-  .stage.plant{background:linear-gradient(#ffe9c2 0%, #fff4dc 62%, #c9a37a 62%, #b48a5e 100%);}
+  .stage.pink{background:radial-gradient(circle at 50% 70%, #ffffff 0%, #ffeef4 55%, #ffd6e4 100%);}
+  .stage.green{background:radial-gradient(circle at 50% 70%, #ffffff 0%, #f0fae6 55%, #d9f0c4 100%);}
+  .pet img{display:block; height:var(--h); width:auto; max-width:300px; object-fit:contain; pointer-events:none;}
   .pet{
-    position:absolute; left:50%; bottom:58px; transform:translateX(-50%);
+    position:absolute; left:50%; bottom:40px; transform:translateX(-50%);
     line-height:1; cursor:pointer; text-align:center;
   }
   .pet .body{display:inline-block; animation:breathe 2.4s ease-in-out infinite; transform-origin:50% 100%;}
@@ -65,7 +70,7 @@
   @keyframes breathe{0%,100%{transform:scale(1,1)} 50%{transform:scale(1.04,.96)}}
   @keyframes jump{0%{transform:translateY(0)} 40%{transform:translateY(-40px) scale(1.1)} 100%{transform:translateY(0)}}
   .egg .body{animation:wobble 1.6s ease-in-out infinite;}
-  @keyframes wobble{0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)}}
+  @keyframes wobble{0%,100%{transform:rotate(0) translateY(0)} 20%{transform:rotate(-3deg)} 40%{transform:rotate(3deg)} 60%{transform:rotate(0) translateY(-6px)}}
   .pot{position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:110px; height:56px;
     background:#d9714e; clip-path:polygon(0 0,100% 0,85% 100%,15% 100%); }
   .pot::before{content:""; position:absolute; left:0; right:0; top:0; height:12px; background:#c35f3e;}
@@ -84,7 +89,8 @@
   @keyframes floaty{from{opacity:1; transform:translate(-50%,0)} to{opacity:0; transform:translate(-50%,-70px)}}
 
   .meter{margin:6px 0;}
-  .meter .label{display:flex; justify-content:space-between; font-size:14px; font-weight:bold;}
+  .meter .label{display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 8px; font-size:14px; font-weight:bold;}
+  .meter .label span:last-child{margin-left:auto;}
   .bar{height:16px; border-radius:999px; background:#f3e6d3; overflow:hidden;}
   .bar > div{height:100%; border-radius:999px; transition:width .5s;}
   .bar.exp > div{background:linear-gradient(90deg,#ffd54f,#ff9f43);}
@@ -98,7 +104,8 @@
   /* えらぶ */
   .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
   .pick{background:#fff; border:3px solid var(--line); border-radius:18px; padding:10px 4px; text-align:center; cursor:pointer; font-family:inherit; color:var(--ink); font-size:14px; font-weight:bold;}
-  .pick .e{font-size:44px; display:block; line-height:1.2;}
+  .pick img{display:block; height:84px; width:auto; margin:0 auto 4px;}
+  .pick .d{display:block; font-weight:normal; font-size:11px; color:var(--sub); margin-top:2px; line-height:1.35;}
   .pick.sel{border-color:var(--main); background:#fff1de;}
 
   /* のうトレ えらび */
@@ -157,11 +164,111 @@
   .toast.show{opacity:1;}
   .album{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
   .album .it{background:#fff; border-radius:16px; padding:10px 4px; text-align:center; box-shadow:var(--shadow); font-size:13px;}
-  .album .it .e{font-size:40px;}
+  .album .it img{height:72px; width:auto;}
+  .btn .sub{display:block; font-size:12px; font-weight:normal; margin-top:3px; line-height:1.3;}
+  .btn.off{filter:grayscale(.7); opacity:.65;}
+  .btn.aqua{background:#26c6da; box-shadow:0 5px 0 #0097a7;}
+  #care-row .btn{min-height:72px;}
+  .bar.clean > div{background:linear-gradient(90deg,#80deea,#26c6da);}
+  .poop{position:absolute; font-size:42px; cursor:pointer; z-index:3; animation:poopin .5s; line-height:1;}
+  .poop .stink{position:absolute; left:50%; top:-16px; transform:translateX(-50%); font-size:18px; color:#9c7b4a; animation:stink 1.4s infinite;}
+  .poop.sweep{animation:sweep .35s forwards;}
+  @keyframes poopin{0%{transform:scale(0)} 70%{transform:scale(1.2)} 100%{transform:scale(1)}}
+  @keyframes stink{0%,100%{opacity:.2; transform:translate(-50%,0)} 50%{opacity:1; transform:translate(-50%,-6px)}}
+  @keyframes sweep{to{transform:translateX(80px) rotate(30deg); opacity:0}}
+  .pet .body{position:relative;}
+  .dirt{position:absolute; border-radius:50%; background:rgba(110,72,35,.5); filter:blur(1.5px); pointer-events:none;}
+  .washbox{position:absolute; inset:0; z-index:5; touch-action:none; cursor:grab; overflow:hidden;}
+  .washmsg{position:absolute; top:10px; left:10px; right:62px; background:#fff; border-radius:14px; padding:8px 10px; text-align:center; font-weight:bold; font-size:14px; box-shadow:var(--shadow);}
+  .washx{position:absolute; top:10px; right:10px;}
+  .bub{position:absolute; border-radius:50%; border:2px solid rgba(255,255,255,.95); pointer-events:none;
+    background:radial-gradient(circle at 30% 30%, #fff 0, rgba(210,240,255,.7) 30%, rgba(170,225,255,.35) 70%); animation:bubin .25s; transition:opacity .5s, transform .5s;}
+  .bub.gone{opacity:0; transform:scale(1.4);}
+  @keyframes bubin{from{transform:scale(0)} to{transform:scale(1)}}
+  .drop{position:absolute; top:-20px; width:6px; height:16px; border-radius:3px; background:#4fc3f7; animation:dropfall .8s linear forwards;}
+  @keyframes dropfall{to{transform:translateY(380px)}}
+  /* タイトル */
+  .title-sky{position:relative; border-radius:28px; overflow:hidden; padding:26px 10px 16px; margin-bottom:14px; box-shadow:var(--shadow);
+    background:linear-gradient(#9fdcff 0%, #d4f0ff 55%, #fff6d9 100%);}
+  .cloud{position:absolute; background:#fff; border-radius:999px; opacity:.85; animation:drift 18s linear infinite;}
+  .cloud::before,.cloud::after{content:""; position:absolute; background:#fff; border-radius:50%;}
+  .cloud::before{width:50%; height:160%; left:15%; top:-70%;} .cloud::after{width:40%; height:130%; right:12%; top:-50%;}
+  .c1{width:90px; height:26px; top:20px; left:-100px;} .c2{width:70px; height:20px; top:70px; left:-120px; animation-duration:24s; animation-delay:-9s;}
+  .c3{width:110px; height:30px; top:130px; left:-130px; animation-duration:30s; animation-delay:-20s;}
+  @keyframes drift{to{transform:translateX(620px)}}
+  .logo{position:relative; text-align:center; line-height:1.05; margin-bottom:6px;}
+  .logo span{display:block; font-weight:900; color:#fff; letter-spacing:2px;
+    text-shadow:0 3px 0 #ff9f43, 3px 0 0 #ff9f43, -3px 0 0 #ff9f43, 0 -3px 0 #ff9f43, 2px 2px 0 #ff9f43, -2px 2px 0 #ff9f43, 2px -2px 0 #ff9f43, -2px -2px 0 #ff9f43, 0 7px 0 #e67e22;}
+  .logo .l1{font-size:24px;} .logo .l2{font-size:46px;}
+  .logo .l2 i{display:inline-block; font-style:normal; animation:hop 1.8s ease-in-out infinite;}
+  @keyframes hop{0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)}}
+  .parade{position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:4px 0; justify-items:center; align-items:end; margin-top:8px;}
+  .parade img{height:96px; width:auto; animation:hop 2.2s ease-in-out infinite; cursor:pointer; filter:drop-shadow(0 4px 2px rgba(0,0,0,.08));}
+  .parade img:nth-child(2){height:108px;} .parade img:nth-child(5){height:108px;}
+  .now{position:relative; margin-top:12px; background:rgba(255,255,255,.9); border-radius:18px; padding:8px 12px; display:none; align-items:center; gap:10px; font-weight:bold;}
+  .now img{height:58px; width:auto; border-radius:12px;}
+  .now .alerts{font-size:13px; color:#e65100; font-weight:bold;}
+  .btn.big{font-size:26px; padding:18px; animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.03)}}
+  .howto-list{text-align:left; font-size:15px; line-height:1.7; padding-left:4px; list-style:none; margin:8px 0;}
+  .topleft{display:flex; gap:6px;}
+  .watcher{position:absolute; top:70px; z-index:2; animation:hop 2.6s ease-in-out infinite; text-align:center; pointer-events:none;}
+  .watcher img{height:62px; width:auto; opacity:.95; filter:drop-shadow(0 3px 2px rgba(0,0,0,.1));}
+  .wtalk{position:absolute; top:-18px; left:50%; transform:translateX(-50%); background:#fff; border-radius:10px; padding:1px 6px; font-size:11px; font-weight:bold; white-space:nowrap; box-shadow:var(--shadow);}
+  .helpers{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .helper{background:#fffaf0; border:3px solid #ffe0a3; border-radius:16px; padding:6px 2px; font-family:inherit; color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:1px; font-size:12px; cursor:pointer;}
+  .helper img{height:52px; width:auto;}
+  .helper b{font-size:13px;} .helper em{font-style:normal; font-weight:bold; color:#ef6c00; font-size:11px;}
+  .helper.rest{border-color:var(--line); background:#f7f2ea;} .helper.rest em{color:var(--sub);} .helper.rest img{filter:grayscale(.4);}
+  select{flex:1; font:inherit; font-size:18px; padding:10px; border-radius:14px; border:3px solid var(--line); background:#fffdf8; color:var(--ink);}
+  .bdbar{display:flex; align-items:center; justify-content:space-between; gap:8px; background:linear-gradient(90deg,#ffe3ec,#fff3cd); border-radius:16px; padding:8px 10px; margin-bottom:10px; font-size:14px; font-weight:bold; box-shadow:var(--shadow);}
+  .bdbar.me{background:linear-gradient(90deg,#ffd1dc,#ffe8a3);}
+  .bdbar.soon{background:#fff; font-weight:normal;}
+  .bdbtn{border:none; border-radius:999px; background:#ff6b8b; color:#fff; font:inherit; font-weight:bold; font-size:13px; padding:6px 10px; white-space:nowrap; box-shadow:0 3px 0 #d94c6c;}
+  .bdok{font-size:12px; color:var(--sub); white-space:nowrap;}
+  .party{display:flex; justify-content:center; align-items:flex-end; gap:2px; flex-wrap:wrap; margin:6px 0;}
+  .party img{height:64px; width:auto; animation:hop 1s ease-in-out infinite; border-radius:12px;}
+  .confetti{position:fixed; inset:0; pointer-events:none; z-index:80; overflow:hidden;}
+  .confetti i{position:absolute; top:-20px; width:9px; height:14px; border-radius:2px; animation:fall linear forwards;}
+  @keyframes fall{to{top:110%; transform:rotate(720deg) translateX(40px);}}
+  .watcher.r .wtalk{left:auto; right:0; transform:none;}
+  .watcher:not(.r) .wtalk{left:0; transform:none;}
+  .btn.night{background:#5c6bc0; box-shadow:0 5px 0 #3949ab;}
+  #care-row{gap:6px;} #care-row .btn{font-size:16px; padding:12px 4px;}
+  .stage.dusk::after{content:""; position:absolute; inset:0; background:linear-gradient(rgba(40,30,90,.28), rgba(255,140,80,.12)); pointer-events:none;}
+  .stage.night{background:radial-gradient(circle at 50% 80%, #3b3f7a 0%, #23264f 55%, #141631 100%);}
+  .stage.night .petname, .stage.night .petstage{background:rgba(255,255,255,.75);}
+  .stage.night .bubble{background:#e8eaff;} .stage.night .bubble::after{border-top-color:#e8eaff;}
+  .moon{position:absolute; right:22px; top:58px; font-size:40px; filter:drop-shadow(0 0 10px rgba(255,240,150,.7));}
+  .star{position:absolute; color:#fff8c4; font-size:13px; animation:twinkle 2s infinite;}
+  .bed{position:absolute; left:50%; bottom:40px; transform:translateX(-50%); width:250px; height:170px; cursor:pointer;}
+  .bed svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
+  .bed .bed-front{z-index:4;}
+  .bed .sleeper{position:absolute; left:52px; width:auto; z-index:3; transform:rotate(-6deg); filter:brightness(.95); animation:breathe 3.2s ease-in-out infinite; transform-origin:50% 100%;}
+  .zzz{position:absolute; left:150px; top:0px; font-size:26px; z-index:5; animation:zz 2.6s ease-in-out infinite; color:#fff;}
+  .zzz.z2{left:180px; top:-18px; font-size:18px; font-weight:bold; animation-delay:.8s;}
+  .zzz.z3{left:198px; top:-40px; font-size:24px; font-weight:bold; animation-delay:1.6s;}
+  @keyframes zz{0%{opacity:0; transform:translateY(10px)} 30%{opacity:1} 100%{opacity:0; transform:translate(14px,-24px)}}
 </style>
 </head>
 <body>
 <div class="app">
+
+  <!-- タイトル -->
+  <section class="screen" id="s-title">
+    <div class="title-sky">
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+      <div class="logo"><span class="l1">みんなで</span><span class="l2" id="logo2">そだてっこ</span></div>
+      <div class="parade" id="parade"></div>
+      <div class="now" id="title-now"></div>
+    </div>
+    <div id="title-bd"></div>
+    <button class="btn big" id="btn-start">▶ あそぶ</button>
+    <div class="row">
+      <button class="btn gray" id="btn-howto">❓ あそびかた</button>
+      <button class="btn gray" id="btn-install">📱 アイコンに する</button>
+    </div>
+  </section>
 
   <!-- はじめての せってい -->
   <section class="screen" id="s-setup">
@@ -169,6 +276,8 @@
     <div class="card">
       <h2>なまえを おしえてね</h2>
       <input type="text" id="in-name" maxlength="10" placeholder="れい：はるちゃん">
+      <h2 style="margin-top:16px">🎂 おたんじょうび <span class="muted">（なくても OK）</span></h2>
+      <div class="row"><select id="in-bm"></select><select id="in-bdd"></select></div>
       <div id="pass-box" style="margin-top:14px; display:none">
         <h2>あいことば</h2>
         <p class="muted">おうちの ひとに きいてね</p>
@@ -182,16 +291,12 @@
   <!-- なにを そだてる？ -->
   <section class="screen" id="s-choose">
     <h1>なにを そだてる？</h1>
-    <div class="row" style="margin-bottom:10px">
-      <button class="btn" id="cat-animal">🐣 どうぶつ</button>
-      <button class="btn green" id="cat-plant">🌱 しょくぶつ</button>
-    </div>
     <div class="card">
       <div class="grid3" id="kinds"></div>
     </div>
     <div class="card">
       <h2>なまえを つけてね</h2>
-      <input type="text" id="in-petname" maxlength="10" placeholder="れい：ぽち">
+      <input type="text" id="in-petname" maxlength="10" placeholder="そのままなら キャラの なまえ">
       <button class="btn" id="btn-choose">これに きめた！</button>
     </div>
   </section>
@@ -199,9 +304,10 @@
   <!-- ホーム -->
   <section class="screen" id="s-home">
     <div class="topbar">
-      <button class="chip" id="me-chip">👤 </button>
+      <div class="topleft"><button class="chip" id="btn-title">🏠</button><button class="chip" id="me-chip">👤 </button></div>
       <span class="chip food" id="food-chip">🍙 × 0</span>
     </div>
+    <div id="home-bd"></div>
     <div class="stage" id="stage"></div>
     <div class="card">
       <div class="meter">
@@ -212,10 +318,23 @@
         <div class="label"><span>おなか</span><span id="full-num"></span></div>
         <div class="bar full"><div id="full-bar" style="width:0"></div></div>
       </div>
+      <div class="meter" id="clean-meter">
+        <div class="label"><span>きれいさ</span><span id="clean-num"></span></div>
+        <div class="bar clean"><div id="clean-bar" style="width:0"></div></div>
+      </div>
     </div>
-    <button class="btn" id="btn-feed">🍙 ごはんを あげる</button>
+    <div class="row" id="care-row">
+      <button class="btn" id="btn-feed">🍙 ごはん</button>
+      <button class="btn aqua" id="btn-wash">🛁 おふろ</button>
+      <button class="btn night" id="btn-sleep">🛏️ ねる</button>
+    </div>
     <button class="btn blue" id="btn-games">🧠 のうトレで ごはんを もらう</button>
     <button class="btn green" id="btn-grad" style="display:none">🎓 そつぎょう</button>
+    <div class="card" id="helpers" style="display:none">
+      <h2>🌟 そつぎょうした なかま</h2>
+      <p class="muted" style="margin:-4px 0 8px">みまもってくれるよ。タッチすると おてつだい してくれる（1じかんに 1かい）</p>
+      <div class="helpers" id="helper-list"></div>
+    </div>
     <div class="card">
       <h2>📣 みんなの ようす</h2>
       <ul class="log" id="log"></ul>
@@ -279,72 +398,386 @@ const CONFIG = {
   REFRESH_SEC: 20,
 };
 
-/* ---------- そだてる こ の しゅるい ---------- */
-const KINDS = {
-  animal: [
-    {k:'dog', e:'🐶', n:'いぬ'}, {k:'cat', e:'🐱', n:'ねこ'}, {k:'rabbit', e:'🐰', n:'うさぎ'},
-    {k:'bear', e:'🐻', n:'くま'}, {k:'penguin', e:'🐧', n:'ぺんぎん'}, {k:'hamster', e:'🐹', n:'はむすたー'},
-  ],
-  plant: [
-    {k:'strawberry', e:'🍓', n:'いちご'}, {k:'tomato', e:'🍅', n:'とまと'}, {k:'sunflower', e:'🌻', n:'ひまわり'},
-    {k:'tulip', e:'🌷', n:'ちゅーりっぷ'}, {k:'grape', e:'🍇', n:'ぶどう'}, {k:'peach', e:'🍑', n:'もも'},
-  ],
-};
-const STAGE_NAMES = { animal:['たまご','あかちゃん','こども','おとな'], plant:['たね','め','つぼみ','みのり'] };
-const kindOf = (cat, k) => (KINDS[cat] || []).find(x => x.k === k) || {e:'❓', n:'?'};
-const foodIcon = cat => cat === 'plant' ? '💧' : '🍙';
-const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
+/* ---------- そだてる こ（キャラクター） ----------
+   画像は images/ フォルダ。 {k}_0〜3.webp が せいちょう段階、{k}_face.webp が しょうかい用。
+   cat: 'animal' は 🍙ごはん、'plant' は 💧おみず で そだつ。
+   bg: 育成画面の背景色（'' / 'pink' / 'green'） */
+const CHARS = [
+  {k:'jem',     cat:'animal', n:'ジェム',       bg:'',      d:'げんき いっぱいの フレブルの おとこのこ。カミカミが だいすき！',
+   stages:['たまご','こいぬ','こどもわんこ','おとなのわんこ']},
+  {k:'yumenya', cat:'animal', n:'ゆめにゃ',     bg:'',      d:'ゆめを あつめる ふしぎな ねこ。いっしょに いると いいことが あるかも♪',
+   stages:['たまご','こねこ','ゆめねこ','ゆめのねこ']},
+  {k:'penpen',  cat:'animal', n:'ぺんぺん',     bg:'',      d:'ちょっぴり さむがりな ペンギン。いつも いっしょに あたたまろう！',
+   stages:['たまご','ベビーペンギン','こどもペンギン','おとなのペンギン']},
+  {k:'ryutan',  cat:'animal', n:'りゅうたん',   bg:'green', d:'ちいさな ドラゴン。こまっている ものを たすけるよ！',
+   stages:['たまご','ベビードラゴン','ドラゴンのこども','りゅうのおとな']},
+  {k:'happa',   cat:'plant',  n:'はっぱちゃん', bg:'pink',  d:'みんなの そばにいる ちいさな しょくぶつの ようせい。げんきを くれるよ！',
+   stages:['たね','めばえちゃん','はっぱのこ','はなのせい']},
+  {k:'kinoko',  cat:'plant',  n:'きのこくん',   bg:'pink',  d:'のんびりやの きのこ。いろんな ものが だいすき！',
+   stages:['たまご','めばえ','こどもきのこ','おとなのきのこ']},
+];
+const charOf = k => CHARS.find(x => x.k === k) || CHARS[0];
+const img = (k, i) => `images/${k}_${i}.webp`;
 
-/* =========================================================
-   🧮 ルール（GAS 側の コード.gs にも 同じものが あります。
-      かえるときは 両方 かえてね）
-   ========================================================= */
-const GROW = { thresholds:[0, 30, 100, 250], feedExp:10, feedFull:25, decayPerHour:4 };
+/* ---------- しんぐ（ベッド）の え ----------
+   キャラごとの ベッド。うしろ(back)＝ヘッドボード・マットレス・まくら、まえ(front)＝かけぶとん。
+   あいだに ねている キャラの え が はいる。 viewBox 250×170 */
+const INK = '#5b3d28';
+const BEDS = {
+  jem:     {name:'わんわん ベッド',   wood:['#e0a96f','#b97a46'], blanket:['#ff9a8f','#ef5f57'], fold:'#ffd3cc', pillow:'#fffaf2', lift:4, pat:'paw',   patColor:'#ffffff'},
+  yumenya: {name:'ゆめいろ ベッド',   wood:['#efe6ff','#cdbdf5'], blanket:['#d3c2f7','#a98ee3'], fold:'#f1eaff', pillow:'#fff4c4', lift:8, pat:'star',  patColor:'#fff0a0'},
+  penpen:  {name:'こおりの ベッド',   wood:['#f4fbff','#cfe9f8'], blanket:['#a9dcf7','#68b5e6'], fold:'#e3f5ff', pillow:'#ffffff', lift:6, pat:'snow',  patColor:'#ffffff'},
+  ryutan:  {name:'ドラゴン ベッド',   wood:['#a6dfb0','#6dbd84'], blanket:['#b4e6bf','#73c48d'], fold:'#e2f7e6', pillow:'#fff2c2', lift:8, pat:'scale', patColor:'#ffffff'},
+  happa:   {name:'はっぱの ベッド',   wood:['#c9eaa9','#8ccb6c'], blanket:['#bfe7a0','#82c565'], fold:'#e6f7d6', pillow:'#ffc4d6', lift:30, pat:'leaf',  patColor:'#eaf8dc'},
+  kinoko:  {name:'きのこの ベッド',   wood:['#fff4e0','#ead2ad'], blanket:['#fff3e0','#f3d9b5'], fold:'#fffaf0', pillow:'#ffffff', lift:22, pat:'dot',   patColor:'#ef5350'},
+};
+function bedPattern(id, t){
+  const c = t.patColor;
+  const p = {
+    paw:  `<pattern id="${id}" width="34" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+             <g fill="${c}" opacity=".9"><ellipse cx="12" cy="17" rx="5" ry="4.2"/><circle cx="6.5" cy="11" r="2"/><circle cx="10.5" cy="8.5" r="2"/><circle cx="14.5" cy="8.5" r="2"/><circle cx="18" cy="11.5" r="2"/></g></pattern>`,
+    star: `<pattern id="${id}" width="32" height="30" patternUnits="userSpaceOnUse">
+             <path d="M10 4l2.4 5 5.4.7-4 3.7 1 5.3-4.8-2.6-4.8 2.6 1-5.3-4-3.7 5.4-.7z" fill="${c}" stroke="#e8c45a" stroke-width=".8"/>
+             <circle cx="25" cy="22" r="1.8" fill="#fff"/><circle cx="4" cy="25" r="1.2" fill="#fff"/></pattern>`,
+    snow: `<pattern id="${id}" width="32" height="30" patternUnits="userSpaceOnUse">
+             <g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><path d="M12 6v14M6 9.5l12 7M6 16.5l12-7"/></g>
+             <circle cx="26" cy="24" r="1.6" fill="${c}"/></pattern>`,
+    scale:`<pattern id="${id}" width="20" height="14" patternUnits="userSpaceOnUse">
+             <path d="M0 10a10 10 0 0 1 20 0" fill="none" stroke="${c}" stroke-width="1.6" opacity=".75"/></pattern>`,
+    dot:  `<pattern id="${id}" width="36" height="30" patternUnits="userSpaceOnUse">
+             <circle cx="10" cy="10" r="5.5" fill="${c}"/><circle cx="27" cy="23" r="4" fill="${c}"/></pattern>`,
+    leaf: `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="none"/></pattern>`,
+  };
+  return p[t.pat];
+}
+/* うしろ：ヘッドボード・フットボード・マットレス・まくら */
+function bedBack(k){
+  const t = BEDS[k] || BEDS.jem, id = 'bd-' + k;
+  const grad = `<linearGradient id="${id}-w" x1="0" x2="1"><stop offset="0" stop-color="${t.wood[0]}"/><stop offset="1" stop-color="${t.wood[1]}"/></linearGradient>`;
+  let head;
+  if (k === 'kinoko'){        // きのこの ヘッドボード
+    head = `<path d="M14 150V62h26v88z" fill="url(#${id}-w)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-2 66C-2 30 18 12 27 12S56 30 56 66c0 4-3 6-7 6H5c-4 0-7-2-7-6z" fill="#ef5a4f" stroke="${INK}" stroke-width="3"/>
+      <circle cx="14" cy="38" r="6" fill="#fff"/><circle cx="34" cy="28" r="5" fill="#fff"/><circle cx="42" cy="50" r="6.5" fill="#fff"/><circle cx="20" cy="58" r="4" fill="#fff"/>
+      <path d="M8 30c4-8 10-12 16-13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  } else if (k === 'happa'){  // めの ヘッドボード
+    head = `<path d="M20 150V60" stroke="#6aa84f" stroke-width="10" stroke-linecap="round"/><path d="M20 150V60" stroke="${INK}" stroke-width="2" opacity=".0"/>
+      <path d="M20 66C6 64-4 46 2 26c18 0 28 14 18 40z" fill="url(#${id}-w)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M22 62c6-26 22-38 40-36 0 22-16 38-40 36z" fill="url(#${id}-w)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M17 60C12 50 8 42 5 32M26 58c8-10 18-20 30-27" stroke="#5c9a43" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="13" y="58" width="14" height="94" rx="7" fill="#7fbf5f" stroke="${INK}" stroke-width="3"/>`;
+  } else if (k === 'penpen'){ // こおりの ヘッドボード（かまくら）
+    head = `<path d="M2 150V58C2 30 16 18 24 18s22 12 22 40v92z" fill="url(#${id}-w)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M4 60h40M3 84h42M3 108h42M3 132h42M24 20v40M14 60v24M34 60v24M24 84v24M14 108v24M34 108v24" stroke="#a9d3ee" stroke-width="2" fill="none"/>
+      <path d="M24 2v20M15 7l18 10M15 17l18-10" stroke="#9fd3f2" stroke-width="2.4" stroke-linecap="round"/>`;
+  } else {
+    head = `<path d="M6 150V40c0-14 8-22 18-22s18 8 18 22v110z" fill="url(#${id}-w)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M13 44c0-10 4-16 11-16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/>`;
+    if (k === 'jem') head += `<g fill="#fff6ea" stroke="${INK}" stroke-width="2"><ellipse cx="24" cy="78" rx="8" ry="7"/><circle cx="15" cy="67" r="3.4"/><circle cx="21" cy="62" r="3.4"/><circle cx="28" cy="62" r="3.4"/><circle cx="33" cy="67" r="3.4"/></g>`;
+    if (k === 'yumenya') head += `<path d="M24 2l4.4 9 10 1.4-7.2 7 1.7 9.8L24 24.6l-8.9 4.6 1.7-9.8-7.2-7 10-1.4z" fill="#ffe066" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M30 70a12 12 0 1 1-6-22 9 9 0 0 0 6 22z" fill="#fff0a0" stroke="${INK}" stroke-width="2"/>`;
+    if (k === 'ryutan') head += `<path d="M10 26c-4-10-2-18 4-24 2 8 6 12 8 18M38 26c4-10 2-18-4-24-2 8-6 12-8 18" fill="#f3dd9f" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M24 62l3.4 7 7.6 1-5.5 5.3 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.3 7.6-1z" fill="#ffd84d" stroke="${INK}" stroke-width="2"/>`;
+  }
+  const pillow = k === 'happa'
+    ? `<g transform="translate(10,-30)" stroke="${INK}" stroke-width="2.4"><g fill="${t.pillow}">${[0,72,144,216,288].map(a => `<ellipse cx="72" cy="94" rx="14" ry="22" transform="rotate(${a} 72 112)"/>`).join('')}</g><circle cx="72" cy="112" r="9" fill="#ffd84d"/></g>`
+    : `<g transform="translate(14,-24)"><path d="M34 112c-6-14 6-24 36-24s46 8 44 22c-2 12-22 16-42 16s-34-4-38-14z" fill="${t.pillow}" stroke="${INK}" stroke-width="3"/>
+       <path d="M46 98c10-4 26-5 40-2" stroke="#e6e2f0" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  return `<svg class="bed-back" viewBox="0 0 250 170" xmlns="http://www.w3.org/2000/svg"><defs>${grad}</defs>
+    <rect x="18" y="140" width="16" height="28" rx="4" fill="${t.wood[1]}" stroke="${INK}" stroke-width="3"/>
+    <rect x="216" y="140" width="16" height="28" rx="4" fill="${t.wood[1]}" stroke="${INK}" stroke-width="3"/>
+    <path d="M222 150V96c0-8 5-12 11-12s11 4 11 12v54z" fill="url(#${id}-w)" stroke="${INK}" stroke-width="3"/>
+    <rect x="12" y="116" width="228" height="34" rx="12" fill="#fbf6ec" stroke="${INK}" stroke-width="3"/>
+    <path d="M22 140h208" stroke="#ebe1d0" stroke-width="3" stroke-linecap="round"/>
+    ${head}${pillow}</svg>`;
+}
+/* まえ：かけぶとん */
+function bedFront(k){
+  const t = BEDS[k] || BEDS.jem, id = 'bf-' + k;
+  const shape = 'M24 104c22-14 72-16 114-14s76 4 88 12v44c0 6-4 8-10 8H34c-6 0-10-2-10-8z';
+  let deco = '';
+  if (t.pat === 'leaf') deco = `<path d="M30 122c50-6 130-8 194-4" stroke="#5c9a43" stroke-width="3" fill="none" stroke-linecap="round"/>
+      ${[60,96,132,168,204].map(x => `<path d="M${x} 119c6 8 10 16 12 28M${x} 119c6-6 12-10 18-14" stroke="#6aa84f" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')}`;
+  return `<svg class="bed-front" viewBox="0 0 250 170" xmlns="http://www.w3.org/2000/svg"><defs>
+      <linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.blanket[0]}"/><stop offset="1" stop-color="${t.blanket[1]}"/></linearGradient>
+      ${bedPattern(id + '-p', t)}</defs>
+    <path d="${shape}" fill="url(#${id}-g)"/>
+    <path d="${shape}" fill="url(#${id}-p)"/>
+    ${deco}
+    <path d="M24 104c22-14 72-16 114-14s76 4 88 12c1 6-2 9-8 9-36-4-156-4-188 2-6 1-8-5-6-11z" fill="${t.fold}" stroke="${INK}" stroke-width="2.4" opacity=".95"/>
+    <path d="M44 150c10-4 20 4 30 0s20 4 30 0 20 4 30 0 20 4 30 0 20 4 30 0" stroke="#fff" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round"/>
+    <path d="${shape}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M44 114c40-3 110-3 160 0" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></svg>`;
+}
+
+
+/* === RULES START（index.html と gas_code.gs で おなじ。かえるときは 両方） === */
+const GROW = {
+  thresholds:[0, 20, 120, 300], // せいちょうポイント：たまご→2だんかいめ→3だんかいめ→そつぎょう
+  ageHours:[0, 1, 24, 72],      // うまれてから これだけ じかんが たたないと おおきく ならない（3にちで そつぎょう）
+  feedExp:10,          // ごはん 1かいで ふえる ポイント（うんちが あると はんぶん）
+  cleanExp:3,          // うんち そうじ 1かい
+  washExp:5,           // おふろ 1かい
+  feedFull:20,         // ごはんで ふえる おなか
+  feedEveryMin:10,     // ごはんは なんぷん おきに たべられるか
+  decayPerHour:6,      // おなかが へる はやさ（1じかん あたり）
+  cleanDecayPerHour:5, // きれいさが へる はやさ
+  poopDirtyPerHour:6,  // うんち 1こ あたり、きれいさが よけいに へる はやさ
+  dirtyNoEat:30,       // きれいさが これ より ひくいと ごはんを たべない（おふろが さき）
+  washOkBelow:80,      // きれいさが これ いかで おふろに はいれる
+  poopAfterMin:30,     // ごはんの なんぷん あとに うんちが でるか
+  poopMax:3,           // うんちが これだけ たまると ごはんを たべない
+  foodMax:20,          // ごはんばこに ためられる かず
+  helpEveryMin:60,     // そつぎょうした こが おてつだい できる かんかく
+  bdGift:5,            // おたんじょうびプレゼントの ごはんの かず
+  tzMin:540,           // にほん じかん（UTC+9）で ひづけを きめる
+  nightFrom:21,        // よる 9じ から ねる（だれも ねかせないと じぶんで ねる）
+  nightTo:7,           // あさ 7じ に じぶんで おきる
+  sleepExpPer10Min:1,  // ねている 10ぷん ごとに ふえる ポイント
+  sleepExpMax:30,      // ねて ふえる ポイントの さいだい（6じかん いじょう ねると ぐっすり）
+};
 GROW.max = GROW.thresholds[GROW.thresholds.length - 1];
 
-function initialState(){ return { pet:null, food:3, log:[], album:[] }; }
-function fullNow(pet, now){
-  return Math.max(0, Math.min(100, pet.full - (now - pet.fullAt) / 3600000 * GROW.decayPerHour));
+/* そつぎょうした こ の おてつだい */
+const HELPS = {
+  jem:     {label:'うんち そうじ',    msg:'うんちを カミカミ… じゃなくて おそうじ したよ！'},
+  ryutan:  {label:'ぜんぶ おそうじ',  msg:'こまってる！ ぜんぶ おそうじ したよ！'},
+  penpen:  {label:'みずあび',         msg:'いっしょに みずあび して ぴかぴか！'},
+  happa:   {label:'げんきを わける',  msg:'げんきを わけて おなかも いっぱい！'},
+  yumenya: {label:'ゆめの おすそわけ', msg:'ゆめを あつめて ごはんを 2こ もってきたよ！'},
+  kinoko:  {label:'おみやげ',         msg:'おみやげの ごはんと いいこと を もってきたよ！'},
+};
+
+const foodIcon = cat => cat === 'plant' ? '💧' : '🍙';
+const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
+const poopIcon = cat => cat === 'plant' ? '🍂' : '💩';
+const poopName = cat => cat === 'plant' ? 'かれは' : 'うんち';
+
+function initialState(){ return { pet:null, food:3, log:[], album:[], members:{} }; }
+function hourJst(now){ return new Date(now + GROW.tzMin * 60000).getUTCHours(); }
+function isNight(now){ const h = hourJst(now); return h >= GROW.nightFrom || h < GROW.nightTo; }
+/* いちばん ちかい「かこの ○じ ちょうど」の じこく */
+function lastHourMark(now, hour){
+  const off = GROW.tzMin * 60000, d = new Date(now + off);
+  let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour) - off;
+  if (t > now) t -= 86400000;
+  return t;
 }
+function doWake(pet, t){
+  const h = hoursSince(pet.sleepAt, t), gain = sleepGain(pet, t);
+  // ねている あいだは おなかも よごれも ゆっくり（はんぶん）
+  pet.full = clamp(fullNow(pet, t) + h * GROW.decayPerHour / 2); pet.fullAt = t;
+  pet.clean = clamp(cleanNow(pet, t) + h * GROW.cleanDecayPerHour / 2); pet.cleanAt = t;
+  pet.sleepAt = 0; pet.wokeAt = t;
+  pet.exp = Math.min(GROW.max, pet.exp + gain);
+  return gain;
+}
+/* じかんで かってに ねる・おきる（あさ 7じに おきる → よる 9じに ねる） */
+function settleSleep(pet, now, log){
+  if (!pet) return;
+  const morning = lastHourMark(now, GROW.nightTo), night = lastHourMark(now, GROW.nightFrom);
+  if (pet.sleepAt && pet.sleepAt < morning){
+    const g = doWake(pet, morning);
+    if (log) log('☀️ ' + pet.name + 'が あさ ' + GROW.nightTo + 'じに じぶんで おきたよ' + (g ? '（せいちょう +' + g + '）' : ''));
+  }
+  if (!pet.sleepAt && night > morning && (pet.wokeAt || 0) < night && pet.born < night
+      && petStage(pet, night) > 0 && !canGraduate(pet, night)){
+    pet.sleepAt = night;
+    if (log) log('🌙 ' + pet.name + 'は ' + GROW.nightFrom + 'じに じぶんで ふとんに はいったよ');
+  }
+}
+function sleepGain(pet, now){
+  if (!pet.sleepAt) return 0;
+  const min = (now - pet.sleepAt) / 60000;
+  return min >= 360 ? GROW.sleepExpMax : Math.min(GROW.sleepExpMax, Math.floor(min / 10) * GROW.sleepExpPer10Min);
+}
+/* ---- おたんじょうび ---- */
+function jstDate(now){ return new Date(now + GROW.tzMin * 60000); }
+function yearOf(now){ return jstDate(now).getUTCFullYear(); }
+function mmdd(now){ const d = jstDate(now); return String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+function isLeap(y){ return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function bdIsToday(bd, now){
+  if (!bd) return false;
+  const t = mmdd(now);
+  return bd === t || (bd === '02-29' && t === '02-28' && !isLeap(yearOf(now)));
+}
+function birthdaysToday(st, now){ const m = st.members || {}; return Object.keys(m).filter(n => bdIsToday(m[n].bd, now)); }
+function validBd(bd){
+  const x = /^(\d\d)-(\d\d)$/.exec(bd || ''); if (!x) return false;
+  const mo = Number(x[1]), d = Number(x[2]);
+  return mo >= 1 && mo <= 12 && d >= 1 && d <= [31,29,31,30,31,30,31,31,30,31,30,31][mo - 1];
+}
+/* あと なんにちで たんじょうびか（きょうなら 0） */
+function daysUntilBd(bd, now){
+  if (!validBd(bd)) return -1;
+  if (bdIsToday(bd, now)) return 0;
+  const d = jstDate(now), y = d.getUTCFullYear(), today = Date.UTC(y, d.getUTCMonth(), d.getUTCDate());
+  const mo = Number(bd.slice(0, 2)) - 1, da = Number(bd.slice(3));
+  let t = Date.UTC(y, mo, da); if (t < today) t = Date.UTC(y + 1, mo, da);
+  return Math.round((t - today) / 86400000);
+}
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function hoursSince(t, now){ return Math.max(0, (now - t) / 3600000); }
 function stageOf(exp){
   let s = 0; GROW.thresholds.forEach((t, i) => { if (exp >= t) s = i; }); return s;
 }
+function stageByAge(pet, now){
+  const h = hoursSince(pet.born, now);
+  let s = 0; GROW.ageHours.forEach((t, i) => { if (h >= t) s = i; }); return s;
+}
+/* いまの すがた ＝ ポイント と じかん の ひくいほう */
+function petStage(pet, now){ return Math.min(stageOf(pet.exp), stageByAge(pet, now)); }
+function canGraduate(pet, now){ return petStage(pet, now) >= GROW.thresholds.length - 1; }
+function fullNow(pet, now){ return clamp(pet.full - hoursSince(pet.fullAt, now) * GROW.decayPerHour); }
+function poopsNow(pet, now){ return (pet.poops || []).filter(p => p.at <= now); }
+function cleanNow(pet, now){
+  if (petStage(pet, now) === 0 || pet.clean === undefined) return 100;
+  let c = pet.clean - hoursSince(pet.cleanAt, now) * GROW.cleanDecayPerHour;
+  poopsNow(pet, now).forEach(p => { c -= hoursSince(Math.max(p.at, pet.cleanAt), now) * GROW.poopDirtyPerHour; });
+  return clamp(c);
+}
+function waitText(h){
+  const m = Math.max(1, Math.ceil(h * 60));
+  return m < 60 ? m + 'ふん' : Math.floor(m / 60) + 'じかん' + (m % 60 ? m % 60 + 'ふん' : '');
+}
+/* ごはんを あげられない りゆう（あげられるなら ''） */
+function feedBlock(pet, now){
+  if (canGraduate(pet, now)) return 'そつぎょう できるよ！';
+  if (pet.sleepAt) return 'ねてるよ。しーっ 🤫';
+  if (poopsNow(pet, now).length >= GROW.poopMax) return poopName(pet.cat) + 'が いっぱいで たべられないよ。そうじしてね！';
+  if (cleanNow(pet, now) < GROW.dirtyNoEat) return 'よごれてて たべたくないよ。おふろに いれてね！';
+  const wait = GROW.feedEveryMin - (now - (pet.fedAt || 0)) / 60000;
+  if (wait > 0) return 'さっき たべたよ。あと ' + Math.ceil(wait) + 'ふん';
+  return '';
+}
+function washBlock(pet, now){
+  if (petStage(pet, now) === 0) return 'たまごは まだ おふろに はいれないよ';
+  if (pet.sleepAt) return 'ねてるよ。しーっ 🤫';
+  if (cleanNow(pet, now) >= GROW.washOkBelow) return 'まだ ぴかぴか だよ';
+  return '';
+}
+function helpWait(a, now){ return Math.max(0, GROW.helpEveryMin - (now - (a.helpAt || 0)) / 60000); }
 function applyAction(state, action, p, who, now){
   const st = JSON.parse(JSON.stringify(state));
   const log = msg => { st.log.unshift({t:now, who:who, msg:msg}); st.log = st.log.slice(0, 20); };
+  const pet = st.pet;
+  const addExp = n => { pet.exp = Math.min(GROW.max, pet.exp + n); };
+  const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = now; };
   p = p || {};
+  settleSleep(pet, now, log);
   if (action === 'choose'){
-    if (st.pet) return {error:'もう そだてている こが いるよ'};
+    if (pet) return {error:'もう そだてている こが いるよ'};
     if (p.cat !== 'animal' && p.cat !== 'plant') return {error:'えらびなおしてね'};
     const name = String(p.name || '').slice(0, 10) || 'なまえなし';
-    st.pet = {cat:p.cat, kind:String(p.kind), name:name, exp:0, full:60, fullAt:now, born:now, by:who};
-    log((p.cat === 'plant' ? 'たねを うえたよ' : 'たまごを みつけたよ') + '「' + name + '」');
+    st.pet = {cat:p.cat, kind:String(p.kind), name:name, exp:0, full:60, fullAt:now, fedAt:0,
+              clean:100, cleanAt:now, poops:[], born:now, by:who};
+    log('たまごを みつけたよ「' + name + '」');
   } else if (action === 'earn'){
+    if (st.food >= GROW.foodMax) return {error:'ごはんばこが いっぱい！ さきに あげてね'};
     const n = Math.max(1, Math.min(3, Number(p.n) || 1));
-    st.food += n;
-    log(String(p.game || 'のうトレ').slice(0, 20) + 'で ' + foodIcon(st.pet && st.pet.cat) + n + 'こ ゲット！');
+    st.food = Math.min(GROW.foodMax, st.food + n);
+    log(String(p.game || 'のうトレ').slice(0, 20) + 'で ' + foodIcon(pet && pet.cat) + n + 'こ ゲット！');
   } else if (action === 'feed'){
-    if (!st.pet) return {error:'まだ そだてている こが いないよ'};
-    if (st.food <= 0) return {error:foodName(st.pet.cat) + 'が ないよ。のうトレで もらおう！'};
-    if (st.pet.exp >= GROW.max) return {error:'もう おおきく なったよ！'};
-    const before = stageOf(st.pet.exp);
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    if (st.food <= 0) return {error:foodName(pet.cat) + 'が ないよ。のうトレで もらおう！'};
+    const why = feedBlock(pet, now); if (why) return {error:why};
+    const before = petStage(pet, now);
+    const half = before > 0 && poopsNow(pet, now).length > 0;
+    if (before > 0) bakeClean();
     st.food -= 1;
-    st.pet.exp += GROW.feedExp;
-    st.pet.full = Math.min(100, fullNow(st.pet, now) + GROW.feedFull);
-    st.pet.fullAt = now;
-    log(st.pet.name + 'に ' + foodName(st.pet.cat) + 'を あげたよ');
-    if (stageOf(st.pet.exp) > before) log('✨' + st.pet.name + 'が「' + STAGE_NAMES[st.pet.cat][stageOf(st.pet.exp)] + '」に なった！');
+    addExp(half ? GROW.feedExp / 2 : GROW.feedExp);
+    pet.full = clamp(fullNow(pet, now) + GROW.feedFull);
+    pet.fullAt = now; pet.fedAt = now;
+    pet.poops = pet.poops || [];
+    if (before > 0 && pet.poops.length < GROW.poopMax) pet.poops.push({at: now + GROW.poopAfterMin * 60000});
+    log(pet.name + 'に ' + (before === 0 ? 'ぬくもり' : foodName(pet.cat)) + 'を あげたよ' + (half ? '（' + poopName(pet.cat) + 'が あって げんき はんぶん）' : ''));
+    if (petStage(pet, now) > before) log('✨' + pet.name + 'が ' + (before === 0 ? 'うまれたよ！' : 'おおきく なった！'));
+  } else if (action === 'clean'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    const vis = poopsNow(pet, now);
+    if (!vis.length) return {error:'そうじする ものは ないよ'};
+    bakeClean();
+    pet.poops.splice(pet.poops.indexOf(vis[0]), 1);
+    addExp(GROW.cleanExp);
+    log(poopName(pet.cat) + 'を そうじしたよ 🧹');
+  } else if (action === 'wash'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    const why = washBlock(pet, now); if (why) return {error:why};
+    pet.clean = 100; pet.cleanAt = now;
+    pet.fedAt = 0; // おふろあがりは すぐ たべられる
+    addExp(GROW.washExp);
+    log(pet.name + 'を おふろで あらったよ 🫧 おなか ぺこぺこ！');
+  } else if (action === 'help'){
+    if (!pet) return {error:'いまは おてつだい する こが いないよ'};
+    const i = Number(p.i), a = st.album[i];
+    if (!a || !HELPS[a.kind]) return {error:'その こは いないよ'};
+    const w = helpWait(a, now);
+    if (w > 0) return {error:a.name + 'は ひとやすみ ちゅう。あと ' + Math.ceil(w) + 'ふん'};
+    const k = a.kind, vis = poopsNow(pet, now);
+    if (pet.sleepAt && (k === 'penpen' || k === 'happa')) return {error:pet.name + 'は ねてるよ。おきてからね'};
+    if (k === 'jem' || k === 'ryutan'){
+      if (!vis.length) return {error:'いまは おそうじ する ものが ないよ'};
+      bakeClean();
+      (k === 'jem' ? [vis[0]] : vis).forEach(v => pet.poops.splice(pet.poops.indexOf(v), 1));
+    } else if (k === 'penpen'){
+      if (petStage(pet, now) === 0) return {error:'たまごは まだ みずあび できないよ'};
+      if (cleanNow(pet, now) >= GROW.washOkBelow) return {error:'まだ ぴかぴか だよ'};
+      pet.clean = 100; pet.cleanAt = now;
+    } else if (k === 'happa'){
+      if (canGraduate(pet, now)) return {error:'もう そつぎょう できるよ'};
+      pet.full = clamp(fullNow(pet, now) + 30); pet.fullAt = now; addExp(GROW.feedExp);
+    } else if (k === 'yumenya' || k === 'kinoko'){
+      if (st.food >= GROW.foodMax) return {error:'ごはんばこが いっぱい！'};
+      st.food = Math.min(GROW.foodMax, st.food + (k === 'yumenya' ? 2 : 1));
+      if (k === 'kinoko') addExp(GROW.cleanExp);
+    }
+    a.helpAt = now;
+    log('🌟' + a.name + '：' + HELPS[k].msg);
+  } else if (action === 'sleep'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    if (petStage(pet, now) === 0) return {error:'たまごは もう ぬくぬく ねてるよ'};
+    if (canGraduate(pet, now)) return {error:'そつぎょう できるよ！'};
+    if (pet.sleepAt) return {error:'もう ねてるよ'};
+    if (!isNight(now)) return {error:'まだ ねむくないよ。よる ' + GROW.nightFrom + 'じ から ねるよ'};
+    pet.sleepAt = now;
+    log(pet.name + 'を ふとんで ねかせたよ 💤');
+  } else if (action === 'wake'){
+    if (!pet || !pet.sleepAt) return {error:'おきてるよ'};
+    const gain = doWake(pet, now);
+    log('☀️ ' + pet.name + 'が おきたよ' + (gain >= GROW.sleepExpMax ? '。ぐっすり ねたね！' : '') + (gain ? '（せいちょう +' + gain + '）' : ''));
+  } else if (action === 'setBirthday'){
+    const bd = String(p.bd || '');
+    if (bd && !validBd(bd)) return {error:'ひづけが へんだよ'};
+    st.members = st.members || {};
+    const m = st.members[who] || {};
+    m.bd = bd; st.members[who] = m;
+  } else if (action === 'bdGift'){
+    const m = (st.members || {})[who];
+    if (!m || !bdIsToday(m.bd, now)) return {error:'きょうは おたんじょうびじゃ ないよ'};
+    if (m.gift === yearOf(now)) return {error:'プレゼントは もう もらったよ'};
+    m.gift = yearOf(now);
+    st.food += GROW.bdGift; // おたんじょうびは ごはんばこが いっぱいでも もらえる
+    log('🎂 ' + who + ' おたんじょうび おめでとう！ プレゼントに ごはん' + GROW.bdGift + 'こ 🎁');
+  } else if (action === 'congrats'){
+    const to = String(p.to || ''), m = (st.members || {})[to];
+    if (!m || !bdIsToday(m.bd, now)) return {error:'きょうは おたんじょうびじゃ ないよ'};
+    if (to === who) return {error:'じぶんには いえないよ'};
+    if (m.cgYear !== yearOf(now)){ m.cgYear = yearOf(now); m.cg = []; }
+    if (m.cg.indexOf(who) >= 0) return {error:'もう おいわい したよ'};
+    m.cg.push(who); m.cg = m.cg.slice(-30);
+    log('🎉 ' + to + ' おたんじょうび おめでとう！');
   } else if (action === 'graduate'){
-    if (!st.pet || st.pet.exp < GROW.max) return {error:'まだ だよ'};
-    st.album.unshift({cat:st.pet.cat, kind:st.pet.kind, name:st.pet.name, born:st.pet.born, done:now});
+    if (!pet || !canGraduate(pet, now)) return {error:'まだ だよ'};
+    st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0});
     st.album = st.album.slice(0, 60);
-    log('🎉' + st.pet.name + 'が ' + (st.pet.cat === 'plant' ? 'しゅうかく できた！' : 'そつぎょう したよ！'));
+    log('🎉' + pet.name + 'が そつぎょう したよ！ これからは みまもって おてつだい するよ');
     st.pet = null;
   } else {
     return {error:'わからない そうさ'};
   }
   return {state:st};
 }
+/* === RULES END === */
 
 /* ---------- データの やりとり ---------- */
 const LS = {
@@ -378,7 +811,7 @@ async function api(action, payload){
 
 async function refresh(){
   const r = await api('get');
-  if (r.ok){ state = r.state; renderHome(); }
+  if (r.ok && !washing){ state = r.state; renderHome(); renderTitleNow(); maybeCelebrate(); }
   return r;
 }
 
@@ -405,6 +838,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 /* ---------- はじめての せってい ---------- */
 function initSetup(){
   document.getElementById('in-name').value = me.name;
+  const bm = document.getElementById('in-bm'), bdd = document.getElementById('in-bdd');
+  bm.innerHTML = '<option value="">-- がつ</option>' + Array.from({length:12}, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1}がつ</option>`).join('');
+  bdd.innerHTML = '<option value="">-- にち</option>' + Array.from({length:31}, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1}にち</option>`).join('');
+  const cur = myBd() || LS.get('bd', '');
+  bm.value = cur ? cur.slice(0, 2) : ''; bdd.value = cur ? cur.slice(3) : '';
   document.getElementById('pass-box').style.display = CONFIG.API_URL ? 'block' : 'none';
   document.getElementById('btn-setup').onclick = async () => {
     const name = document.getElementById('in-name').value.trim();
@@ -414,24 +852,34 @@ function initSetup(){
     const r = await api('get');
     if (!r.ok){ document.getElementById('setup-msg').textContent = r.error || 'うまく いかなかったよ'; return; }
     LS.set('name', me.name); LS.set('pass', me.pass);
-    state = r.state; goHome();
+    state = r.state;
+    const bd = bm.value && bdd.value ? bm.value + '-' + bdd.value : '';
+    if ((bm.value || bdd.value) && !bd){ toast('がつ と にち を りょうほう えらんでね'); return; }
+    if (bd && !validBd(bd)){ toast('その ひづけは ないよ'); return; }
+    if (bd !== myBd()){
+      const r2 = await api('setBirthday', {bd:bd});
+      if (r2.state) state = r2.state;
+      if (!r2.ok){ toast(r2.error); return; }
+    }
+    LS.set('bd', bd);
+    goHome(); maybeCelebrate();
   };
 }
 
 /* ---------- なにを そだてる？ ---------- */
-let pickCat = 'animal', pickKind = null;
+let pickKind = null;
 function renderKinds(){
   const box = document.getElementById('kinds');
-  box.innerHTML = KINDS[pickCat].map(x =>
-    `<button class="pick ${x.k === pickKind ? 'sel' : ''}" data-k="${x.k}"><span class="e">${x.e}</span>${x.n}</button>`).join('');
+  box.style.gridTemplateColumns = 'repeat(2,1fr)';
+  box.innerHTML = CHARS.map(x =>
+    `<button class="pick ${x.k === pickKind ? 'sel' : ''}" data-k="${x.k}"><img src="${img(x.k, 'face')}" alt="">${x.n}<span class="d">${x.d}</span></button>`).join('');
   box.querySelectorAll('.pick').forEach(b => b.onclick = () => { pickKind = b.dataset.k; renderKinds(); });
 }
-document.getElementById('cat-animal').onclick = () => { pickCat = 'animal'; pickKind = null; renderKinds(); };
-document.getElementById('cat-plant').onclick = () => { pickCat = 'plant'; pickKind = null; renderKinds(); };
 document.getElementById('btn-choose').onclick = async () => {
   if (!pickKind){ toast('どれか えらんでね'); return; }
-  const name = document.getElementById('in-petname').value.trim() || kindOf(pickCat, pickKind).n;
-  const r = await api('choose', {cat:pickCat, kind:pickKind, name:name});
+  const ch = charOf(pickKind);
+  const name = document.getElementById('in-petname').value.trim() || ch.n;
+  const r = await api('choose', {cat:ch.cat, kind:ch.k, name:name});
   if (r.state) state = r.state;
   if (!r.ok) toast(r.error);
   goHome();
@@ -443,87 +891,262 @@ function goHome(){
   if (!state.pet){ renderKinds(); show('choose'); return; }
   renderHome(); show('home');
 }
-function petHTML(pet){
-  const st = stageOf(pet.exp), kd = kindOf(pet.cat, pet.kind);
-  if (pet.cat === 'animal'){
-    if (st === 0) return `<div class="pet egg" id="pet"><span class="body" style="font-size:110px">🥚</span></div>`;
-    const size = [0, 80, 115, 140][st];
-    return `<div class="pet" id="pet"><span class="body" style="font-size:${size}px">${kd.e}</span></div>`;
-  }
-  const inner = st === 0 ? '<span class="seed"></span>'
-    : st === 1 ? '<span style="font-size:70px">🌱</span>'
-    : st === 2 ? '<span style="font-size:100px">🌿</span>'
-    : `<span style="font-size:110px">${kd.e}</span>`;
-  return `<div class="pot"></div><div class="pet" id="pet" style="bottom:72px"><span class="body">${inner}</span></div>`;
+const POOP_SPOTS = [{l:'6%', b:'52px'}, {r:'6%', b:'54px'}, {l:'16%', b:'110px'}];
+const DIRT_SPOTS = [[28,30,22],[62,45,26],[40,70,20],[70,20,16],[20,58,18],[55,78,16]];
+function petHTML(pet, now){
+  const st = petStage(pet, now), ch = charOf(pet.kind);
+  const h = [140, 170, 200, 220][st];
+  const c = cleanNow(pet, now);
+  const nDirt = st === 0 ? 0 : c < 20 ? 6 : c < 40 ? 4 : c < 60 ? 2 : 0;
+  const dirt = DIRT_SPOTS.slice(0, nDirt).map(([x, y, s]) =>
+    `<span class="dirt" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px"></span>`).join('');
+  return `<div class="pet ${st === 0 ? 'egg' : ''}" id="pet"><span class="body"><img src="${img(ch.k, st)}" style="--h:${h}px" alt="">${dirt}</span></div>`;
 }
 function talk(pet){
-  const f = fullNow(pet, Date.now()), plant = pet.cat === 'plant';
-  if (pet.exp >= GROW.max) return plant ? 'しゅうかく できるよ！' : 'りっぱに なったよ！';
-  if (stageOf(pet.exp) === 0) return plant ? '……（つちの なか）' : '……（コトコト）';
-  const lines = f >= 70 ? ['おなか いっぱい！', 'たのしいね♪', 'みんな だいすき！']
-    : f >= 30 ? ['きょうも げんき！', 'のうトレ がんばって〜', 'あそぼうよ']
-    : plant ? ['のど からから…', 'おみず ちょうだい'] : ['おなか すいたよ〜', 'ごはん ちょうだい'];
-  return lines[Math.floor(Math.random() * lines.length)];
+  const now = Date.now(), f = fullNow(pet, now), c = cleanNow(pet, now), poops = poopsNow(pet, now).length;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  if (isMyBd() && Math.random() < .6) return me.name + ' おたんじょうび おめでとう！🎂';
+  if (canGraduate(pet, now)) return 'りっぱに なったよ！';
+  if (petStage(pet, now) === 0) return pick(['……（コトコト）', '……（ぬくぬく）', '……（もうすぐ かな？）']);
+  if (pet.sleepAt) return isNight(now) ? pick(['すやすや… 💤', 'むにゃむにゃ…', 'Zzz…', '（しーっ）']) : pick(['もう あさ…？', 'むにゃ… おこして〜']);
+  if (isNight(now) && Math.random() < .6) return pick(['ねむたい…', 'ふとんで ねたいな', 'ふわぁ〜 あくび']);
+  if (poops >= GROW.poopMax) return pet.cat === 'plant' ? 'かれはだらけ…たすけて〜！' : 'うんちだらけ…たすけて〜！';
+  if (poops) return pet.cat === 'plant' ? pick(['かれはが おちちゃった', 'おそうじ して〜']) : pick(['うんち でちゃった…', 'くさいよ〜 おそうじ して']);
+  if (c < 30) return pick(['からだが かゆいよ〜', 'おふろ はいりたい！']);
+  if (f < 30) return pet.cat === 'plant' ? pick(['のど からから…', 'おみず ちょうだい']) : pick(['おなか すいたよ〜', 'ごはん ちょうだい']);
+  if (f >= 70) return pick(['おなか いっぱい！', 'たのしいね♪', 'みんな だいすき！', 'ねむたく なってきた…']);
+  return pick(['きょうも げんき！', 'のうトレ がんばって〜', 'あそぼうよ']);
+}
+/* ---- そつぎょうした なかま（みまもり・おてつだい） ---- */
+const CHEERS = ['がんばれ〜', 'みてるよ！', 'いいこ いいこ', 'ファイト！', 'えらいね', 'いっしょに あそぼ'];
+function watchersHTML(){
+  const cheers = isMyBd() ? ['おめでとう〜！', 'おめでと！', '🎂🎉'] : CHEERS;
+  const a = (state.album || []).slice(0, 2);
+  const side = ['left:6px', 'right:6px'];
+  return a.map((x, i) => `<div class="watcher ${i ? 'r' : ''}" style="${side[i]};animation-delay:${i * .7}s">
+    <img src="${img(charOf(x.kind).k, 'face')}" alt="">
+    ${Math.random() < .5 ? `<span class="wtalk">${cheers[Math.floor(Math.random() * cheers.length)]}</span>` : ''}</div>`).join('');
+}
+function renderHelpers(now){
+  const box = document.getElementById('helpers'), list = (state.album || []).slice(0, 6);
+  box.style.display = list.length ? 'block' : 'none';
+  if (!list.length) return;
+  document.getElementById('helper-list').innerHTML = list.map((x, i) => {
+    const h = HELPS[x.kind], w = helpWait(x, now);
+    return `<button class="helper ${w > 0 ? 'rest' : ''}" data-i="${i}"><img src="${img(charOf(x.kind).k, 'face')}" alt="">
+      <b>${esc(x.name)}</b><span>${h ? h.label : ''}</span><em>${w > 0 ? '💤 あと ' + Math.ceil(w) + 'ふん' : '✨ できるよ！'}</em></button>`;
+  }).join('');
+  document.querySelectorAll('#helper-list .helper').forEach(b => b.onclick = async () => {
+    if (busy) return; busy = true;
+    const r = await api('help', {i:Number(b.dataset.i)});
+    busy = false;
+    if (r.state) state = r.state;
+    renderHome();
+    if (!r.ok){ toast(r.error); return; }
+    const x = state.album[Number(b.dataset.i)];
+    toast(x.name + '：' + HELPS[x.kind].msg);
+    floaty('🌟');
+  });
+}
+function nightSky(){
+  const stars = [[8,12],[22,30],[35,8],[52,22],[68,10],[80,28],[90,14],[15,48],[86,46],[60,40]];
+  return '<span class="moon">🌙</span>' + stars.map(([x, y], i) => `<span class="star" style="left:${x}%;top:${y}%;animation-delay:${i * .3}s">✦</span>`).join('');
+}
+function bedHTML(pet, now){
+  const st = petStage(pet, now), ch = charOf(pet.kind), bd = BEDS[ch.k] || BEDS.jem;
+  const h = [0, 90, 102, 112][st];
+  return `<div class="bed" id="pet">${bedBack(ch.k)}
+    <img class="sleeper" src="${img(ch.k, 'face')}" style="height:${h}px;bottom:${40 + bd.lift * h / 104}px" alt="">
+    ${bedFront(ch.k)}
+    <span class="zzz">💤</span><span class="zzz z2">z</span><span class="zzz z3">Z</span>
+  </div>`;
+}
+function setBtn(el, main, sub, off){
+  el.innerHTML = esc(main) + (sub ? `<span class="sub">${esc(sub)}</span>` : '');
+  el.classList.toggle('off', !!off);
 }
 function renderHome(){
+  if (washing) return;
+  const now = Date.now();
   document.getElementById('me-chip').textContent = '👤 ' + me.name;
   const pet = state.pet;
   const cat = pet ? pet.cat : 'animal';
-  document.getElementById('food-chip').textContent = foodIcon(cat) + ' × ' + state.food;
+  document.getElementById('food-chip').textContent = foodIcon(cat) + ' × ' + state.food + (state.food >= GROW.foodMax ? '（いっぱい）' : '');
   if (!pet){ if (current === 'home') goHome(); return; }
+  settleSleep(pet, now, null);   // 9じに ねる・7じに おきる（がめん ようの けいさん）
   const stg = document.getElementById('stage');
-  stg.className = 'stage' + (pet.cat === 'plant' ? ' plant' : '');
-  const st = stageOf(pet.exp), done = pet.exp >= GROW.max;
-  stg.innerHTML = petHTML(pet)
+  const ch = charOf(pet.kind);
+  const sleeping = !!pet.sleepAt;
+  stg.className = 'stage' + (sleeping ? ' night' : (ch.bg ? ' ' + ch.bg : '') + (isNight(now) ? ' dusk' : ''));
+  const st = petStage(pet, now), done = canGraduate(pet, now);
+  const poops = poopsNow(pet, now);
+  stg.innerHTML = (sleeping ? nightSky() + bedHTML(pet, now) : petHTML(pet, now))
     + `<div class="bubble" id="bubble">${esc(talk(pet))}</div>`
     + `<div class="petname">${esc(pet.name)}</div>`
-    + `<div class="petstage">${STAGE_NAMES[pet.cat][st]}</div>`
+    + `<div class="petstage">${ch.stages[st]}</div>`
+    + poops.map((p, i) => { const s = POOP_SPOTS[i % 3];
+        return `<div class="poop" style="${s.l ? 'left:' + s.l : 'right:' + s.r};bottom:${s.b}">${poopIcon(pet.cat)}<span class="stink">〰</span></div>`; }).join('')
+    + (sleeping ? '' : watchersHTML())
     + (done ? '<span class="sparkle" style="left:22%;top:40%">✨</span><span class="sparkle" style="right:22%;top:30%;animation-delay:.6s">✨</span>' : '');
   document.getElementById('pet').onclick = () => {
-    const p = document.getElementById('pet'); p.classList.remove('jump'); void p.offsetWidth; p.classList.add('jump');
+    const p = document.getElementById('pet');
+    if (!pet.sleepAt){ p.classList.remove('jump'); void p.offsetWidth; p.classList.add('jump'); }
     document.getElementById('bubble').textContent = talk(pet);
   };
+  stg.querySelectorAll('.poop').forEach(el => el.onclick = async e => {
+    e.stopPropagation();
+    if (busy) return; busy = true;
+    el.firstChild.textContent = '🧹'; el.classList.add('sweep');
+    const r = await api('clean');
+    busy = false;
+    if (r.state) state = r.state;
+    if (!r.ok) toast(r.error); else toast('ぴかぴか！ せいちょう +' + GROW.cleanExp);
+    setTimeout(renderHome, 350);
+  });
   // せいちょう
-  const next = done ? GROW.max : GROW.thresholds[st + 1], prev = GROW.thresholds[st];
-  const pct = done ? 100 : (pet.exp - prev) / (next - prev) * 100;
-  document.getElementById('exp-label').textContent = done ? 'せいちょう（さいだい！）' : 'つぎの せいちょう まで';
-  document.getElementById('exp-num').textContent = done ? '★' : 'あと ' + Math.ceil((next - pet.exp) / GROW.feedExp) + 'かい';
+  let pct = 100, num = '★', label = 'そつぎょう できるよ！';
+  if (!done){
+    const nx = st + 1, last = GROW.thresholds.length - 1;
+    const pPrev = GROW.thresholds[st], pNext = GROW.thresholds[nx];
+    const hNow = hoursSince(pet.born, now), hPrev = GROW.ageHours[st], hNext = GROW.ageHours[nx];
+    const pr = (pet.exp - pPrev) / (pNext - pPrev), tr = (hNow - hPrev) / (hNext - hPrev);
+    pct = Math.max(0, Math.min(1, pr, tr)) * 100;
+    label = nx === last ? 'そつぎょう まで' : 'つぎの せいちょう まで';
+    const parts = [];
+    if (pet.exp < pNext) parts.push('あと ' + Math.ceil(pNext - pet.exp) + 'ポイント');
+    if (hNow < hNext) parts.push('⏰' + waitText(hNext - hNow));
+    num = parts.join('・');
+  }
+  document.getElementById('exp-label').textContent = label;
+  document.getElementById('exp-num').textContent = num;
   document.getElementById('exp-bar').style.width = pct + '%';
-  const f = Math.round(fullNow(pet, Date.now()));
+  const f = Math.round(fullNow(pet, now));
   document.getElementById('full-num').textContent = f + '%';
   document.getElementById('full-bar').style.width = f + '%';
-  const feed = document.getElementById('btn-feed');
-  feed.textContent = foodIcon(cat) + ' ' + foodName(cat) + 'を あげる';
-  feed.style.display = done ? 'none' : 'block';
+  const c = Math.round(cleanNow(pet, now));
+  document.getElementById('clean-meter').style.display = st === 0 ? 'none' : 'block';
+  document.getElementById('clean-num').textContent = c + '%';
+  document.getElementById('clean-bar').style.width = c + '%';
+  // ボタン
+  const feed = document.getElementById('btn-feed'), wash = document.getElementById('btn-wash');
+  const fb = state.food <= 0 ? foodName(cat) + 'が ないよ' : feedBlock(pet, now);
+  setBtn(feed, foodIcon(cat) + ' ' + (st === 0 ? 'あたためる' : foodName(cat)), fb, fb);
+  const wb = washBlock(pet, now);
+  setBtn(wash, '🛁 おふろ', wb, wb);
+  const sl = document.getElementById('btn-sleep');
+  if (sleeping) setBtn(sl, '☀️ おこす', isNight(now) ? 'まだ よるだよ' : 'あさだよ！', false);
+  else {
+    const sb = st === 0 ? 'たまごは ぬくぬく' : !isNight(now) ? 'よる ' + GROW.nightFrom + 'じ から' : '';
+    setBtn(sl, '🛏️ ねる', sb || 'ねむたそう…', !!sb);
+  }
+  document.getElementById('care-row').style.display = done ? 'none' : 'flex';
   const grad = document.getElementById('btn-grad');
   grad.style.display = done ? 'block' : 'none';
-  grad.textContent = pet.cat === 'plant' ? '🧺 しゅうかく する' : '🎓 そつぎょう させる';
+  grad.textContent = '🎓 そつぎょう させる';
   document.getElementById('btn-games').textContent = '🧠 のうトレで ' + foodName(cat) + 'を もらう';
+  renderHelpers(now);
+  renderBdBanner('home-bd');
   // ようす
   document.getElementById('log').innerHTML = state.log.length
     ? state.log.map(l => `<li><span class="who">${esc(l.who)}</span>：${esc(l.msg)}<span class="time">${ago(l.t)}</span></li>`).join('')
     : '<li class="muted">まだ なにも ないよ</li>';
   document.getElementById('mode-note').textContent = CONFIG.API_URL ? '' : '※ いまは この たんまつだけで あそぶ モードです';
 }
+function floaty(text){
+  const fl = document.createElement('div'); fl.className = 'floaty'; fl.textContent = text;
+  document.getElementById('stage').appendChild(fl);
+  const p = document.getElementById('pet'); if (p){ p.classList.remove('jump'); void p.offsetWidth; p.classList.add('jump'); }
+}
 document.getElementById('btn-feed').onclick = async () => {
-  if (busy) return; busy = true;
+  const pet = state.pet; if (!pet || busy) return;
+  const why = state.food <= 0 ? foodName(pet.cat) + 'が ないよ。のうトレで もらおう！' : feedBlock(pet, Date.now());
+  if (why){ toast(why); return; }
+  busy = true;
   const r = await api('feed');
   busy = false;
   if (r.state) state = r.state;
-  if (!r.ok){ toast(r.error); renderHome(); return; }
   renderHome();
+  if (!r.ok){ toast(r.error); return; }
+  floaty(state.pet && petStage(state.pet, Date.now()) === 0 ? '🤲💕' : foodIcon(pet.cat) + '💕');
+};
+
+/* ---- ねる・おきる ---- */
+document.getElementById('btn-sleep').onclick = async () => {
+  const pet = state.pet; if (!pet || busy) return;
+  const now = Date.now();
+  const action = pet.sleepAt ? 'wake' : 'sleep';
+  if (action === 'sleep'){
+    if (petStage(pet, now) === 0){ toast('たまごは もう ぬくぬく ねてるよ'); return; }
+    if (!isNight(now)){ toast('まだ ねむくないよ。よる ' + GROW.nightFrom + 'じ から ねるよ'); return; }
+  }
+  busy = true;
+  const r = await api(action);
+  busy = false;
+  if (r.state) state = r.state;
+  renderHome();
+  if (!r.ok){ toast(r.error); return; }
+  if (action === 'sleep') toast('おやすみなさい 🌙');
+  else { const l = state.log[0]; toast(l ? l.msg : 'おはよう！'); floaty('☀️'); }
+};
+
+/* ---- おふろ ---- */
+let washing = false;
+document.getElementById('btn-wash').onclick = () => {
+  const pet = state.pet; if (!pet || washing) return;
+  const why = washBlock(pet, Date.now());
+  if (why){ toast(why); return; }
+  washing = true;
   const stg = document.getElementById('stage');
-  const fl = document.createElement('div'); fl.className = 'floaty'; fl.textContent = foodIcon(state.pet ? state.pet.cat : 'animal') + '💕';
-  stg.appendChild(fl);
-  const p = document.getElementById('pet'); if (p) p.classList.add('jump');
+  stg.scrollIntoView({behavior:'smooth', block:'center'});
+  const box = document.createElement('div'); box.className = 'washbox';
+  box.innerHTML = `<div class="washmsg"><span id="wash-t">ゆびで ごしごし こすって あわあわ にしよう！</span>
+    <div class="progress" style="margin:6px 0 0"><div id="wash-p" style="width:0"></div></div></div>
+    <button class="close washx">✕</button>`;
+  stg.appendChild(box);
+  let prog = 0, last = null, finished = false;
+  const pos = e => { const r = stg.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top, w:r.width}; };
+  box.addEventListener('pointerdown', e => { last = pos(e); try { box.setPointerCapture(e.pointerId); } catch(_){} });
+  box.addEventListener('pointerup', () => { last = null; });
+  box.addEventListener('pointermove', e => {
+    if (finished || !last) return;
+    const p = pos(e);
+    prog += Math.min(80, Math.hypot(p.x - last.x, p.y - last.y));
+    last = p;
+    if (Math.random() < .45){
+      const b = document.createElement('div'); b.className = 'bub';
+      const s = 14 + Math.random() * 34;
+      Object.assign(b.style, {left:p.x - s / 2 + 'px', top:p.y - s / 2 + 'px', width:s + 'px', height:s + 'px'});
+      box.appendChild(b);
+    }
+    const pct = Math.min(100, prog / (p.w * 6) * 100);
+    document.getElementById('wash-p').style.width = pct + '%';
+    if (pct >= 100){ finished = true; rinse(); }
+  });
+  box.querySelector('.washx').onclick = e => { e.stopPropagation(); washing = false; box.remove(); };
+  async function rinse(){
+    document.getElementById('wash-t').textContent = 'シャワーで ながすよ〜 🚿';
+    for (let i = 0; i < 45; i++){
+      const d = document.createElement('div'); d.className = 'drop';
+      d.style.left = Math.random() * 100 + '%'; d.style.animationDelay = Math.random() * .7 + 's';
+      box.appendChild(d);
+    }
+    setTimeout(() => box.querySelectorAll('.bub').forEach(b => b.classList.add('gone')), 500);
+    await new Promise(res => setTimeout(res, 1500));
+    const r = await api('wash');
+    washing = false;
+    if (r.state) state = r.state;
+    renderHome();
+    if (!r.ok) toast(r.error); else { floaty('✨ぴかぴか✨'); toast('きれいに なったね！ せいちょう +' + GROW.washExp); }
+  }
 };
 document.getElementById('btn-grad').onclick = async () => {
   const pet = state.pet; if (!pet) return;
+  const ch = charOf(pet.kind);
   const r = await api('graduate');
   if (r.state) state = r.state;
   if (!r.ok){ toast(r.error); return; }
-  resultBox(`<div class="big">${kindOf(pet.cat, pet.kind).e}🎉</div>
-    <div class="msg">${esc(pet.name)} ${pet.cat === 'plant' ? 'しゅうかく！' : 'そつぎょう！'}</div>
+  resultBox(`<div><img src="${img(ch.k, 3)}" style="height:150px;border-radius:20px" alt=""></div>
+    <div class="msg">${esc(pet.name)} そつぎょう！</div>
     <p class="muted">ずかんに のったよ。<br>つぎの こを そだてよう！</p>
     <button class="btn" id="r-ok">つぎへ</button>`);
   document.getElementById('r-ok').onclick = () => { hideResult(); goHome(); };
@@ -532,7 +1155,7 @@ document.getElementById('btn-games').onclick = () => show('games');
 document.getElementById('btn-album').onclick = () => {
   const a = state.album || [];
   document.getElementById('album').innerHTML = a.length
-    ? a.map(x => `<div class="it"><div class="e">${kindOf(x.cat, x.kind).e}</div><b>${esc(x.name)}</b><br><span class="muted">${new Date(x.done).toLocaleDateString('ja-JP')}</span></div>`).join('')
+    ? a.map(x => `<div class="it"><img src="${img(charOf(x.kind).k, 'face')}" alt=""><br><b>${esc(x.name)}</b><br><span class="muted">${new Date(x.done).toLocaleDateString('ja-JP')}</span></div>`).join('')
     : '<p class="muted" style="grid-column:1/-1;text-align:center">まだ いないよ。<br>さいごまで そだてると ここに のるよ</p>';
   show('album');
 };
@@ -789,14 +1412,164 @@ function popGame(area, lv){
   popGame.last = true;
 }
 
+/* ---------- おたんじょうび ---------- */
+function myBd(){ return state && state.members && state.members[me.name] ? state.members[me.name].bd || '' : ''; }
+function isMyBd(){ return !!(state && me.name && bdIsToday(myBd(), Date.now())); }
+function renderBdBanner(id){
+  const box = document.getElementById(id);
+  if (!box) return;
+  if (!state){ box.innerHTML = ''; return; }
+  const now = Date.now(), m = state.members || {}, y = yearOf(now);
+  const today = birthdaysToday(state, now);
+  let html = today.map(n => {
+    if (n === me.name) return `<div class="bdbar me"><span>🎂 きょうは あなたの おたんじょうび！</span><button class="bdbtn" data-act="party">🎉 おいわい</button></div>`;
+    const done = m[n].cgYear === y && (m[n].cg || []).indexOf(me.name) >= 0;
+    return `<div class="bdbar"><span>🎂 きょうは <b>${esc(n)}</b> の おたんじょうび！</span>${done ? '<span class="bdok">✅ おいわい した</span>' : `<button class="bdbtn" data-act="cg" data-to="${esc(n)}">🎉 おめでとう</button>`}</div>`;
+  }).join('');
+  if (id === 'title-bd'){
+    const soon = Object.keys(m).map(n => ({n, d:daysUntilBd(m[n].bd, now)})).filter(x => x.d > 0 && x.d <= 7).sort((a, b) => a.d - b.d);
+    html += soon.map(x => `<div class="bdbar soon"><span>🎈 もうすぐ <b>${esc(x.n)}</b> の おたんじょうび（あと ${x.d}にち）</span></div>`).join('');
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.bdbtn').forEach(b => b.onclick = async () => {
+    if (b.dataset.act === 'party'){ celebrate(true); return; }
+    if (busy) return; busy = true;
+    const r = await api('congrats', {to:b.dataset.to});
+    busy = false;
+    if (r.state) state = r.state;
+    if (!r.ok){ toast(r.error); return; }
+    confetti(2500); toast(b.dataset.to + ' に おめでとう を とどけたよ！');
+    renderBdBanner('home-bd'); renderBdBanner('title-bd');
+  });
+}
+function confetti(ms){
+  const layer = document.createElement('div'); layer.className = 'confetti';
+  const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff9ff3', '#ff9f43'];
+  for (let i = 0; i < 70; i++){
+    const c = document.createElement('i');
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random() * 1.5 + 's';
+    c.style.animationDuration = 2 + Math.random() * 2 + 's';
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    layer.appendChild(c);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), ms || 5000);
+}
+function maybeCelebrate(){
+  if (!isMyBd() || (current !== 'home' && current !== 'title')) return;
+  const key = me.name + '_' + yearOf(Date.now());
+  if (LS.get('bdShown', '') === key) return;
+  LS.set('bdShown', key);
+  celebrate(false);
+}
+function celebrate(){
+  const now = Date.now(), y = yearOf(now), m = (state.members || {})[me.name] || {};
+  const friends = [];
+  if (state.pet) friends.push(img(charOf(state.pet.kind).k, petStage(state.pet, now)));
+  (state.album || []).slice(0, 4).forEach(a => friends.push(img(charOf(a.kind).k, 'face')));
+  if (!friends.length) friends.push(img('jem', 'face'), img('yumenya', 'face'), img('happa', 'face'));
+  const cg = m.cgYear === y ? (m.cg || []) : [];
+  const gotGift = m.gift === y;
+  confetti(6000);
+  resultBox(`<div class="big">🎂</div>
+    <div class="msg">${esc(me.name)}<br>おたんじょうび おめでとう！</div>
+    <div class="party">${friends.map((f, i) => `<img src="${f}" style="animation-delay:${i * .2}s" alt="">`).join('')}</div>
+    <p style="font-weight:bold">みんなで おいわい してるよ 🎉</p>
+    ${cg.length ? `<p class="muted">💌 ${cg.map(esc).join('、')} から<br>おめでとう が とどいてるよ！</p>` : ''}
+    <button class="btn ${gotGift ? '' : 'green'}" id="r-ok">${gotGift ? 'ありがとう！' : '🎁 プレゼントを あける'}</button>`);
+  document.getElementById('r-ok').onclick = async () => {
+    if (gotGift){ hideResult(); return; }
+    const r = await api('bdGift');
+    if (r.state) state = r.state;
+    if (!r.ok){ toast(r.error); hideResult(); return; }
+    confetti(3000);
+    resultBox(`<div class="big">🎁</div><div class="msg">プレゼント！</div>
+      <p style="font-size:22px;font-weight:bold">${foodIcon(state.pet && state.pet.cat)} ${foodName(state.pet && state.pet.cat)} × ${GROW.bdGift}</p>
+      <button class="btn" id="r-ok2">やったー！</button>`);
+    document.getElementById('r-ok2').onclick = () => { hideResult(); renderHome(); renderTitleNow(); };
+  };
+}
+
+/* ---------- タイトル ---------- */
+function renderTitle(){
+  const l2 = document.getElementById('logo2');
+  l2.innerHTML = [...'そだてっこ'].map((c, i) => `<i style="animation-delay:${i * .12}s">${c}</i>`).join('');
+  const order = ['yumenya', 'jem', 'penpen', 'happa', 'ryutan', 'kinoko'];
+  const par = document.getElementById('parade');
+  par.innerHTML = order.map((k, i) => `<img src="${img(k, 'face')}" data-k="${k}" style="animation-delay:${i * .25}s" alt="">`).join('');
+  par.querySelectorAll('img').forEach(el => el.onclick = () => {
+    const c = charOf(el.dataset.k); toast(c.n + '：' + c.d);
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'jump .5s';
+    setTimeout(() => { el.style.animation = ''; }, 520);
+  });
+  renderTitleNow();
+}
+function renderTitleNow(){
+  renderBdBanner('title-bd');
+  const box = document.getElementById('title-now');
+  const pet = state && state.pet;
+  if (!pet){ box.style.display = 'none'; return; }
+  const now = Date.now(); settleSleep(pet, now, null);
+  const st = petStage(pet, now), ch = charOf(pet.kind);
+  const alerts = [];
+  if (canGraduate(pet, now)) alerts.push('🎓 そつぎょう できるよ！');
+  else if (pet.sleepAt) alerts.push('💤 すやすや ねてるよ');
+  else {
+    const n = poopsNow(pet, now).length; if (n) alerts.push(poopIcon(pet.cat) + ' ' + poopName(pet.cat) + 'が ' + n + 'こ！');
+    if (st > 0 && cleanNow(pet, now) < 40) alerts.push('🛁 よごれてるよ');
+    if (!feedBlock(pet, now)) alerts.push(foodIcon(pet.cat) + (st === 0 ? ' あたためて！' : ' おなか すいた！'));
+  }
+  box.innerHTML = `<img src="${img(ch.k, st)}" alt=""><div>${esc(pet.name)}（${ch.stages[st]}）が まってるよ！
+    <div class="alerts">${alerts.map(esc).join('　') || '😊 げんき だよ'}</div></div>`;
+  box.style.display = 'flex';
+}
+let installEvt = null, lastBootError = '';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+document.getElementById('btn-start').onclick = () => {
+  if (!me.name || (CONFIG.API_URL && !me.pass) || !state){
+    initSetup(); show('setup'); document.getElementById('setup-msg').textContent = lastBootError; return;
+  }
+  goHome();
+};
+document.getElementById('btn-title').onclick = () => { renderTitleNow(); show('title'); };
+document.getElementById('btn-howto').onclick = () => {
+  resultBox(`<div class="big">📖</div><div class="msg">あそびかた</div>
+    <ul class="howto-list">
+      <li>🧠 <b>のうトレ</b>を クリアして ごはんを もらおう</li>
+      <li>🍙 ごはんは <b>10ぷん おき</b>に たべられるよ</li>
+      <li>💩 うんちが でたら <b>タッチで おそうじ</b></li>
+      <li>🛁 よごれると ごはんを たべないよ。<b>おふろで ごしごし</b> したら すぐ たべるよ</li>
+      <li>🛏️ <b>よる 9じ</b>に なったら ふとんで ねるよ。あさ 7じに おきるよ</li>
+      <li>👨‍👩‍👧 <b>みんなで 1ぴき</b>を そだてるよ</li>
+      <li>🎓 <b>3にち</b>で そつぎょう！ そのあとは みまもって <b>おてつだい</b> してくれるよ</li>
+    </ul>
+    <button class="btn" id="r-ok">わかった！</button>`);
+  document.getElementById('r-ok').onclick = hideResult;
+};
+document.getElementById('btn-install').onclick = async () => {
+  if (installEvt){ installEvt.prompt(); installEvt = null; return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  resultBox(`<div><img src="images/icon-192.png" style="width:84px;border-radius:20px" alt=""></div>
+    <div class="msg">ホームがめんに おこう</div>
+    <ul class="howto-list">${ios
+      ? '<li>① したの <b>きょうゆうボタン</b>（□に↑）を おす</li><li>②「<b>ホーム画面に追加</b>」を えらぶ</li><li>③ みぎうえの「<b>追加</b>」を おす</li><li class="muted">※ Safari で ひらいてね</li>'
+      : '<li>① みぎうえの <b>︙</b> を おす</li><li>②「<b>ホーム画面に追加</b>」か「<b>アプリをインストール</b>」を えらぶ</li><li class="muted">※ Chrome で ひらいてね</li>'}</ul>
+    <button class="btn" id="r-ok">とじる</button>`);
+  document.getElementById('r-ok').onclick = hideResult;
+};
+
 /* ---------- スタート ---------- */
 (async function boot(){
-  if (!me.name || (CONFIG.API_URL && !me.pass)){ initSetup(); show('setup'); return; }
+  if (isStandalone()) document.getElementById('btn-install').style.display = 'none';
+  renderTitle(); show('title');
+  setInterval(() => { if ((current === 'home' || current === 'title') && !document.hidden) refresh(); }, CONFIG.REFRESH_SEC * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (current === 'home' || current === 'title')) refresh(); });
+  if (!me.name || (CONFIG.API_URL && !me.pass)) return;
   const r = await refresh();
-  if (!r.ok){ initSetup(); show('setup'); document.getElementById('setup-msg').textContent = r.error || ''; return; }
-  goHome();
-  setInterval(() => { if (current === 'home' && !document.hidden) refresh(); }, CONFIG.REFRESH_SEC * 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && current === 'home') refresh(); });
+  if (!r.ok) lastBootError = r.error || '';
 })();
 </script>
 </body>

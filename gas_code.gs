@@ -56,17 +56,17 @@ const PLACES = [
 ];
 /* 🛝 ゆうぐ（育てっコインと こうかん） */
 const TOYS = {
-  ball:     {n:'ボール',      price:30,  msg:'ボールで ころころ あそんだよ'},
-  balloon:  {n:'ふうせん',    price:40,  msg:'ふうせんで ふわふわ あそんだよ'},
-  pinwheel: {n:'かざぐるま',  price:60,  msg:'かざぐるまを くるくる まわしたよ'},
-  blocks:   {n:'つみき',      price:80,  msg:'つみきを たかく つんだよ'},
-  swing:    {n:'ブランコ',    price:150, msg:'ブランコで ゆらゆら あそんだよ'},
-  slide:    {n:'すべりだい',  price:200, msg:'すべりだいを しゅーっと すべったよ'},
-  tramp:    {n:'トランポリン', price:250, msg:'トランポリンで ぴょんぴょん はねたよ'},
-  sandbox:  {n:'すなば',      price:120, msg:'すなばで おやまを つくったよ'},
-  seesaw:   {n:'シーソー',    price:180, msg:'シーソーで ぎったん ばっこん したよ'},
-  tent:     {n:'テント',      price:300, msg:'テントで ひみつきち ごっこ したよ'},
-  jungle:   {n:'ジャングルジム', price:350, msg:'ジャングルジムの てっぺんまで のぼったよ'},
+  ball:     {n:'ボール',      price:100,  msg:'ボールで ころころ あそんだよ'},
+  balloon:  {n:'ふうせん',    price:120,  msg:'ふうせんで ふわふわ あそんだよ'},
+  pinwheel: {n:'かざぐるま',  price:150,  msg:'かざぐるまを くるくる まわしたよ'},
+  blocks:   {n:'つみき',      price:200,  msg:'つみきを たかく つんだよ'},
+  swing:    {n:'ブランコ',    price:400, msg:'ブランコで ゆらゆら あそんだよ'},
+  slide:    {n:'すべりだい',  price:500, msg:'すべりだいを しゅーっと すべったよ'},
+  tramp:    {n:'トランポリン', price:600, msg:'トランポリンで ぴょんぴょん はねたよ'},
+  sandbox:  {n:'すなば',      price:300, msg:'すなばで おやまを つくったよ'},
+  seesaw:   {n:'シーソー',    price:450, msg:'シーソーで ぎったん ばっこん したよ'},
+  tent:     {n:'テント',      price:700, msg:'テントで ひみつきち ごっこ したよ'},
+  jungle:   {n:'ジャングルジム', price:800, msg:'ジャングルジムの てっぺんまで のぼったよ'},
 };
 /* 🧠 のうトレ：むずかしさ 1〜10 の ごほうび */
 function btFood(lv){ return lv <= 3 ? 1 : lv <= 7 ? 2 : 3; }
@@ -339,7 +339,7 @@ function applyAction(state, action, p, who, now){
     for (const L of LOTTERY){ if ((x -= L.w) < 0){ prize = L; break; } }
     const got = {id:prize.id, coin:prize.coin || 0, food:prize.food || 0, toy:'', bonus:null, streak:m.streak};
     if (prize.toy){
-      const cand = Object.keys(TOYS).filter(k => !st.toys.some(t => t.k === k) && TOYS[k].price <= 250);
+      const cand = Object.keys(TOYS).filter(k => !st.toys.some(t => t.k === k) && TOYS[k].price <= 600);
       if (cand.length){
         got.toy = cand[Math.floor(Math.random() * cand.length)];
         st.toys.push({k:got.toy, on: toysOn(st).length < PLACES[placeOf(st)].slots});

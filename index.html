@@ -339,7 +339,7 @@
   .btcount .dots i{width:14px; height:14px; border-radius:50%; background:#f3e6d3;}
   .btcount .dots i.on{background:#ffb74d;}
   .lvtag{text-align:center; font-weight:bold; color:var(--sub); margin:-4px 0 6px;}
-  .answers.six{grid-template-columns:1fr 1fr 1fr;} .answers.six .ans{height:64px; font-size:18px;}
+  .answers.six{grid-template-columns:1fr 1fr 1fr;} .answers.six .ans{height:64px; font-size:16px; gap:4px; padding:0 4px;} .answers.six .ans .sw{width:24px; height:24px; flex:none;}
   .btn.lot{background:#ec407a; box-shadow:0 5px 0 #c2185b; position:relative;}
   .btn.lot.new::after{content:"!"; position:absolute; top:-6px; right:-4px; width:22px; height:22px; border-radius:50%; background:#ffd84d; color:#c2185b; font-size:15px; line-height:22px; box-shadow:var(--shadow); animation:pulse 1s infinite;}
   .drum{display:block; margin:6px auto;}
@@ -361,6 +361,9 @@
   .glv b{color:#fff; border-radius:999px; padding:2px 10px; font-size:14px;} .glv span{font-size:12px; color:var(--sub);}
   .levels10 button{position:relative;}
   .levels10 button i{position:absolute; top:-8px; right:-6px; font-style:normal; font-size:14px;}
+  .lvgroup{margin:8px 0 4px; font-weight:bold; font-size:14px; text-align:left;}
+  .lvdesc{background:#f7f2ea; border-radius:12px; padding:8px; font-weight:bold; font-size:14px; margin:10px 0 4px;}
+  .ans.big{font-size:24px; height:84px;}
 </style>
 </head>
 <body>
@@ -804,17 +807,17 @@ const PLACES = [
 ];
 /* 🛝 ゆうぐ（育てっコインと こうかん） */
 const TOYS = {
-  ball:     {n:'ボール',      price:30,  msg:'ボールで ころころ あそんだよ'},
-  balloon:  {n:'ふうせん',    price:40,  msg:'ふうせんで ふわふわ あそんだよ'},
-  pinwheel: {n:'かざぐるま',  price:60,  msg:'かざぐるまを くるくる まわしたよ'},
-  blocks:   {n:'つみき',      price:80,  msg:'つみきを たかく つんだよ'},
-  swing:    {n:'ブランコ',    price:150, msg:'ブランコで ゆらゆら あそんだよ'},
-  slide:    {n:'すべりだい',  price:200, msg:'すべりだいを しゅーっと すべったよ'},
-  tramp:    {n:'トランポリン', price:250, msg:'トランポリンで ぴょんぴょん はねたよ'},
-  sandbox:  {n:'すなば',      price:120, msg:'すなばで おやまを つくったよ'},
-  seesaw:   {n:'シーソー',    price:180, msg:'シーソーで ぎったん ばっこん したよ'},
-  tent:     {n:'テント',      price:300, msg:'テントで ひみつきち ごっこ したよ'},
-  jungle:   {n:'ジャングルジム', price:350, msg:'ジャングルジムの てっぺんまで のぼったよ'},
+  ball:     {n:'ボール',      price:100,  msg:'ボールで ころころ あそんだよ'},
+  balloon:  {n:'ふうせん',    price:120,  msg:'ふうせんで ふわふわ あそんだよ'},
+  pinwheel: {n:'かざぐるま',  price:150,  msg:'かざぐるまを くるくる まわしたよ'},
+  blocks:   {n:'つみき',      price:200,  msg:'つみきを たかく つんだよ'},
+  swing:    {n:'ブランコ',    price:400, msg:'ブランコで ゆらゆら あそんだよ'},
+  slide:    {n:'すべりだい',  price:500, msg:'すべりだいを しゅーっと すべったよ'},
+  tramp:    {n:'トランポリン', price:600, msg:'トランポリンで ぴょんぴょん はねたよ'},
+  sandbox:  {n:'すなば',      price:300, msg:'すなばで おやまを つくったよ'},
+  seesaw:   {n:'シーソー',    price:450, msg:'シーソーで ぎったん ばっこん したよ'},
+  tent:     {n:'テント',      price:700, msg:'テントで ひみつきち ごっこ したよ'},
+  jungle:   {n:'ジャングルジム', price:800, msg:'ジャングルジムの てっぺんまで のぼったよ'},
 };
 /* 🧠 のうトレ：むずかしさ 1〜10 の ごほうび */
 function btFood(lv){ return lv <= 3 ? 1 : lv <= 7 ? 2 : 3; }
@@ -1087,7 +1090,7 @@ function applyAction(state, action, p, who, now){
     for (const L of LOTTERY){ if ((x -= L.w) < 0){ prize = L; break; } }
     const got = {id:prize.id, coin:prize.coin || 0, food:prize.food || 0, toy:'', bonus:null, streak:m.streak};
     if (prize.toy){
-      const cand = Object.keys(TOYS).filter(k => !st.toys.some(t => t.k === k) && TOYS[k].price <= 250);
+      const cand = Object.keys(TOYS).filter(k => !st.toys.some(t => t.k === k) && TOYS[k].price <= 600);
       if (cand.length){
         got.toy = cand[Math.floor(Math.random() * cand.length)];
         st.toys.push({k:got.toy, on: toysOn(st).length < PLACES[placeOf(st)].slots});
@@ -1608,8 +1611,10 @@ function openLevelPicker(g){
   const draw = () => {
     resultBox(`<div class="msg">${GAME_ICONS[g]} ${GAME_NAMES[g]}</div>
       <p class="muted" style="margin:2px 0 8px">レベルを えらんでね（⭐＝クリアした）</p>
-      <div class="levels10">${Array.from({length:10}, (_, i) => i + 1).map(v =>
-        `<button data-lv="${v}" class="${v === pick ? 'sel' : ''}" style="--c:${LV_COLORS[v - 1]}">${v}${GCLR[g].includes(v) ? '<i>⭐</i>' : ''}</button>`).join('')}</div>
+      ${[[1, '🎒 しょうがくせい レベル'], [6, '🧑 おとな レベル']].map(([st, lab]) => `<p class="lvgroup">${lab}</p>
+      <div class="levels10">${[0, 1, 2, 3, 4].map(k => st + k).map(v =>
+        `<button data-lv="${v}" class="${v === pick ? 'sel' : ''}" style="--c:${LV_COLORS[v - 1]}">${v}${GCLR[g].includes(v) ? '<i>⭐</i>' : ''}</button>`).join('')}</div>`).join('')}
+      <p class="lvdesc">${pick <= 5 ? '🎒' : '🧑'} レベル${pick}：${LV_DESC[g][pick - 1]}</p>
       <p class="reward">${rewardLine(pick)}</p>
       <button class="btn green" id="lv-go">▶ レベル${pick} スタート</button>
       <button class="btn gray" id="r-ok">もどる</button>`);
@@ -1634,7 +1639,7 @@ function startGame(g){
   document.getElementById('btn-retry').style.visibility = g === 'pop' ? 'visible' : 'hidden';
   show('play');
   ({num:numGame, color:colorGame, pop:popGame})[g](area, level);
-  const tag = document.createElement('div'); tag.className = 'lvtag'; tag.textContent = 'レベル' + level + (state && !btLeft(state, me.name, Date.now()) ? '（れんしゅう）' : '');
+  const tag = document.createElement('div'); tag.className = 'lvtag'; tag.textContent = (level <= 5 ? '🎒 ' : '🧑 ') + 'レベル' + level + '：' + LV_DESC[g][level - 1] + (state && !btLeft(state, me.name, Date.now()) ? '（れんしゅう）' : '');
   area.prepend(tag);
 }
 function setInfo(t){ document.getElementById('play-info').textContent = t; }
@@ -1672,106 +1677,188 @@ function resultBox(html){ document.getElementById('result').innerHTML = html; do
 function hideResult(){ document.getElementById('overlay').classList.remove('show'); }
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-/* ---- ① すうじ じゅんばん タッチ ---- */
+/* =========================================================
+   レベルの せつめい（1〜5：しょうがくせい / 6〜10：おとな）
+   ========================================================= */
+const LV_DESC = {
+  num: ['1→9 じゅんばん', '9→1 ぎゃくから', '2とびで 2→18', '5とびで 5→45（ひっかけ あり）', 'たしざんの こたえが ちいさい じゅん',
+        '1→25（5×5）', '25→1 ぎゃくから（5×5）', '3のばいすうだけ 3→36', 'かけざんの こたえが ちいさい じゅん', '1→あ→2→い→… こうご'],
+  color: ['いろを みて こたえる', 'たべものの いろ', 'もじの いろ', 'もじの いろ（じかん せいげん）', 'かいてある ことば（じかん せいげん）',
+          '「いろ」と「ことば」が まざる', '6しょく まざる', 'ボタンも ひっかけ', 'おなじ？ ちがう？ すばやく', 'ひとつ まえの いろを おぼえる'],
+  pop: ['あかを けすだけ', 'あかが いっぱい', 'つみかさなった あか', 'わなの はいいろ', 'わなと だんさ',
+        'タッチ かいすう せいげん', 'タッチ せいげん（へらす くふう）', 'いっきに おとす', 'たくさんの わな', 'さいなんかん'],
+};
+
+/* ---- ① すうじ じゅんばん タッチ（レベルごとに ちがう もんだい） ---- */
+const KANA = 'あいうえおかきくけこさしすせそた';
+function numLevel(lv){
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const seq = (a, b, step) => { const o = []; for (let v = a; step > 0 ? v <= b : v >= b; v += step) o.push(v); return o; };
+  const plain = arr => arr.map(v => ({label:String(v)}));
+  switch (lv){
+    case 1: return {how:'1から 9まで じゅんばんに タッチ', cols:3, items:plain(seq(1, 9, 1)), time:0, showNext:true};
+    case 2: return {how:'9から 1まで ぎゃくに タッチ', cols:3, items:plain(seq(9, 1, -1)), time:0, showNext:true};
+    case 3: return {how:'2とびで 2から 18まで タッチ', cols:3, items:plain(seq(2, 18, 2)), time:40, showNext:true};
+    case 4: return {how:'5とびで 5から 45まで タッチ（ほかの かずは ひっかけ）', cols:4,
+      items:plain(seq(5, 45, 5)), extra:plain(shuffle([7, 12, 18, 22, 33, 41, 48]).slice(0, 3)), time:35, showNext:true};
+    case 5: { // たしざん：こたえが 2〜10 の 9もん
+      const items = seq(2, 10, 1).map(t => { const a = rnd(1, t - 1); return {label:a + '+' + (t - a)}; });
+      return {how:'たしざんの こたえが ちいさい じゅんに タッチ', cols:3, items, time:50, small:true};
+    }
+    case 6: return {how:'1から 25まで じゅんばんに', cols:5, items:plain(seq(1, 25, 1)), time:45, penalty:2};
+    case 7: return {how:'25から 1まで ぎゃくに', cols:5, items:plain(seq(25, 1, -1)), time:45, penalty:2};
+    case 8: { // 3のばいすう 12こ ＋ ひっかけ 13こ
+      const others = shuffle(seq(1, 40, 1).filter(v => v % 3)).slice(0, 13);
+      return {how:'3のばいすう だけを ちいさい じゅんに（3→36）', cols:5, items:plain(seq(3, 36, 3)), extra:plain(others), time:50, penalty:3};
+    }
+    case 9: { // かけざん：こたえが ぜんぶ ちがう 12もん
+      const seen = new Set(), items = [];
+      while (items.length < 12){
+        const a = rnd(2, 9), b = rnd(2, 9), v = a * b;
+        if (!seen.has(v)){ seen.add(v); items.push({label:a + '×' + b, v}); }
+      }
+      items.sort((x, y) => x.v - y.v);
+      return {how:'かけざんの こたえが ちいさい じゅんに タッチ', cols:4, items, time:60, penalty:3, small:true};
+    }
+    default: { // 10：1→あ→2→い→…
+      const items = [];
+      for (let i = 0; i < 8; i++){ items.push({label:String(i + 1)}); items.push({label:KANA[i]}); }
+      return {how:'1→あ→2→い→3→う… と こうごに タッチ', cols:4, items, time:50, penalty:3};
+    }
+  }
+}
 function numGame(area, lv){
-  const cfg = {
-    1:{n:4,  size:3, time:0},  2:{n:5,  size:3, time:0},  3:{n:6,  size:3, time:30}, 4:{n:8,  size:3, time:30},
-    5:{n:9,  size:3, time:25}, 6:{n:12, size:4, time:35}, 7:{n:14, size:4, time:35}, 8:{n:16, size:4, time:35},
-    9:{n:16, size:4, time:26}, 10:{n:20, size:5, time:38},
-  }[lv];
-  setHow('1から じゅんばんに タッチしてね');
-  const cells = shuffle([...Array(cfg.size * cfg.size).keys()].map(i => i < cfg.n ? i + 1 : 0));
+  const cfg = numLevel(lv);
+  setHow(cfg.how);
+  const cells = shuffle([
+    ...cfg.items.map((it, i) => ({label:it.label, order:i})),
+    ...(cfg.extra || []).map(it => ({label:it.label, order:-1})),
+  ]);
+  while (cells.length % cfg.cols) cells.push({label:'', order:-2});
   const g = document.createElement('div');
   g.className = 'numgrid';
-  g.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`;
+  g.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
   g.style.maxWidth = '380px';
-  const fs = {3:40, 4:30, 5:24}[cfg.size];
-  g.innerHTML = cells.map(v => `<button class="numbtn ${v ? '' : 'empty'}" data-v="${v}" style="font-size:${fs}px">${v || ''}</button>`).join('');
+  const fs = cfg.small ? {3:30, 4:24, 5:20}[cfg.cols] : {3:40, 4:30, 5:24}[cfg.cols];
+  g.innerHTML = cells.map(c => `<button class="numbtn ${c.order === -2 ? 'empty' : ''}" data-o="${c.order}" style="font-size:${fs}px">${c.label}</button>`).join('');
   area.appendChild(g);
-  let next = 1, left = cfg.time;
-  const info = () => setInfo('つぎは ' + (next <= cfg.n ? next : '-') + (cfg.time ? '　⏱ ' + left : ''));
+  const total = cfg.items.length;
+  let next = 0, left = cfg.time;
+  const info = () => setInfo((cfg.showNext ? 'つぎは ' + (next < total ? cfg.items[next].label : '-') : `${next} / ${total}`) + (cfg.time ? '　⏱ ' + left : ''));
   info();
   if (cfg.time) every(() => { left--; info(); if (left <= 0) finish(false, 'じかん ぎれ！'); }, 1000);
   g.querySelectorAll('.numbtn').forEach(b => b.onclick = () => {
-    const v = Number(b.dataset.v);
-    if (!v || b.classList.contains('done')) return;
-    if (v === next){
+    const o = Number(b.dataset.o);
+    if (o === -2 || b.classList.contains('done')) return;
+    if (o === next){
       b.classList.add('done'); next++; info();
-      if (next > cfg.n) later(() => finish(true), 300);
+      if (next >= total) later(() => finish(true), 300);
     } else {
       b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-      if (lv >= 6){ left = Math.max(0, left - 2); info(); }
+      if (cfg.penalty && cfg.time){ left = Math.max(0, left - cfg.penalty); info(); }
     }
   });
 }
 
-/* ---- ② いろと ことば ---- */
+/* ---- ② いろと ことば（レベルごとに ちがう もんだい） ---- */
 const COLORS_ALL = [
   {n:'あか', c:'#e53935'}, {n:'あお', c:'#1e88e5'}, {n:'きいろ', c:'#f9a825'}, {n:'みどり', c:'#43a047'},
   {n:'むらさき', c:'#8e24aa'}, {n:'ちゃいろ', c:'#795548'},
 ];
+const THINGS = [
+  ['🍎', 'あか'], ['🍓', 'あか'], ['🍅', 'あか'], ['🍌', 'きいろ'], ['🍋', 'きいろ'], ['🐤', 'きいろ'],
+  ['🥦', 'みどり'], ['🥒', 'みどり'], ['🐸', 'みどり'], ['🍇', 'むらさき'], ['🍆', 'むらさき'], ['🐳', 'あお'], ['💧', 'あお'],
+];
+const COLOR_LV = {
+  1:{mode:'dot',   q:6,  sec:0,   nc:4, miss:1},
+  2:{mode:'thing', q:6,  sec:0,   nc:5, miss:1},
+  3:{mode:'ink',   q:8,  sec:0,   nc:4, miss:1},
+  4:{mode:'ink',   q:8,  sec:6,   nc:4, miss:1},
+  5:{mode:'word',  q:8,  sec:5,   nc:4, miss:1},
+  6:{mode:'mix',   q:10, sec:5,   nc:4, miss:2},
+  7:{mode:'mix',   q:10, sec:4,   nc:6, miss:2},
+  8:{mode:'trick', q:10, sec:4,   nc:6, miss:2},
+  9:{mode:'match', q:16, sec:2.2, nc:4, miss:2},
+  10:{mode:'back', q:12, sec:4,   nc:4, miss:2},
+};
 function colorGame(area, lv){
-  // mode: dot＝いろを みて こたえる / ink＝もじの いろ / mix＝しじが まざる
-  const cfg = {
-    1:{q:5,  miss:1, sec:0,   mode:'dot', nc:4}, 2:{q:6,  miss:1, sec:0,   mode:'dot', nc:4},
-    3:{q:6,  miss:1, sec:0,   mode:'ink', nc:4}, 4:{q:8,  miss:1, sec:7,   mode:'ink', nc:4},
-    5:{q:8,  miss:1, sec:5,   mode:'ink', nc:4}, 6:{q:8,  miss:2, sec:6,   mode:'mix', nc:4},
-    7:{q:10, miss:2, sec:5,   mode:'mix', nc:4}, 8:{q:10, miss:2, sec:4,   mode:'mix', nc:4},
-    9:{q:12, miss:2, sec:3.5, mode:'mix', nc:6}, 10:{q:12, miss:1, sec:3, mode:'mix', nc:6},
-  }[lv];
-  const COLORS = COLORS_ALL.slice(0, cfg.nc), NC = cfg.nc;
-  setHow(cfg.mode === 'dot' ? 'おなじ いろを えらんでね' : cfg.mode === 'ink' ? 'もじの「いろ」を こたえてね' : 'うえの しじを よく よんでね');
+  const cfg = COLOR_LV[lv], COLORS = COLORS_ALL.slice(0, cfg.nc), NC = cfg.nc;
+  const HOW = {dot:'おなじ いろを えらんでね', thing:'この たべもの・いきものは なにいろ？', ink:'もじの「いろ」を こたえてね',
+    word:'かいてある「ことば」を こたえてね', mix:'うえの しじを よく よんでね', trick:'もじの「いろ」を こたえてね（ボタンの いろに だまされないで）',
+    match:'ことばと もじの いろが おなじなら ○、ちがえば ×', back:'ひとつ まえに でた もじの「いろ」を こたえてね'};
+  setHow(HOW[cfg.mode]);
   area.innerHTML = `<div class="progress"><div id="cg-time" style="width:100%"></div></div>
-    <div class="question" id="cg-q"></div><div class="answers ${cfg.nc === 6 ? 'six' : ''}" id="cg-a"></div>`;
-  let i = 0, miss = 0, tick = null;
-  const info = () => setInfo(`${Math.min(i + 1, cfg.q)} / ${cfg.q}　❌ ${miss}`);
+    <div class="question" id="cg-q"></div><div class="answers ${NC > 4 && cfg.mode !== 'match' ? 'six' : ''}" id="cg-a"></div>`;
+  const pickC = () => COLORS[Math.floor(Math.random() * NC)];
+  const differ = c => COLORS[(COLORS.indexOf(c) + 1 + Math.floor(Math.random() * (NC - 1))) % NC];
+  let i = 0, miss = 0, tick = null, prev = null, locked = false;
+  const total = cfg.q + (cfg.mode === 'back' ? 1 : 0);
+  const info = () => setInfo(`${Math.min(i + 1, total)} / ${total}　❌ ${miss}`);
+  const qEl = () => document.getElementById('cg-q'), aEl = () => document.getElementById('cg-a');
+  function startTimer(){
+    const bar = document.getElementById('cg-time');
+    if (!cfg.sec){ bar.style.width = '100%'; return; }
+    const start = Date.now();
+    tick = setInterval(() => {
+      const r = 1 - (Date.now() - start) / (cfg.sec * 1000);
+      bar.style.width = Math.max(0, r * 100) + '%';
+      if (r <= 0) judge(false, null);
+    }, 50);
+    timers.push(tick);
+  }
+  function buttons(opts, answer, kind){
+    const a = aEl();
+    a.innerHTML = opts.map((o, k) => {
+      if (kind === 'sw') return `<button class="ans swonly" data-k="${k}"><span class="sw" style="background:${o.c}"></span></button>`;
+      if (kind === 'swname') return `<button class="ans" data-k="${k}"><span class="sw" style="background:${o.c}"></span>${o.n}</button>`;
+      if (kind === 'trick') return `<button class="ans" data-k="${k}" style="color:${differ(o).c}">${o.n}</button>`;
+      return `<button class="ans" data-k="${k}">${o.n}</button>`;
+    }).join('');
+    a.querySelectorAll('.ans').forEach(b => b.onclick = () => judge(opts[b.dataset.k] === answer, b));
+  }
   function ask(){
     if (tick){ clearInterval(tick); tick = null; }
-    if (i >= cfg.q){ finish(true); return; }
+    if (i >= total){ finish(true); return; }
     info();
-    const word = COLORS[Math.floor(Math.random() * NC)];
-    let ink = COLORS[Math.floor(Math.random() * NC)];
-    if (cfg.mode !== 'dot' && ink === word && Math.random() < .7) ink = COLORS[(COLORS.indexOf(word) + 1 + Math.floor(Math.random() * (NC - 1))) % NC];
-    const q = document.getElementById('cg-q'), a = document.getElementById('cg-a');
-    let answer, swOnly = false;
+    const q = qEl(), opts = shuffle(COLORS.slice());
+    const word = pickC();
+    let ink = pickC();
+    if (cfg.mode !== 'dot' && cfg.mode !== 'match' && ink === word && Math.random() < .75) ink = differ(word);
     if (cfg.mode === 'dot'){
       q.innerHTML = `<div class="ask">この いろは なに？</div><div class="dot" style="background:${ink.c}"></div>`;
-      answer = ink;
+      buttons(opts, ink, 'swname');
+    } else if (cfg.mode === 'thing'){
+      const pool = THINGS.filter(x => COLORS.some(c => c.n === x[1])), t = pool[Math.floor(Math.random() * pool.length)];
+      q.innerHTML = `<div class="ask">これは なにいろ？</div><div class="word" style="font-size:80px">${t[0]}</div>`;
+      buttons(opts, COLORS.find(c => c.n === t[1]), 'swname');
+    } else if (cfg.mode === 'match'){
+      const same = Math.random() < .5;
+      ink = same ? word : differ(word);
+      q.innerHTML = `<div class="ask">ことばと いろは おなじ？</div><div class="word" style="color:${ink.c}">${word.n}</div>`;
+      aEl().innerHTML = `<button class="ans big" data-v="1">⭕ おなじ</button><button class="ans big" data-v="0">❌ ちがう</button>`;
+      aEl().querySelectorAll('.ans').forEach(b => b.onclick = () => judge((b.dataset.v === '1') === same, b));
+    } else if (cfg.mode === 'back'){
+      const ask0 = !prev;
+      q.innerHTML = `<div class="ask">${ask0 ? '👀 この もじの いろを おぼえてね' : '🧠 ひとつ まえの もじの いろは？'}</div><div class="word" style="color:${ink.c}">${word.n}</div>`;
+      const before = prev; prev = ink;
+      if (ask0){ aEl().innerHTML = '<button class="ans big" id="cg-ok" style="grid-column:1/-1">おぼえた！ ▶</button>';
+        document.getElementById('cg-ok').onclick = () => { i++; ask(); }; return; }
+      buttons(opts, before, 'sw');
     } else {
-      const askWord = cfg.mode === 'mix' && Math.random() < .5;
+      const askWord = cfg.mode === 'word' || ((cfg.mode === 'mix') && Math.random() < .5);
       q.innerHTML = `<div class="ask">${askWord ? '📖 なんて かいてある？' : '🎨 もじの いろは？'}</div><div class="word" style="color:${ink.c}">${word.n}</div>`;
-      answer = askWord ? word : ink;
-      swOnly = !askWord;
+      buttons(opts, askWord ? word : ink, cfg.mode === 'trick' ? 'trick' : askWord ? 'name' : 'sw');
     }
-    const opts = shuffle(COLORS.slice());
-    a.innerHTML = opts.map((o, k) => swOnly
-      ? `<button class="ans swonly" data-k="${k}"><span class="sw" style="background:${o.c}"></span></button>`
-      : cfg.mode === 'dot' ? `<button class="ans" data-k="${k}"><span class="sw" style="background:${o.c}"></span>${o.n}</button>`
-      : `<button class="ans" data-k="${k}">${o.n}</button>`).join('');
-    a.querySelectorAll('.ans').forEach(b => b.onclick = () => judge(opts[b.dataset.k] === answer, b));
-    const bar = document.getElementById('cg-time');
-    if (cfg.sec){
-      const start = Date.now();
-      tick = setInterval(() => {
-        const r = 1 - (Date.now() - start) / (cfg.sec * 1000);
-        bar.style.width = Math.max(0, r * 100) + '%';
-        if (r <= 0) judge(false, null);
-      }, 50);
-      timers.push(tick);
-    } else bar.style.width = '100%';
+    startTimer();
   }
-  let locked = false;
   function judge(ok, btn){
     if (locked) return; locked = true;
     if (tick){ clearInterval(tick); tick = null; }
-    if (!ok){
-      miss++;
-      if (btn){ btn.classList.add('shake'); }
-      document.getElementById('cg-q').style.background = '#ffebee';
-    } else document.getElementById('cg-q').style.background = '#e8f5e9';
+    if (!ok){ miss++; if (btn) btn.classList.add('shake'); qEl().style.background = '#ffebee'; }
+    else qEl().style.background = '#e8f5e9';
     info();
     if (miss > cfg.miss){ later(() => finish(false, 'まちがいが おおかったね'), 400); return; }
-    later(() => { document.getElementById('cg-q').style.background = '#fff'; locked = false; i++; ask(); }, 450);
+    later(() => { qEl().style.background = '#fff'; locked = false; i++; ask(); }, 420);
   }
   ask();
 }
@@ -1801,6 +1888,10 @@ const POP_LEVELS = {
     {tap:1, b:[['W',0,9,2,1],['W',3,9,2,1],['W',7,9,1,1],['X',1,8,3,1],['G',2,7,1,1],['X',4,8,4,1],['R',5,7,2,1],['R',5,6,1,1],['R',6,6,1,1],['G',7,7,1,1]]},
     {tap:2, b:[['W',0,9,2,1],['W',4,9,1,1],['W',7,9,1,1],['X',1,8,3,1],['R',2,7,1,1],['R',3,7,1,1],['G',0,8,1,1],['X',4,8,4,1],['R',5,7,1,1],['R',6,7,1,1],['G',4,7,1,1],['G',7,7,1,1]]},
   ],
+  4: [ // おとな むけ（さいなんかん）
+    {tap:4, b:[['W',0,9,1,1],['W',3,9,1,1],['W',7,9,1,1],['X',0,8,3,1],['R',1,7,1,1],['R',2,7,1,1],['G',0,7,1,1],['X',3,8,4,1],['R',4,7,1,1],['R',5,7,1,1],['G',6,7,1,1],['G',3,7,1,1],['R',7,8,1,1],['G',7,7,1,1]]},
+    {tap:5, b:[['W',0,9,2,1],['W',4,9,1,1],['W',7,9,1,1],['X',1,8,3,1],['R',2,7,1,1],['R',3,7,1,1],['G',1,7,1,1],['X',4,8,3,1],['R',5,7,1,1],['R',6,7,1,1],['G',4,7,1,1],['X',1,6,6,1],['R',2,5,1,1],['R',3,5,1,1],['G',5,5,1,1],['R',7,8,1,1],['G',7,7,1,1]]},
+  ],
 };
 /* --- うごきの けいさん（ここは がめんと かんけいない ぶぶん） --- */
 function popOccupant(blocks, cx, cy){
@@ -1826,10 +1917,12 @@ function popStep(blocks){
   return {moved:falling.length > 0, out:out};
 }
 /* レベル 1〜10 で つかう ステージ（POP_ALL の なんばんめ） */
-const POP_ALL = [...POP_LEVELS[1], ...POP_LEVELS[2], ...POP_LEVELS[3]];
-const POP_BY_LV = {1:[0,1], 2:[1,2], 3:[2,3], 4:[3,4], 5:[4,5], 6:[5,6], 7:[6,7], 8:[8,9], 9:[9,10], 10:[10,11]};
+const POP_ALL = [...POP_LEVELS[1], ...POP_LEVELS[2], ...POP_LEVELS[3], ...POP_LEVELS[4]];
+/* [めんの ばんごう, タッチ せいげん（0＝なし）]。1〜5：しょうがくせい、6〜10：おとな（タッチ せいげん つき） */
+const POP_BY_LV = {1:[[0,0]], 2:[[1,0]], 3:[[2,0]], 4:[[3,0]], 5:[[4,0]],
+  6:[[5,4],[7,2]], 7:[[6,3],[8,1]], 8:[[9,2],[10,1],[11,2]], 9:[[12,4]], 10:[[13,5]]};
 function popGame(area, lv){
-  const list = POP_BY_LV[lv].map(i => POP_ALL[i]);
+  const list = POP_BY_LV[lv].map(([i, t]) => Object.assign({}, POP_ALL[i], {tap:t}));
   if (popGame.last === undefined || popGame.lv !== lv) popGame.idx = Math.floor(Math.random() * list.length);
   popGame.lv = lv;
   const L = list[popGame.idx % list.length];

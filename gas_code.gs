@@ -38,8 +38,57 @@ const GROW = {
   nightTo:7,           // あさ 7じ に じぶんで おきる
   sleepExpPer10Min:1,  // ねている 10ぷん ごとに ふえる ポイント
   sleepExpMax:30,      // ねて ふえる ポイントの さいだい（6じかん いじょう ねると ぐっすり）
+  // 🪙 育てっコイン
+  btPerDay:10,         // のうトレの ごほうびが もらえるのは 1にち この かいすう まで（ひとり ずつ）。こえても れんしゅうは できる
+  coinFeed:1, coinClean:2, coinWash:3, coinGrad:50, coinBd:30,
+  playExp:3,           // どうぐで あそぶと ふえる ポイント
+  playEveryMin:10,     // どうぐで あそべる かんかく
 };
 GROW.max = GROW.thresholds[GROW.thresholds.length - 1];
+
+/* 🏠 ばしょ（じゅんばんに ひろがる。slots ＝ かざれる どうぐの かず） */
+const PLACES = [
+  {n:'ちいさな おへや', price:0,    slots:1},
+  {n:'ひろい おへや',   price:100,  slots:2},
+  {n:'おにわ',          price:300,  slots:3},
+  {n:'ひろば',          price:600,  slots:4},
+  {n:'おはなばたけ',    price:1000, slots:5},
+];
+/* 🛝 ゆうぐ（育てっコインと こうかん） */
+const TOYS = {
+  ball:     {n:'ボール',      price:30,  msg:'ボールで ころころ あそんだよ'},
+  balloon:  {n:'ふうせん',    price:40,  msg:'ふうせんで ふわふわ あそんだよ'},
+  pinwheel: {n:'かざぐるま',  price:60,  msg:'かざぐるまを くるくる まわしたよ'},
+  blocks:   {n:'つみき',      price:80,  msg:'つみきを たかく つんだよ'},
+  swing:    {n:'ブランコ',    price:150, msg:'ブランコで ゆらゆら あそんだよ'},
+  slide:    {n:'すべりだい',  price:200, msg:'すべりだいを しゅーっと すべったよ'},
+  tramp:    {n:'トランポリン', price:250, msg:'トランポリンで ぴょんぴょん はねたよ'},
+  sandbox:  {n:'すなば',      price:120, msg:'すなばで おやまを つくったよ'},
+  seesaw:   {n:'シーソー',    price:180, msg:'シーソーで ぎったん ばっこん したよ'},
+  tent:     {n:'テント',      price:300, msg:'テントで ひみつきち ごっこ したよ'},
+  jungle:   {n:'ジャングルジム', price:350, msg:'ジャングルジムの てっぺんまで のぼったよ'},
+};
+/* 🧠 のうトレ：むずかしさ 1〜10 の ごほうび */
+function btFood(lv){ return lv <= 3 ? 1 : lv <= 7 ? 2 : 3; }
+function btCoin(lv){ return 3 + lv * 2; }
+function ymd(now){ return yearOf(now) + '-' + mmdd(now); }
+function btCount(st, who, now){ const m = (st.members || {})[who]; return m && m.btDay === ymd(now) ? (m.btN || 0) : 0; }
+function btLeft(st, who, now){ return Math.max(0, GROW.btPerDay - btCount(st, who, now)); }
+/* 🎰 デイリーくじ（ひとり 1にち 1かい）。w ＝ でやすさ */
+const LOTTERY = [
+  {id:'big',   n:'だいあたり',   w:5,  coin:100, food:3, color:'#ffd84d'},
+  {id:'toy',   n:'ゆうぐ あたり', w:4,  toy:true,          color:'#ff9ff3'},
+  {id:'win',   n:'あたり',       w:15, coin:50,           color:'#ff6b6b'},
+  {id:'mid',   n:'ちゅうあたり', w:30, coin:20,  food:1,  color:'#6bcb77'},
+  {id:'small', n:'こあたり',     w:46, coin:10,           color:'#ffffff'},
+];
+/* まいにち つづけて ひくと もらえる ボーナス（7にちで ひとまわり） */
+const STREAK_BONUS = {3:{coin:30}, 7:{coin:100, food:5}};
+function lotDrawn(st, who, now){ const m = (st.members || {})[who]; return !!(m && m.lotDay === ymd(now)); }
+function streakDay(n){ return ((Math.max(1, n) - 1) % 7) + 1; }
+function placeOf(st){ return Math.max(0, Math.min(PLACES.length - 1, st.place || 0)); }
+function toysOn(st){ return (st.toys || []).filter(t => t.on); }
+function playWait(pet, now){ return Math.max(0, GROW.playEveryMin - (now - (pet.playedAt || 0)) / 60000); }
 
 /* そつぎょうした こ の おてつだい */
 const HELPS = {
@@ -56,7 +105,7 @@ const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
 const poopIcon = cat => cat === 'plant' ? '🍂' : '💩';
 const poopName = cat => cat === 'plant' ? 'かれは' : 'うんち';
 
-function initialState(){ return { pet:null, food:3, log:[], album:[], members:{} }; }
+function initialState(){ return { pet:null, food:3, coins:0, place:0, toys:[], log:[], album:[], members:{} }; }
 function hourJst(now){ return new Date(now + GROW.tzMin * 60000).getUTCHours(); }
 function isNight(now){ const h = hourJst(now); return h >= GROW.nightFrom || h < GROW.nightTo; }
 /* いちばん ちかい「かこの ○じ ちょうど」の じこく */
@@ -166,6 +215,8 @@ function applyAction(state, action, p, who, now){
   const pet = st.pet;
   const addExp = n => { pet.exp = Math.min(GROW.max, pet.exp + n); };
   const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = now; };
+  const addCoin = n => { st.coins = (st.coins || 0) + n; };
+  st.toys = st.toys || [];
   p = p || {};
   settleSleep(pet, now, log);
   if (action === 'choose'){
@@ -176,10 +227,17 @@ function applyAction(state, action, p, who, now){
               clean:100, cleanAt:now, poops:[], born:now, by:who};
     log('たまごを みつけたよ「' + name + '」');
   } else if (action === 'earn'){
-    if (st.food >= GROW.foodMax) return {error:'ごはんばこが いっぱい！ さきに あげてね'};
-    const n = Math.max(1, Math.min(3, Number(p.n) || 1));
-    st.food = Math.min(GROW.foodMax, st.food + n);
-    log(String(p.game || 'のうトレ').slice(0, 20) + 'で ' + foodIcon(pet && pet.cat) + n + 'こ ゲット！');
+    if (!btLeft(st, who, now)) return {error:'きょうの ごほうびは おわり。あした また もらえるよ'};
+    const lv = Math.max(1, Math.min(10, Math.round(Number(p.lv) || 1)));
+    const n = btFood(lv), c = btCoin(lv);
+    st.members = st.members || {};
+    const m = st.members[who] || (st.members[who] = {});
+    if (m.btDay !== ymd(now)){ m.btDay = ymd(now); m.btN = 0; }
+    m.btN = (m.btN || 0) + 1;
+    const got = Math.min(GROW.foodMax, st.food + n) - st.food;   // ごはんばこが いっぱいでも コインは もらえる
+    st.food += Math.max(0, got);
+    addCoin(c);
+    log(String(p.game || 'のうトレ').slice(0, 20) + '（レベル' + lv + '）で ' + (got > 0 ? foodIcon(pet && pet.cat) + got + 'こ と ' : '') + '🪙' + c + ' ゲット！');
   } else if (action === 'feed'){
     if (!pet) return {error:'まだ そだてている こが いないよ'};
     if (st.food <= 0) return {error:foodName(pet.cat) + 'が ないよ。のうトレで もらおう！'};
@@ -191,6 +249,7 @@ function applyAction(state, action, p, who, now){
     addExp(half ? GROW.feedExp / 2 : GROW.feedExp);
     pet.full = clamp(fullNow(pet, now) + GROW.feedFull);
     pet.fullAt = now; pet.fedAt = now;
+    addCoin(GROW.coinFeed);
     pet.poops = pet.poops || [];
     if (before > 0 && pet.poops.length < GROW.poopMax) pet.poops.push({at: now + GROW.poopAfterMin * 60000});
     log(pet.name + 'に ' + (before === 0 ? 'ぬくもり' : foodName(pet.cat)) + 'を あげたよ' + (half ? '（' + poopName(pet.cat) + 'が あって げんき はんぶん）' : ''));
@@ -201,14 +260,14 @@ function applyAction(state, action, p, who, now){
     if (!vis.length) return {error:'そうじする ものは ないよ'};
     bakeClean();
     pet.poops.splice(pet.poops.indexOf(vis[0]), 1);
-    addExp(GROW.cleanExp);
+    addExp(GROW.cleanExp); addCoin(GROW.coinClean);
     log(poopName(pet.cat) + 'を そうじしたよ 🧹');
   } else if (action === 'wash'){
     if (!pet) return {error:'まだ そだてている こが いないよ'};
     const why = washBlock(pet, now); if (why) return {error:why};
     pet.clean = 100; pet.cleanAt = now;
     pet.fedAt = 0; // おふろあがりは すぐ たべられる
-    addExp(GROW.washExp);
+    addExp(GROW.washExp); addCoin(GROW.coinWash);
     log(pet.name + 'を おふろで あらったよ 🫧 おなか ぺこぺこ！');
   } else if (action === 'help'){
     if (!pet) return {error:'いまは おてつだい する こが いないよ'};
@@ -260,7 +319,8 @@ function applyAction(state, action, p, who, now){
     if (m.gift === yearOf(now)) return {error:'プレゼントは もう もらったよ'};
     m.gift = yearOf(now);
     st.food += GROW.bdGift; // おたんじょうびは ごはんばこが いっぱいでも もらえる
-    log('🎂 ' + who + ' おたんじょうび おめでとう！ プレゼントに ごはん' + GROW.bdGift + 'こ 🎁');
+    addCoin(GROW.coinBd);
+    log('🎂 ' + who + ' おたんじょうび おめでとう！ プレゼントに ごはん' + GROW.bdGift + 'こ と 🪙' + GROW.coinBd + ' 🎁');
   } else if (action === 'congrats'){
     const to = String(p.to || ''), m = (st.members || {})[to];
     if (!m || !bdIsToday(m.bd, now)) return {error:'きょうは おたんじょうびじゃ ないよ'};
@@ -269,11 +329,64 @@ function applyAction(state, action, p, who, now){
     if (m.cg.indexOf(who) >= 0) return {error:'もう おいわい したよ'};
     m.cg.push(who); m.cg = m.cg.slice(-30);
     log('🎉 ' + to + ' おたんじょうび おめでとう！');
+  } else if (action === 'lottery'){
+    st.members = st.members || {};
+    const m = st.members[who] || (st.members[who] = {});
+    if (m.lotDay === ymd(now)) return {error:'きょうの くじは もう ひいたよ。また あしたね'};
+    m.streak = m.lotDay === ymd(now - 86400000) ? (m.streak || 0) + 1 : 1;
+    m.lotDay = ymd(now);
+    let x = Math.random() * LOTTERY.reduce((a, b) => a + b.w, 0), prize = LOTTERY[LOTTERY.length - 1];
+    for (const L of LOTTERY){ if ((x -= L.w) < 0){ prize = L; break; } }
+    const got = {id:prize.id, coin:prize.coin || 0, food:prize.food || 0, toy:'', bonus:null, streak:m.streak};
+    if (prize.toy){
+      const cand = Object.keys(TOYS).filter(k => !st.toys.some(t => t.k === k) && TOYS[k].price <= 250);
+      if (cand.length){
+        got.toy = cand[Math.floor(Math.random() * cand.length)];
+        st.toys.push({k:got.toy, on: toysOn(st).length < PLACES[placeOf(st)].slots});
+      } else got.coin = 100;   // ぜんぶ もっていたら コイン
+    }
+    const b = STREAK_BONUS[streakDay(m.streak)];
+    if (b){ got.bonus = b; got.coin += b.coin || 0; got.food += b.food || 0; }
+    addCoin(got.coin); st.food += got.food;   // くじの ごはんは ごはんばこが いっぱいでも もらえる
+    m.lot = got;
+    log('🎰 くじで「' + prize.n + '」！' + (got.toy ? ' ' + TOYS[got.toy].n + 'を ゲット' : '') + (got.coin ? ' 🪙' + got.coin : '') + (got.food ? ' ' + foodIcon(pet && pet.cat) + got.food + 'こ' : '') + (b ? '（' + streakDay(m.streak) + 'にち れんぞく ボーナス こみ）' : ''));
+  } else if (action === 'expand'){
+    const next = placeOf(st) + 1;
+    if (next >= PLACES.length) return {error:'もう いちばん ひろいよ！'};
+    const price = PLACES[next].price;
+    if ((st.coins || 0) < price) return {error:'育てっコインが たりないよ（あと ' + (price - (st.coins || 0)) + '）'};
+    st.coins -= price; st.place = next;
+    log('🏠 ばしょが ひろがった！「' + PLACES[next].n + '」');
+  } else if (action === 'buyToy'){
+    const k = String(p.k || ''), t = TOYS[k];
+    if (!t) return {error:'その どうぐは ないよ'};
+    if (st.toys.some(x => x.k === k)) return {error:'もう こうかん したよ'};
+    if ((st.coins || 0) < t.price) return {error:'育てっコインが たりないよ（あと ' + (t.price - (st.coins || 0)) + '）'};
+    st.coins -= t.price;
+    st.toys.push({k:k, on: toysOn(st).length < PLACES[placeOf(st)].slots});
+    log('🛝 🪙' + t.price + 'で ' + t.n + 'と こうかん したよ！');
+  } else if (action === 'toggleToy'){
+    const x = st.toys.find(y => y.k === p.k);
+    if (!x) return {error:'もっていないよ'};
+    if (!x.on && toysOn(st).length >= PLACES[placeOf(st)].slots) return {error:'もう おけないよ。ばしょを ひろげるか、ほかの ゆうぐを しまってね'};
+    x.on = !x.on;
+  } else if (action === 'play'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    const x = st.toys.find(y => y.k === p.k && y.on);
+    if (!x) return {error:'その ゆうぐは おいてないよ'};
+    if (petStage(pet, now) === 0) return {error:'たまごは まだ あそべないよ'};
+    if (pet.sleepAt) return {error:'ねてるよ。しーっ 🤫'};
+    const w = playWait(pet, now);
+    if (w > 0) return {error:'ちょっと つかれちゃった。あと ' + Math.ceil(w) + 'ふん やすむね'};
+    pet.playedAt = now;
+    if (!canGraduate(pet, now)) addExp(GROW.playExp);
+    log(pet.name + 'が ' + TOYS[x.k].msg);
   } else if (action === 'graduate'){
     if (!pet || !canGraduate(pet, now)) return {error:'まだ だよ'};
     st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0});
     st.album = st.album.slice(0, 60);
-    log('🎉' + pet.name + 'が そつぎょう したよ！ これからは みまもって おてつだい するよ');
+    addCoin(GROW.coinGrad);
+    log('🎉' + pet.name + 'が そつぎょう したよ！ おいわいに 🪙' + GROW.coinGrad + '。これからは みまもって おてつだい するよ');
     st.pet = null;
   } else {
     return {error:'わからない そうさ'};

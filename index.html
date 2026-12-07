@@ -235,7 +235,7 @@
   .watcher:not(.r) .wtalk{left:0; transform:none;}
   .btn.night{background:#5c6bc0; box-shadow:0 5px 0 #3949ab;}
   #care-row{gap:6px;} #care-row .btn{font-size:16px; padding:12px 4px;}
-  .stage.dusk::after{content:""; position:absolute; inset:0; background:linear-gradient(rgba(40,30,90,.28), rgba(255,140,80,.12)); pointer-events:none;}
+  .stage.dusk .seg{filter:brightness(.82) sepia(.25) hue-rotate(-10deg);}
   .stage.night{background:radial-gradient(circle at 50% 80%, #3b3f7a 0%, #23264f 55%, #141631 100%);}
   .stage.night .petname, .stage.night .petstage{background:rgba(255,255,255,.75);}
   .stage.night .bubble{background:#e8eaff;} .stage.night .bubble::after{border-top-color:#e8eaff;}
@@ -249,6 +249,118 @@
   .zzz.z2{left:180px; top:-18px; font-size:18px; font-weight:bold; animation-delay:.8s;}
   .zzz.z3{left:198px; top:-40px; font-size:24px; font-weight:bold; animation-delay:1.6s;}
   @keyframes zz{0%{opacity:0; transform:translateY(10px)} 30%{opacity:1} 100%{opacity:0; transform:translate(14px,-24px)}}
+  /* ひろがる せかい */
+  .wscroll{position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+  .wscroll::-webkit-scrollbar{display:none;}
+  .world{position:relative; height:100%;}
+  .firstscreen{position:absolute; left:0; top:0; bottom:0; width:var(--vw);}
+  .seg{position:absolute; top:0; bottom:0; overflow:hidden; transition:filter .5s;}
+  .stage.night .seg{filter:brightness(.4) saturate(.8) hue-rotate(200deg);} .stage.night .toy{filter:brightness(.45);}
+  .wallpaper{position:absolute; inset:0; background:radial-gradient(circle, #ffe2b8 2.5px, transparent 3px) 0 0/26px 26px, #fff4e0;}
+  .wallpaper.alt{background:repeating-linear-gradient(90deg, #fff1db 0 22px, #ffe9cc 22px 44px);}
+  .floor{position:absolute; left:0; right:0; bottom:0; height:30%;}
+  .floor.wood{background:repeating-linear-gradient(90deg, #e9b98a 0 58px, #dfac7b 58px 60px), #e9b98a; box-shadow:inset 0 6px 0 rgba(0,0,0,.06);}
+  .baseboard{position:absolute; left:0; right:0; bottom:30%; height:8px; background:#c8915f; border-top:2px solid #5b3d28;}
+  .rug{position:absolute; left:50%; bottom:18px; width:62%; height:44px; transform:translateX(-50%); border-radius:50%;
+    background:radial-gradient(ellipse, #ffd0dc 0 45%, #ffb3c6 46% 60%, #ffd0dc 61%); border:3px solid #5b3d28; opacity:.95;}
+  .frame{position:absolute; top:84px;} .window{position:absolute; left:20%; top:70px;}
+  .plant{position:absolute; left:4%; bottom:27%;} .door{position:absolute; right:6px; bottom:27%;}
+  .cloudb{position:absolute; width:80px; height:24px; background:#fff; border-radius:999px; opacity:.9;}
+  .cloudb::before{content:""; position:absolute; width:40px; height:36px; left:12px; top:-18px; background:#fff; border-radius:50%;}
+  .cloudb::after{content:""; position:absolute; width:30px; height:28px; right:12px; top:-12px; background:#fff; border-radius:50%;}
+  .fence{position:absolute; left:0; right:0; bottom:30%; height:70px; background-repeat:repeat-x; background-position:0 100%;}
+  .grass{position:absolute; left:0; right:0; bottom:0; height:32%; background:linear-gradient(#a5db8a,#86c96b); border-top:3px solid #6aa84f;}
+  .flowers{position:absolute; left:0; right:0; bottom:8px; height:40px; background-repeat:repeat-x; opacity:.95;}
+  .flowers.many{height:80px; bottom:0; background-size:90px 40px;}
+  .tree{position:absolute; bottom:70px;}
+  .path{position:absolute; left:20%; right:10%; bottom:10px; height:26px; border-radius:50%; background:#f3dfb7; opacity:.8;}
+  .rainbow{position:absolute; left:50%; top:40px; transform:translateX(-50%);}
+  .swipe{position:absolute; right:8px; top:50%; background:rgba(255,255,255,.9); border-radius:999px; padding:4px 10px; font-size:13px; font-weight:bold; box-shadow:var(--shadow); animation:nudge 1.2s ease-in-out infinite; pointer-events:none; transition:opacity .3s; z-index:6;}
+  .swipe.hide{opacity:0;}
+  @keyframes nudge{0%,100%{transform:translateX(0)} 50%{transform:translateX(6px)}}
+  .toy{position:absolute; bottom:28px; transform:translateX(-50%); cursor:pointer; z-index:2;}
+  .toy svg{display:block; filter:drop-shadow(0 4px 2px rgba(0,0,0,.12));}
+  .toy .whirl{animation:spin 6s linear infinite;} .toy .bob{animation:hop 2.4s ease-in-out infinite;} .toy .b2{animation-delay:.6s;} .toy .b3{animation-delay:1.2s;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toy.playing .whirl{animation-duration:.5s;}
+  .toy.playing.t-ball svg .spin{animation:spin .6s linear infinite; transform-origin:29px 29px;} .toy.playing.t-ball svg{animation:hop .5s ease-in-out infinite;}
+  .toy.playing .swingarm{animation:swing 1.2s ease-in-out infinite;}
+  @keyframes swing{0%,100%{transform:rotate(28deg)} 50%{transform:rotate(-28deg)}}
+  .toy.playing .squash{animation:squash .5s ease-in-out infinite;}
+  @keyframes squash{0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.6)}}
+  .toy.playing .wob{animation:wobble .4s ease-in-out infinite; transform-origin:42px 78px;}
+  .toy.playing .flag{animation:wobble .3s infinite;}
+  .toy.playing .teeter{animation:teeter 1s ease-in-out infinite;}
+  @keyframes teeter{0%,100%{transform:rotate(12deg)} 50%{transform:rotate(-12deg)}}
+  .rider.ride-seesaw{animation:seesawride 1s ease-in-out infinite;}
+  @keyframes seesawride{0%,100%{transform:translateY(14px)} 50%{transform:translateY(-14px)}}
+  .rider.ride-jungle{animation:climb 2.4s ease-in-out infinite;}
+  @keyframes climb{0%{transform:translate(-20px,-70px)} 50%{transform:translate(10px,0)} 100%{transform:translate(-20px,-70px)}}
+  .toy.playing.t-balloon svg{animation:hop .8s ease-in-out infinite;}
+  .rider{position:absolute; height:48px; width:auto; z-index:3; animation:ridehop .5s ease-in-out infinite; pointer-events:none; filter:drop-shadow(0 3px 2px rgba(0,0,0,.15));}
+  @keyframes ridehop{0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)}}
+  .rider.ride-swing{animation:swingride 1.2s ease-in-out infinite; transform-origin:20px -58px;}
+  @keyframes swingride{0%,100%{transform:rotate(28deg)} 50%{transform:rotate(-28deg)}}
+  .rider.ride-slide{animation:slideride 1.3s ease-in infinite;}
+  @keyframes slideride{0%{transform:translate(0,0)} 15%{transform:translate(30px,0)} 85%{transform:translate(96px,72px)} 100%{transform:translate(100px,74px); opacity:0}}
+  .rider.ride-tramp{animation:ridehop .5s ease-in-out infinite; animation-name:tramp;}
+  @keyframes tramp{0%,100%{transform:translateY(0)} 50%{transform:translateY(-46px)}}
+  .rider.ride-tent{animation:peek 1.3s ease-in-out infinite;}
+  @keyframes peek{0%,100%{transform:translateY(16px); opacity:.2} 40%,70%{transform:translateY(0); opacity:1}}
+  .note{position:absolute; left:50%; top:-10px; font-size:24px; font-weight:bold; color:#ff6b8b; animation:floaty 1.2s infinite; pointer-events:none;}
+  /* おみせ */
+  .chip.coin{background:#fff6d6;}
+  .btn.shop{background:#ffb74d; box-shadow:0 5px 0 #f57c00;}
+  .tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .tabs button{flex:1; border:3px solid var(--line); background:#fff; border-radius:14px; padding:10px 2px; font:inherit; font-weight:bold; font-size:15px; color:var(--ink);}
+  .tabs button.sel{border-color:var(--main); background:#fff1de;}
+  .shopgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .scard{background:#fff; border-radius:18px; padding:10px 8px; box-shadow:var(--shadow); text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px; border:3px solid transparent;}
+  .scard.on{border-color:#a5db8a;}
+  .sart{height:112px; display:flex; align-items:flex-end; justify-content:center; padding-top:16px;}
+  .sart svg{max-height:96px; width:auto;}
+  .sbtn{border:none; border-radius:999px; background:var(--main); color:#fff; font:inherit; font-weight:bold; font-size:14px; padding:8px 12px; white-space:nowrap; box-shadow:0 3px 0 var(--main-dark); margin-top:4px;}
+  .sbtn.gray{background:#b0a594; box-shadow:0 3px 0 #8d8272;}
+  .sbtn:disabled{opacity:.4;}
+  .prow{display:flex; align-items:center; gap:10px; background:#fff; border-radius:18px; padding:10px; box-shadow:var(--shadow); margin-bottom:10px;}
+  .prow.have{background:#f4fbef;}
+  .pthumb{width:56px; height:56px; border-radius:14px; border:3px solid #5b3d28; flex:none;}
+  .pt0{background:linear-gradient(#fff4e0 65%, #e9b98a 65%);} .pt1{background:linear-gradient(#ffe9cc 65%, #dfac7b 65%);}
+  .pt2{background:linear-gradient(#9fdcff 50%, #fff8ee 50% 64%, #86c96b 64%);} .pt3{background:radial-gradient(circle at 50% 40%, #8cc96b 0 30%, transparent 31%), linear-gradient(#9fdcff 64%, #86c96b 64%);}
+  .pt4{background:radial-gradient(circle at 30% 80%, #ff9fb7 0 8%, transparent 9%), radial-gradient(circle at 70% 85%, #fff3a0 0 8%, transparent 9%), linear-gradient(#d6c2ff, #9fdcff 50%, #86c96b 64%);}
+  .tag{font-size:13px; font-weight:bold; color:var(--sub); white-space:nowrap;} .tag.now{color:#2e7d32;} .tag.lock{font-weight:normal; font-size:12px; white-space:normal; max-width:96px; text-align:right;}
+  .levels10{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:6px;}
+  .levels10 button{border:3px solid var(--line); background:#fff; border-radius:14px; padding:8px 0; font:inherit; font-weight:bold; font-size:20px; color:var(--ink); border-bottom:6px solid var(--c);}
+  .levels10 button.sel{background:var(--c); color:#fff; border-color:var(--c); transform:scale(1.06); box-shadow:var(--shadow);}
+  .reward{font-weight:bold; font-size:15px; margin:4px 0 12px;}
+  .btcount{background:#fff; border-radius:16px; padding:8px 12px; text-align:center; font-size:15px; box-shadow:var(--shadow); margin-bottom:6px;}
+  .btcount.over{background:#ede7f6;}
+  .btcount .dots{display:flex; justify-content:center; gap:5px; margin-top:6px;}
+  .btcount .dots i{width:14px; height:14px; border-radius:50%; background:#f3e6d3;}
+  .btcount .dots i.on{background:#ffb74d;}
+  .lvtag{text-align:center; font-weight:bold; color:var(--sub); margin:-4px 0 6px;}
+  .answers.six{grid-template-columns:1fr 1fr 1fr;} .answers.six .ans{height:64px; font-size:18px;}
+  .btn.lot{background:#ec407a; box-shadow:0 5px 0 #c2185b; position:relative;}
+  .btn.lot.new::after{content:"!"; position:absolute; top:-6px; right:-4px; width:22px; height:22px; border-radius:50%; background:#ffd84d; color:#c2185b; font-size:15px; line-height:22px; box-shadow:var(--shadow); animation:pulse 1s infinite;}
+  .drum{display:block; margin:6px auto;}
+  .drumbody.spinning{animation:spin .35s linear infinite;}
+  .ball{width:64px; height:64px; border-radius:50%; margin:10px auto 4px; border:4px solid #5b3d28; box-shadow:inset -8px -8px 0 rgba(0,0,0,.12), inset 6px 6px 0 rgba(255,255,255,.6); animation:popin .5s;}
+  .lt svg{height:60px; width:auto; vertical-align:middle;}
+  .bonusmsg{background:#fff3cd; border-radius:12px; padding:6px; font-weight:bold; color:#e65100;}
+  .streak{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-top:10px;}
+  .sd{background:#f7f2ea; border-radius:10px; padding:4px 0; font-size:10px; display:flex; flex-direction:column; align-items:center; gap:1px;}
+  .sd b{font-size:16px;} .sd em{font-style:normal; font-size:9px; color:#e65100; font-weight:bold;}
+  .sd.bonus{background:#fff3cd;} .sd.done{background:#e8f5e9;}
+  .menu{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;}
+  .mbtn{border:none; border-radius:16px; padding:8px 4px; font:inherit; font-weight:bold; font-size:15px; color:#fff; display:flex; align-items:center; justify-content:center; gap:6px; position:relative; box-shadow:0 4px 0 rgba(0,0,0,.18);}
+  .mbtn span{font-size:24px;}
+  .mbtn.lot{background:#ec407a;} .mbtn.shop{background:#ffa726;} .mbtn.album{background:#8d9cb5;}
+  .mbtn.lot.new::after{content:"!"; position:absolute; top:-7px; right:-4px; width:22px; height:22px; border-radius:50%; background:#ffd84d; color:#c2185b; font-size:15px; line-height:22px; box-shadow:var(--shadow); animation:pulse 1s infinite;}
+  .gamecard{position:relative;}
+  .glv{margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex:none;}
+  .glv b{color:#fff; border-radius:999px; padding:2px 10px; font-size:14px;} .glv span{font-size:12px; color:var(--sub);}
+  .levels10 button{position:relative;}
+  .levels10 button i{position:absolute; top:-8px; right:-6px; font-style:normal; font-size:14px;}
 </style>
 </head>
 <body>
@@ -264,6 +376,10 @@
     </div>
     <div id="title-bd"></div>
     <button class="btn big" id="btn-start">▶ あそぶ</button>
+    <div class="row">
+      <button class="btn lot" id="t-lot">🎰 くじ</button>
+      <button class="btn shop" id="t-shop">🏪 おみせ</button>
+    </div>
     <div class="row">
       <button class="btn gray" id="btn-howto">❓ あそびかた</button>
       <button class="btn gray" id="btn-install">📱 アイコンに する</button>
@@ -305,7 +421,12 @@
   <section class="screen" id="s-home">
     <div class="topbar">
       <div class="topleft"><button class="chip" id="btn-title">🏠</button><button class="chip" id="me-chip">👤 </button></div>
-      <span class="chip food" id="food-chip">🍙 × 0</span>
+      <div class="topleft"><span class="chip food" id="food-chip">🍙 × 0</span><button class="chip coin" id="coin-chip">🪙 0</button></div>
+    </div>
+    <div class="menu">
+      <button class="mbtn lot" id="btn-lot"><span>🎰</span>くじ</button>
+      <button class="mbtn shop" id="btn-shop"><span>🏪</span>おみせ</button>
+      <button class="mbtn album" id="btn-album"><span>📖</span>ずかん</button>
     </div>
     <div id="home-bd"></div>
     <div class="stage" id="stage"></div>
@@ -339,7 +460,7 @@
       <h2>📣 みんなの ようす</h2>
       <ul class="log" id="log"></ul>
     </div>
-    <button class="btn gray" id="btn-album">📖 ずかん</button>
+
     <p class="muted center" id="mode-note"></p>
   </section>
 
@@ -350,15 +471,11 @@
       <span class="info">🧠 のうトレ</span>
       <span style="width:44px"></span>
     </div>
-    <p class="center" style="font-weight:bold">むずかしさ</p>
-    <div class="levels" id="levels">
-      <button data-lv="1">やさしい<br>🍙1</button>
-      <button data-lv="2">ふつう<br>🍙2</button>
-      <button data-lv="3">むずかしい<br>🍙3</button>
-    </div>
-    <div class="gamecard" data-game="num"><span class="icon">🔢</span><div><div class="t">すうじ じゅんばん タッチ</div><div class="muted">1から じゅんばんに タッチ！</div></div></div>
-    <div class="gamecard" data-game="color"><span class="icon">🎨</span><div><div class="t">いろと ことば</div><div class="muted">いろを よく みて こたえよう</div></div></div>
-    <div class="gamecard" data-game="pop"><span class="icon">🟥</span><div><div class="t">ポンポン おとし</div><div class="muted">あかを けして、みどりを まもろう</div></div></div>
+    <div class="btcount" id="btcount"></div>
+    <p class="center muted" style="margin:6px 0 10px">ゲームを えらぶと レベル（1〜10）を えらべるよ</p>
+    <div class="gamecard" data-game="num"><span class="icon">🔢</span><div><div class="t">すうじ じゅんばん タッチ</div><div class="muted">1から じゅんばんに タッチ！</div></div><div class="glv" id="glv-num"></div></div>
+    <div class="gamecard" data-game="color"><span class="icon">🎨</span><div><div class="t">いろと ことば</div><div class="muted">いろを よく みて こたえよう</div></div><div class="glv" id="glv-color"></div></div>
+    <div class="gamecard" data-game="pop"><span class="icon">🟥</span><div><div class="t">ポンポン おとし</div><div class="muted">あかを けして、みどりを まもろう</div></div><div class="glv" id="glv-pop"></div></div>
   </section>
 
   <!-- プレイ -->
@@ -370,6 +487,21 @@
     </div>
     <div class="howto" id="howto"></div>
     <div id="area"></div>
+  </section>
+
+  <!-- おみせ -->
+  <section class="screen" id="s-shop">
+    <div class="playhead">
+      <button class="close" data-go="home">✕</button>
+      <span class="info">🏪 おみせ</span>
+      <span class="chip coin" id="shop-coins">🪙 0</span>
+    </div>
+    <p class="center muted" style="margin:0 0 8px"><ruby>育<rt>そだ</rt></ruby>てっコイン を ゆうぐと こうかん できるよ</p>
+    <div class="tabs" id="shop-tabs">
+      <button data-tab="toys" class="sel">🛝 ゆうぐと こうかん</button>
+      <button data-tab="place">🏠 ばしょ</button>
+    </div>
+    <div id="shop-body"></div>
   </section>
 
   <!-- ずかん -->
@@ -510,6 +642,125 @@ function bedFront(k){
     <path d="M44 114c40-3 110-3 160 0" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></svg>`;
 }
 
+/* ---------- 🏠 ばしょ と 🧸 あそびどうぐ の え ---------- */
+/* せかいの ひろさ：さいしょの おへや＝がめん 1まいぶん、ひろげる たびに はんぶんずつ のびる */
+const SEG_W = [1, .5, .5, .5, .5];
+function worldScale(place){ let w = 0; for (let i = 0; i <= place; i++) w += SEG_W[i]; return w; }
+function segStart(i){ let w = 0; for (let j = 0; j < i; j++) w += SEG_W[j]; return w; }
+/* どうぐを おく ばしょ（がめん 1まい ＝ 1） */
+const TOY_X = [.84, 1.25, 1.72, 2.2, 2.66];
+
+const svgWrap = (w, h, body, cls) => `<svg class="${cls || ''}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" overflow="visible">${body}</svg>`;
+const enc = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
+const FENCE = enc(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="70"><g stroke="#5b3d28" stroke-width="2.5" fill="#fff8ee"><path d="M8 68V14l8-10 8 10v54z"/><rect x="-2" y="26" width="44" height="9" rx="2"/><rect x="-2" y="50" width="44" height="9" rx="2"/></g></svg>`);
+const FLOWERS = enc(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="40"><g stroke="#5b3d28" stroke-width="1.5"><g fill="#ff9fb7"><circle cx="14" cy="14" r="5"/><circle cx="22" cy="14" r="5"/><circle cx="18" cy="8" r="5"/><circle cx="18" cy="20" r="5"/></g><circle cx="18" cy="14" r="3.5" fill="#ffd84d"/><g fill="#fff3a0"><circle cx="58" cy="26" r="4.5"/><circle cx="66" cy="26" r="4.5"/><circle cx="62" cy="21" r="4.5"/><circle cx="62" cy="31" r="4.5"/></g><circle cx="62" cy="26" r="3" fill="#ff9f43"/></g><circle cx="40" cy="30" r="2.4" fill="#fff"/><circle cx="82" cy="10" r="2.4" fill="#c9b6f2"/></svg>`);
+
+/* ひとつの くぎり（i ばんめの ばしょ）の え */
+function segHTML(i){
+  const left = segStart(i), w = SEG_W[i];
+  const box = (inner, bg) => `<div class="seg seg${i}" style="left:calc(var(--vw) * ${left});width:calc(var(--vw) * ${w} + 1px);${bg}">${inner}</div>`;
+  if (i === 0) return box(`
+    <div class="wallpaper"></div><div class="floor wood"></div><div class="baseboard"></div>
+    <div class="frame" style="left:12%">${svgWrap(54, 44, `<rect x="2" y="2" width="50" height="40" rx="5" fill="#fffdf6" stroke="#5b3d28" stroke-width="3"/><path d="M8 36l12-14 8 8 6-6 12 12z" fill="#a8d98a" stroke="#5b3d28" stroke-width="2" stroke-linejoin="round"/><circle cx="38" cy="14" r="5" fill="#ffd84d"/>`)}</div>
+    <div class="rug"></div>`);
+  if (i === 1) return box(`
+    <div class="wallpaper alt"></div><div class="floor wood"></div><div class="baseboard"></div>
+    <div class="window">${svgWrap(96, 92, `
+      <rect x="10" y="8" width="76" height="70" rx="8" fill="#bfe8ff" stroke="#5b3d28" stroke-width="3"/>
+      <circle cx="64" cy="28" r="9" fill="#fff3a0"/><path d="M14 64c10-8 22-8 32 0s22 8 36 0v10H14z" fill="#a8d98a"/>
+      <path d="M48 8v70M10 43h76" stroke="#5b3d28" stroke-width="3"/>
+      <path d="M2 4c10 10 14 40 6 80h-4V4z" fill="#ffb3c6" stroke="#5b3d28" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M94 4c-10 10-14 40-6 80h4V4z" fill="#ffb3c6" stroke="#5b3d28" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="0" y="0" width="96" height="6" rx="3" fill="#c8915f" stroke="#5b3d28" stroke-width="2"/>`)}</div>
+    <div class="plant">${svgWrap(46, 70, `<path d="M23 44C8 40 2 24 6 12c12 4 18 16 17 32zM23 44c2-16 10-30 22-34 2 14-6 30-22 34zM23 46c-2-14 0-26 0-36" fill="#8cc96b" stroke="#5b3d28" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 44h30l-4 24H12z" fill="#ffab91" stroke="#5b3d28" stroke-width="3" stroke-linejoin="round"/>`)}</div>
+    <div class="door">${svgWrap(50, 120, `<rect x="3" y="3" width="44" height="114" rx="6" fill="#d39a64" stroke="#5b3d28" stroke-width="3"/><rect x="10" y="12" width="30" height="40" rx="4" fill="#bfe8ff" stroke="#5b3d28" stroke-width="2.5"/><circle cx="38" cy="70" r="4" fill="#ffd84d" stroke="#5b3d28" stroke-width="2"/>`)}</div>`);
+  const sky = 'background:linear-gradient(#9fdcff 0%, #d9f2ff 62%, #a5db8a 62%, #86c96b 100%);';
+  const cloud = (x, y, s) => `<div class="cloudb" style="left:${x}%;top:${y}px;transform:scale(${s})"></div>`;
+  if (i === 2) return box(`${cloud(10, 24, 1)}${cloud(60, 50, .7)}
+    <div class="fence" style="background-image:${FENCE}"></div>
+    <div class="grass"></div>
+    <div class="flowers" style="background-image:${FLOWERS}"></div>`, sky);
+  if (i === 3) return box(`${cloud(30, 30, .9)}
+    <div class="tree" style="left:6%">${treeSVG(90, '#8cc96b')}</div>
+    <div class="tree" style="left:62%;bottom:66px">${treeSVG(70, '#a5db8a')}</div>
+    <div class="grass"></div><div class="path"></div>`, sky);
+  return box(`
+    <div class="rainbow">${svgWrap(180, 90, `<g fill="none" stroke-width="9" opacity=".75"><path d="M10 90a80 80 0 0 1 160 0" stroke="#ff9f9f"/><path d="M19 90a71 71 0 0 1 142 0" stroke="#ffd59f"/><path d="M28 90a62 62 0 0 1 124 0" stroke="#fff3a0"/><path d="M37 90a53 53 0 0 1 106 0" stroke="#b6e7a0"/><path d="M46 90a44 44 0 0 1 88 0" stroke="#a9d8ff"/><path d="M55 90a35 35 0 0 1 70 0" stroke="#d6c2ff"/></g>`)}</div>
+    <div class="grass"></div>
+    <div class="flowers many" style="background-image:${FLOWERS}"></div>`, sky);
+}
+function treeSVG(s, c){
+  return svgWrap(s, s * 1.3, `<rect x="${s * .42}" y="${s * .7}" width="${s * .16}" height="${s * .6}" rx="4" fill="#b97a46" stroke="#5b3d28" stroke-width="3"/>
+    <circle cx="${s * .5}" cy="${s * .42}" r="${s * .38}" fill="${c}" stroke="#5b3d28" stroke-width="3"/>
+    <circle cx="${s * .34}" cy="${s * .32}" r="${s * .07}" fill="#fff" opacity=".45"/>
+    <circle cx="${s * .62}" cy="${s * .5}" r="${s * .05}" fill="#ff8a80"/><circle cx="${s * .4}" cy="${s * .58}" r="${s * .05}" fill="#ff8a80"/>`);
+}
+
+/* 🧸 どうぐ の え（INK は しんぐと おなじ こげちゃ） */
+const TOY_ART = {
+  ball: () => svgWrap(58, 58, `<g class="spin"><circle cx="29" cy="29" r="26" fill="#fff"/>
+      <path d="M29 29L29 3A26 26 0 0 1 51.5 16z" fill="#ff6b6b"/><path d="M29 29L51.5 16A26 26 0 0 1 51.5 42z" fill="#ffd84d"/>
+      <path d="M29 29L51.5 42A26 26 0 0 1 29 55z" fill="#4d96ff"/><path d="M29 29L29 55A26 26 0 0 1 6.5 42z" fill="#6bcb77"/>
+      <path d="M29 29L6.5 42A26 26 0 0 1 6.5 16z" fill="#ff9ff3"/><circle cx="29" cy="29" r="5" fill="#fff" stroke="${INK}" stroke-width="2"/>
+      <circle cx="29" cy="29" r="26" fill="none" stroke="${INK}" stroke-width="3"/></g>
+      <path d="M14 18c4-6 9-8 14-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`),
+  balloon: () => svgWrap(70, 110, `<path d="M20 52c4 20 10 34 14 56M50 46c-6 22-10 40-14 62M36 34c0 26 0 50 0 74" stroke="${INK}" stroke-width="1.6" fill="none"/>
+      <g class="bob"><ellipse cx="20" cy="32" rx="16" ry="20" fill="#ff8a8a" stroke="${INK}" stroke-width="3"/><path d="M17 52l3-4 3 4z" fill="#ff8a8a" stroke="${INK}" stroke-width="2"/><path d="M12 22c2-5 5-7 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>
+      <g class="bob b2"><ellipse cx="52" cy="26" rx="15" ry="19" fill="#8fd3ff" stroke="${INK}" stroke-width="3"/><path d="M49 45l3-4 3 4z" fill="#8fd3ff" stroke="${INK}" stroke-width="2"/></g>
+      <g class="bob b3"><ellipse cx="36" cy="16" rx="14" ry="17" fill="#ffe066" stroke="${INK}" stroke-width="3"/><path d="M33 33l3-4 3 4z" fill="#ffe066" stroke="${INK}" stroke-width="2"/></g>`),
+  pinwheel: () => svgWrap(64, 110, `<rect x="30" y="34" width="5" height="74" rx="2.5" fill="#c8915f" stroke="${INK}" stroke-width="2"/>
+      <g class="whirl" style="transform-origin:32px 34px"><path d="M32 34L32 6c14 0 20 14 0 28z" fill="#ff8a8a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M32 34L60 34c0 14-14 20-28 0z" fill="#8fd3ff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M32 34L32 62c-14 0-20-14 0-28z" fill="#ffe066" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M32 34L4 34c0-14 14-20 28 0z" fill="#a5db8a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></g>
+      <circle cx="32" cy="34" r="4" fill="#fff" stroke="${INK}" stroke-width="2"/>`),
+  blocks: () => svgWrap(84, 80, `<g class="wob"><rect x="4" y="44" width="34" height="34" rx="5" fill="#ff8a8a" stroke="${INK}" stroke-width="3"/>
+      <rect x="42" y="44" width="34" height="34" rx="5" fill="#8fd3ff" stroke="${INK}" stroke-width="3"/>
+      <rect x="22" y="8" width="34" height="34" rx="5" fill="#ffe066" stroke="${INK}" stroke-width="3"/>
+      <text x="21" y="69" font-size="20" text-anchor="middle" font-weight="bold" fill="#fff">あ</text>
+      <text x="59" y="69" font-size="20" text-anchor="middle" font-weight="bold" fill="#fff">い</text>
+      <text x="39" y="33" font-size="20" text-anchor="middle" font-weight="bold" fill="#c98a00">う</text></g>`),
+  swing: () => svgWrap(120, 116, `<path d="M8 114L26 8M44 114L26 8M112 114L94 8M76 114L94 8" stroke="#c8915f" stroke-width="7" stroke-linecap="round"/>
+      <path d="M8 114L26 8M44 114L26 8M112 114L94 8M76 114L94 8" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+      <rect x="18" y="4" width="84" height="10" rx="5" fill="#e0a96f" stroke="${INK}" stroke-width="3"/>
+      <g class="swingarm" style="transform-origin:60px 12px"><path d="M46 12v66M74 12v66" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="40" y="76" width="40" height="9" rx="4" fill="#ff8a8a" stroke="${INK}" stroke-width="3"/></g>`),
+  slide: () => svgWrap(130, 104, `<path d="M14 102V20M34 102V20" stroke="#8fd3ff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M14 102V20M34 102V20" stroke="${INK}" stroke-width="1.5" opacity=".5"/>
+      ${[34, 54, 74, 94].map(y => `<path d="M14 ${y}h20" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`).join('')}
+      <rect x="8" y="12" width="40" height="12" rx="4" fill="#ffe066" stroke="${INK}" stroke-width="3"/>
+      <path d="M44 14c24 6 40 40 56 70 6 10 14 14 26 14v6c-18 0-28-6-34-16-16-28-30-60-50-66z" fill="#ff9a8f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
+  tramp: () => svgWrap(112, 64, `<path d="M18 40l-6 22M94 40l6 22M56 46v16" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <g class="squash" style="transform-origin:56px 34px"><ellipse cx="56" cy="34" rx="52" ry="14" fill="#4d96ff" stroke="${INK}" stroke-width="3"/>
+      <ellipse cx="56" cy="32" rx="40" ry="8" fill="#2f6fd0"/></g>`),
+  tent: () => svgWrap(120, 100, `<path d="M60 8L8 96h104z" fill="#ffd59f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 8L36 96h48z" fill="#ff9a8f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 40L46 96h28z" fill="#5b3d28" opacity=".85"/>
+      <path d="M60 8V-14" stroke="${INK}" stroke-width="3"/><path class="flag" d="M60 -14l20 6-20 6z" fill="#ffe066" stroke="${INK}" stroke-width="2" style="transform-origin:60px -8px"/>
+      ${[24, 44, 64, 84].map(x => `<circle cx="${x + 6}" cy="90" r="2" fill="#fff"/>`).join('')}`),
+};
+Object.assign(TOY_ART, {
+  sandbox: () => svgWrap(120, 66, `<path d="M6 34h108l-8 28H14z" fill="#c8915f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M12 36h96l-6 22H18z" fill="#f6dc9c"/>
+      <path class="wob" d="M34 40c8-16 22-16 30 0z" fill="#efc777" stroke="${INK}" stroke-width="2.4" style="transform-origin:49px 40px"/>
+      <path d="M78 22h18l-3 16H81z" fill="#4d96ff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M80 22c2-6 12-6 14 0" fill="none" stroke="${INK}" stroke-width="2"/>
+      <path d="M96 30l12-22" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/><path d="M104 4l8 3-4 9-7-3z" fill="#ff6b6b" stroke="${INK}" stroke-width="2"/>`),
+  seesaw: () => svgWrap(130, 70, `<path d="M52 66l13-26 13 26z" fill="#e0a96f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <g class="teeter" style="transform-origin:65px 40px"><rect x="6" y="34" width="118" height="10" rx="5" fill="#ffe066" stroke="${INK}" stroke-width="3"/>
+      <path d="M18 34v-12M112 34v-12" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+      <rect x="10" y="16" width="16" height="7" rx="3.5" fill="#ff8a8a" stroke="${INK}" stroke-width="2.4"/><rect x="104" y="16" width="16" height="7" rx="3.5" fill="#8fd3ff" stroke="${INK}" stroke-width="2.4"/></g>`),
+  jungle: () => svgWrap(116, 110, `<g stroke="${INK}" stroke-width="2" stroke-linecap="round">
+      ${[10, 42, 74, 106].map((x, i) => `<path d="M${x} 108V${i % 3 ? 8 : 8}" stroke="${['#ff8a8a','#ffe066','#8fd3ff','#a5db8a'][i]}" stroke-width="6"/>`).join('')}
+      ${[8, 41, 74, 107].map((y, i) => `<path d="M8 ${y}H108" stroke="${['#8fd3ff','#ff8a8a','#a5db8a','#ffe066'][i]}" stroke-width="6"/>`).join('')}</g>
+      <g fill="none" stroke="${INK}" stroke-width="1.4" opacity=".55">${[10, 42, 74, 106].map(x => `<path d="M${x - 3} 108V8M${x + 3} 108V8"/>`).join('')}</g>`),
+});
+/* あそぶ とき、どうぐの どこに キャラが のるか（どうぐの ひだりした から px） */
+const TOY_RIDE = {
+  ball:[40, 40], balloon:[20, 70], pinwheel:[6, 40], blocks:[42, 70], swing:[40, 70], slide:[10, 80], tramp:[36, 38], tent:[40, 40],
+  sandbox:[20, 30], seesaw:[2, 40], jungle:[30, 80],
+};
+
+
 
 /* === RULES START（index.html と gas_code.gs で おなじ。かえるときは 両方） === */
 const GROW = {
@@ -535,8 +786,57 @@ const GROW = {
   nightTo:7,           // あさ 7じ に じぶんで おきる
   sleepExpPer10Min:1,  // ねている 10ぷん ごとに ふえる ポイント
   sleepExpMax:30,      // ねて ふえる ポイントの さいだい（6じかん いじょう ねると ぐっすり）
+  // 🪙 育てっコイン
+  btPerDay:10,         // のうトレの ごほうびが もらえるのは 1にち この かいすう まで（ひとり ずつ）。こえても れんしゅうは できる
+  coinFeed:1, coinClean:2, coinWash:3, coinGrad:50, coinBd:30,
+  playExp:3,           // どうぐで あそぶと ふえる ポイント
+  playEveryMin:10,     // どうぐで あそべる かんかく
 };
 GROW.max = GROW.thresholds[GROW.thresholds.length - 1];
+
+/* 🏠 ばしょ（じゅんばんに ひろがる。slots ＝ かざれる どうぐの かず） */
+const PLACES = [
+  {n:'ちいさな おへや', price:0,    slots:1},
+  {n:'ひろい おへや',   price:100,  slots:2},
+  {n:'おにわ',          price:300,  slots:3},
+  {n:'ひろば',          price:600,  slots:4},
+  {n:'おはなばたけ',    price:1000, slots:5},
+];
+/* 🛝 ゆうぐ（育てっコインと こうかん） */
+const TOYS = {
+  ball:     {n:'ボール',      price:30,  msg:'ボールで ころころ あそんだよ'},
+  balloon:  {n:'ふうせん',    price:40,  msg:'ふうせんで ふわふわ あそんだよ'},
+  pinwheel: {n:'かざぐるま',  price:60,  msg:'かざぐるまを くるくる まわしたよ'},
+  blocks:   {n:'つみき',      price:80,  msg:'つみきを たかく つんだよ'},
+  swing:    {n:'ブランコ',    price:150, msg:'ブランコで ゆらゆら あそんだよ'},
+  slide:    {n:'すべりだい',  price:200, msg:'すべりだいを しゅーっと すべったよ'},
+  tramp:    {n:'トランポリン', price:250, msg:'トランポリンで ぴょんぴょん はねたよ'},
+  sandbox:  {n:'すなば',      price:120, msg:'すなばで おやまを つくったよ'},
+  seesaw:   {n:'シーソー',    price:180, msg:'シーソーで ぎったん ばっこん したよ'},
+  tent:     {n:'テント',      price:300, msg:'テントで ひみつきち ごっこ したよ'},
+  jungle:   {n:'ジャングルジム', price:350, msg:'ジャングルジムの てっぺんまで のぼったよ'},
+};
+/* 🧠 のうトレ：むずかしさ 1〜10 の ごほうび */
+function btFood(lv){ return lv <= 3 ? 1 : lv <= 7 ? 2 : 3; }
+function btCoin(lv){ return 3 + lv * 2; }
+function ymd(now){ return yearOf(now) + '-' + mmdd(now); }
+function btCount(st, who, now){ const m = (st.members || {})[who]; return m && m.btDay === ymd(now) ? (m.btN || 0) : 0; }
+function btLeft(st, who, now){ return Math.max(0, GROW.btPerDay - btCount(st, who, now)); }
+/* 🎰 デイリーくじ（ひとり 1にち 1かい）。w ＝ でやすさ */
+const LOTTERY = [
+  {id:'big',   n:'だいあたり',   w:5,  coin:100, food:3, color:'#ffd84d'},
+  {id:'toy',   n:'ゆうぐ あたり', w:4,  toy:true,          color:'#ff9ff3'},
+  {id:'win',   n:'あたり',       w:15, coin:50,           color:'#ff6b6b'},
+  {id:'mid',   n:'ちゅうあたり', w:30, coin:20,  food:1,  color:'#6bcb77'},
+  {id:'small', n:'こあたり',     w:46, coin:10,           color:'#ffffff'},
+];
+/* まいにち つづけて ひくと もらえる ボーナス（7にちで ひとまわり） */
+const STREAK_BONUS = {3:{coin:30}, 7:{coin:100, food:5}};
+function lotDrawn(st, who, now){ const m = (st.members || {})[who]; return !!(m && m.lotDay === ymd(now)); }
+function streakDay(n){ return ((Math.max(1, n) - 1) % 7) + 1; }
+function placeOf(st){ return Math.max(0, Math.min(PLACES.length - 1, st.place || 0)); }
+function toysOn(st){ return (st.toys || []).filter(t => t.on); }
+function playWait(pet, now){ return Math.max(0, GROW.playEveryMin - (now - (pet.playedAt || 0)) / 60000); }
 
 /* そつぎょうした こ の おてつだい */
 const HELPS = {
@@ -553,7 +853,7 @@ const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
 const poopIcon = cat => cat === 'plant' ? '🍂' : '💩';
 const poopName = cat => cat === 'plant' ? 'かれは' : 'うんち';
 
-function initialState(){ return { pet:null, food:3, log:[], album:[], members:{} }; }
+function initialState(){ return { pet:null, food:3, coins:0, place:0, toys:[], log:[], album:[], members:{} }; }
 function hourJst(now){ return new Date(now + GROW.tzMin * 60000).getUTCHours(); }
 function isNight(now){ const h = hourJst(now); return h >= GROW.nightFrom || h < GROW.nightTo; }
 /* いちばん ちかい「かこの ○じ ちょうど」の じこく */
@@ -663,6 +963,8 @@ function applyAction(state, action, p, who, now){
   const pet = st.pet;
   const addExp = n => { pet.exp = Math.min(GROW.max, pet.exp + n); };
   const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = now; };
+  const addCoin = n => { st.coins = (st.coins || 0) + n; };
+  st.toys = st.toys || [];
   p = p || {};
   settleSleep(pet, now, log);
   if (action === 'choose'){
@@ -673,10 +975,17 @@ function applyAction(state, action, p, who, now){
               clean:100, cleanAt:now, poops:[], born:now, by:who};
     log('たまごを みつけたよ「' + name + '」');
   } else if (action === 'earn'){
-    if (st.food >= GROW.foodMax) return {error:'ごはんばこが いっぱい！ さきに あげてね'};
-    const n = Math.max(1, Math.min(3, Number(p.n) || 1));
-    st.food = Math.min(GROW.foodMax, st.food + n);
-    log(String(p.game || 'のうトレ').slice(0, 20) + 'で ' + foodIcon(pet && pet.cat) + n + 'こ ゲット！');
+    if (!btLeft(st, who, now)) return {error:'きょうの ごほうびは おわり。あした また もらえるよ'};
+    const lv = Math.max(1, Math.min(10, Math.round(Number(p.lv) || 1)));
+    const n = btFood(lv), c = btCoin(lv);
+    st.members = st.members || {};
+    const m = st.members[who] || (st.members[who] = {});
+    if (m.btDay !== ymd(now)){ m.btDay = ymd(now); m.btN = 0; }
+    m.btN = (m.btN || 0) + 1;
+    const got = Math.min(GROW.foodMax, st.food + n) - st.food;   // ごはんばこが いっぱいでも コインは もらえる
+    st.food += Math.max(0, got);
+    addCoin(c);
+    log(String(p.game || 'のうトレ').slice(0, 20) + '（レベル' + lv + '）で ' + (got > 0 ? foodIcon(pet && pet.cat) + got + 'こ と ' : '') + '🪙' + c + ' ゲット！');
   } else if (action === 'feed'){
     if (!pet) return {error:'まだ そだてている こが いないよ'};
     if (st.food <= 0) return {error:foodName(pet.cat) + 'が ないよ。のうトレで もらおう！'};
@@ -688,6 +997,7 @@ function applyAction(state, action, p, who, now){
     addExp(half ? GROW.feedExp / 2 : GROW.feedExp);
     pet.full = clamp(fullNow(pet, now) + GROW.feedFull);
     pet.fullAt = now; pet.fedAt = now;
+    addCoin(GROW.coinFeed);
     pet.poops = pet.poops || [];
     if (before > 0 && pet.poops.length < GROW.poopMax) pet.poops.push({at: now + GROW.poopAfterMin * 60000});
     log(pet.name + 'に ' + (before === 0 ? 'ぬくもり' : foodName(pet.cat)) + 'を あげたよ' + (half ? '（' + poopName(pet.cat) + 'が あって げんき はんぶん）' : ''));
@@ -698,14 +1008,14 @@ function applyAction(state, action, p, who, now){
     if (!vis.length) return {error:'そうじする ものは ないよ'};
     bakeClean();
     pet.poops.splice(pet.poops.indexOf(vis[0]), 1);
-    addExp(GROW.cleanExp);
+    addExp(GROW.cleanExp); addCoin(GROW.coinClean);
     log(poopName(pet.cat) + 'を そうじしたよ 🧹');
   } else if (action === 'wash'){
     if (!pet) return {error:'まだ そだてている こが いないよ'};
     const why = washBlock(pet, now); if (why) return {error:why};
     pet.clean = 100; pet.cleanAt = now;
     pet.fedAt = 0; // おふろあがりは すぐ たべられる
-    addExp(GROW.washExp);
+    addExp(GROW.washExp); addCoin(GROW.coinWash);
     log(pet.name + 'を おふろで あらったよ 🫧 おなか ぺこぺこ！');
   } else if (action === 'help'){
     if (!pet) return {error:'いまは おてつだい する こが いないよ'};
@@ -757,7 +1067,8 @@ function applyAction(state, action, p, who, now){
     if (m.gift === yearOf(now)) return {error:'プレゼントは もう もらったよ'};
     m.gift = yearOf(now);
     st.food += GROW.bdGift; // おたんじょうびは ごはんばこが いっぱいでも もらえる
-    log('🎂 ' + who + ' おたんじょうび おめでとう！ プレゼントに ごはん' + GROW.bdGift + 'こ 🎁');
+    addCoin(GROW.coinBd);
+    log('🎂 ' + who + ' おたんじょうび おめでとう！ プレゼントに ごはん' + GROW.bdGift + 'こ と 🪙' + GROW.coinBd + ' 🎁');
   } else if (action === 'congrats'){
     const to = String(p.to || ''), m = (st.members || {})[to];
     if (!m || !bdIsToday(m.bd, now)) return {error:'きょうは おたんじょうびじゃ ないよ'};
@@ -766,11 +1077,64 @@ function applyAction(state, action, p, who, now){
     if (m.cg.indexOf(who) >= 0) return {error:'もう おいわい したよ'};
     m.cg.push(who); m.cg = m.cg.slice(-30);
     log('🎉 ' + to + ' おたんじょうび おめでとう！');
+  } else if (action === 'lottery'){
+    st.members = st.members || {};
+    const m = st.members[who] || (st.members[who] = {});
+    if (m.lotDay === ymd(now)) return {error:'きょうの くじは もう ひいたよ。また あしたね'};
+    m.streak = m.lotDay === ymd(now - 86400000) ? (m.streak || 0) + 1 : 1;
+    m.lotDay = ymd(now);
+    let x = Math.random() * LOTTERY.reduce((a, b) => a + b.w, 0), prize = LOTTERY[LOTTERY.length - 1];
+    for (const L of LOTTERY){ if ((x -= L.w) < 0){ prize = L; break; } }
+    const got = {id:prize.id, coin:prize.coin || 0, food:prize.food || 0, toy:'', bonus:null, streak:m.streak};
+    if (prize.toy){
+      const cand = Object.keys(TOYS).filter(k => !st.toys.some(t => t.k === k) && TOYS[k].price <= 250);
+      if (cand.length){
+        got.toy = cand[Math.floor(Math.random() * cand.length)];
+        st.toys.push({k:got.toy, on: toysOn(st).length < PLACES[placeOf(st)].slots});
+      } else got.coin = 100;   // ぜんぶ もっていたら コイン
+    }
+    const b = STREAK_BONUS[streakDay(m.streak)];
+    if (b){ got.bonus = b; got.coin += b.coin || 0; got.food += b.food || 0; }
+    addCoin(got.coin); st.food += got.food;   // くじの ごはんは ごはんばこが いっぱいでも もらえる
+    m.lot = got;
+    log('🎰 くじで「' + prize.n + '」！' + (got.toy ? ' ' + TOYS[got.toy].n + 'を ゲット' : '') + (got.coin ? ' 🪙' + got.coin : '') + (got.food ? ' ' + foodIcon(pet && pet.cat) + got.food + 'こ' : '') + (b ? '（' + streakDay(m.streak) + 'にち れんぞく ボーナス こみ）' : ''));
+  } else if (action === 'expand'){
+    const next = placeOf(st) + 1;
+    if (next >= PLACES.length) return {error:'もう いちばん ひろいよ！'};
+    const price = PLACES[next].price;
+    if ((st.coins || 0) < price) return {error:'育てっコインが たりないよ（あと ' + (price - (st.coins || 0)) + '）'};
+    st.coins -= price; st.place = next;
+    log('🏠 ばしょが ひろがった！「' + PLACES[next].n + '」');
+  } else if (action === 'buyToy'){
+    const k = String(p.k || ''), t = TOYS[k];
+    if (!t) return {error:'その どうぐは ないよ'};
+    if (st.toys.some(x => x.k === k)) return {error:'もう こうかん したよ'};
+    if ((st.coins || 0) < t.price) return {error:'育てっコインが たりないよ（あと ' + (t.price - (st.coins || 0)) + '）'};
+    st.coins -= t.price;
+    st.toys.push({k:k, on: toysOn(st).length < PLACES[placeOf(st)].slots});
+    log('🛝 🪙' + t.price + 'で ' + t.n + 'と こうかん したよ！');
+  } else if (action === 'toggleToy'){
+    const x = st.toys.find(y => y.k === p.k);
+    if (!x) return {error:'もっていないよ'};
+    if (!x.on && toysOn(st).length >= PLACES[placeOf(st)].slots) return {error:'もう おけないよ。ばしょを ひろげるか、ほかの ゆうぐを しまってね'};
+    x.on = !x.on;
+  } else if (action === 'play'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    const x = st.toys.find(y => y.k === p.k && y.on);
+    if (!x) return {error:'その ゆうぐは おいてないよ'};
+    if (petStage(pet, now) === 0) return {error:'たまごは まだ あそべないよ'};
+    if (pet.sleepAt) return {error:'ねてるよ。しーっ 🤫'};
+    const w = playWait(pet, now);
+    if (w > 0) return {error:'ちょっと つかれちゃった。あと ' + Math.ceil(w) + 'ふん やすむね'};
+    pet.playedAt = now;
+    if (!canGraduate(pet, now)) addExp(GROW.playExp);
+    log(pet.name + 'が ' + TOYS[x.k].msg);
   } else if (action === 'graduate'){
     if (!pet || !canGraduate(pet, now)) return {error:'まだ だよ'};
     st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0});
     st.album = st.album.slice(0, 60);
-    log('🎉' + pet.name + 'が そつぎょう したよ！ これからは みまもって おてつだい するよ');
+    addCoin(GROW.coinGrad);
+    log('🎉' + pet.name + 'が そつぎょう したよ！ おいわいに 🪙' + GROW.coinGrad + '。これからは みまもって おてつだい するよ');
     st.pet = null;
   } else {
     return {error:'わからない そうさ'};
@@ -891,7 +1255,7 @@ function goHome(){
   if (!state.pet){ renderKinds(); show('choose'); return; }
   renderHome(); show('home');
 }
-const POOP_SPOTS = [{l:'6%', b:'52px'}, {r:'6%', b:'54px'}, {l:'16%', b:'110px'}];
+const POOP_SPOTS = [{l:'5%', b:'44px'}, {l:'22%', b:'30px'}, {l:'8%', b:'104px'}];
 const DIRT_SPOTS = [[28,30,22],[62,45,26],[40,70,20],[70,20,16],[20,58,18],[55,78,16]];
 function petHTML(pet, now){
   const st = petStage(pet, now), ch = charOf(pet.kind);
@@ -971,23 +1335,40 @@ function renderHome(){
   document.getElementById('me-chip').textContent = '👤 ' + me.name;
   const pet = state.pet;
   const cat = pet ? pet.cat : 'animal';
-  document.getElementById('food-chip').textContent = foodIcon(cat) + ' × ' + state.food + (state.food >= GROW.foodMax ? '（いっぱい）' : '');
+  document.getElementById('food-chip').textContent = foodIcon(cat) + ' ' + state.food + (state.food >= GROW.foodMax ? '（まん）' : '');
+  document.getElementById('coin-chip').textContent = '🪙 ' + (state.coins || 0);
   if (!pet){ if (current === 'home') goHome(); return; }
   settleSleep(pet, now, null);   // 9じに ねる・7じに おきる（がめん ようの けいさん）
   const stg = document.getElementById('stage');
   const ch = charOf(pet.kind);
   const sleeping = !!pet.sleepAt;
-  stg.className = 'stage' + (sleeping ? ' night' : (ch.bg ? ' ' + ch.bg : '') + (isNight(now) ? ' dusk' : ''));
+  stg.className = 'stage' + (sleeping ? ' night' : isNight(now) ? ' dusk' : '');
   const st = petStage(pet, now), done = canGraduate(pet, now);
   const poops = poopsNow(pet, now);
-  stg.innerHTML = (sleeping ? nightSky() + bedHTML(pet, now) : petHTML(pet, now))
+  const place = placeOf(state), scale = worldScale(place);
+  const oldScroll = document.getElementById('wscroll');
+  const keepX = oldScroll ? oldScroll.scrollLeft : 0;
+  stg.style.setProperty('--vw', (stg.clientWidth || 360) + 'px');
+  const toyHTML = toysOn(state).map((t, i) => `<div class="toy t-${t.k}" data-k="${t.k}" style="left:calc(var(--vw) * ${TOY_X[i]})">${TOY_ART[t.k]()}</div>`).join('');
+  stg.innerHTML = `<div class="wscroll" id="wscroll"><div class="world" style="width:calc(var(--vw) * ${scale})">
+      ${PLACES.slice(0, place + 1).map((_, i) => segHTML(i)).join('')}
+      ${toyHTML}
+      <div class="firstscreen">${sleeping ? bedHTML(pet, now) : petHTML(pet, now)}
+      ${poops.map((p, i) => { const s = POOP_SPOTS[i % 3];
+        return `<div class="poop" style="${s.l ? 'left:' + s.l : 'right:' + s.r};bottom:${s.b}">${poopIcon(pet.cat)}<span class="stink">〰</span></div>`; }).join('')}</div>
+    </div></div>`
+    + (sleeping ? nightSky() : '')
+    + (scale > 1 ? `<div class="swipe" id="swipe">ひろいよ ▶</div>` : '')
     + `<div class="bubble" id="bubble">${esc(talk(pet))}</div>`
     + `<div class="petname">${esc(pet.name)}</div>`
     + `<div class="petstage">${ch.stages[st]}</div>`
-    + poops.map((p, i) => { const s = POOP_SPOTS[i % 3];
-        return `<div class="poop" style="${s.l ? 'left:' + s.l : 'right:' + s.r};bottom:${s.b}">${poopIcon(pet.cat)}<span class="stink">〰</span></div>`; }).join('')
     + (sleeping ? '' : watchersHTML())
     + (done ? '<span class="sparkle" style="left:22%;top:40%">✨</span><span class="sparkle" style="right:22%;top:30%;animation-delay:.6s">✨</span>' : '');
+  const ws = document.getElementById('wscroll');
+  ws.scrollLeft = keepX;
+  const sw = document.getElementById('swipe');
+  if (sw){ const upd = () => sw.classList.toggle('hide', ws.scrollLeft > 20); ws.onscroll = upd; upd(); }
+  stg.querySelectorAll('.toy').forEach(el => el.onclick = () => playToy(el, pet));
   document.getElementById('pet').onclick = () => {
     const p = document.getElementById('pet');
     if (!pet.sleepAt){ p.classList.remove('jump'); void p.offsetWidth; p.classList.add('jump'); }
@@ -1043,9 +1424,11 @@ function renderHome(){
   const grad = document.getElementById('btn-grad');
   grad.style.display = done ? 'block' : 'none';
   grad.textContent = '🎓 そつぎょう させる';
-  document.getElementById('btn-games').textContent = '🧠 のうトレで ' + foodName(cat) + 'を もらう';
+  document.getElementById('btn-games').textContent = '🧠 のうトレで ' + foodName(cat) + 'と 🪙を もらう';
   renderHelpers(now);
   renderBdBanner('home-bd');
+  document.getElementById('btn-lot').classList.toggle('new', !lotDrawn(state, me.name, now));
+  document.getElementById('t-lot').classList.toggle('new', !lotDrawn(state, me.name, now));
   // ようす
   document.getElementById('log').innerHTML = state.log.length
     ? state.log.map(l => `<li><span class="who">${esc(l.who)}</span>：${esc(l.msg)}<span class="time">${ago(l.t)}</span></li>`).join('')
@@ -1069,6 +1452,33 @@ document.getElementById('btn-feed').onclick = async () => {
   if (!r.ok){ toast(r.error); return; }
   floaty(state.pet && petStage(state.pet, Date.now()) === 0 ? '🤲💕' : foodIcon(pet.cat) + '💕');
 };
+
+/* ---- どうぐで あそぶ ---- */
+async function playToy(el, pet){
+  if (busy) return;
+  const now = Date.now();
+  if (petStage(pet, now) === 0){ toast('たまごは まだ あそべないよ'); return; }
+  if (pet.sleepAt){ toast('ねてるよ。しーっ 🤫'); return; }
+  const w = playWait(pet, now);
+  if (w > 0){ toast('ちょっと つかれちゃった。あと ' + Math.ceil(w) + 'ふん やすむね'); return; }
+  busy = true;
+  const k = el.dataset.k;
+  const r = await api('play', {k:k});
+  busy = false;
+  if (r.state) state = r.state;
+  if (!r.ok){ toast(r.error); return; }
+  const [rx, ry] = TOY_RIDE[k] || [30, 40];
+  const rider = document.createElement('img');
+  rider.className = 'rider ride-' + k; rider.src = img(charOf(pet.kind).k, 'face');
+  rider.style.left = rx + 'px'; rider.style.bottom = ry + 'px';
+  el.appendChild(rider);
+  el.classList.add('playing');
+  const note = document.createElement('span'); note.className = 'note'; note.textContent = '♪'; el.appendChild(note);
+  document.getElementById('bubble').textContent = pick(['たのしい〜！', 'もう いっかい！', 'わーい！', 'きゃっきゃ♪']);
+  toast(pet.name + 'が ' + TOYS[k].msg + '（せいちょう +' + GROW.playExp + '）');
+  setTimeout(() => { el.classList.remove('playing'); rider.remove(); note.remove(); renderHome(); }, 2600);
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---- ねる・おきる ---- */
 document.getElementById('btn-sleep').onclick = async () => {
@@ -1098,6 +1508,7 @@ document.getElementById('btn-wash').onclick = () => {
   washing = true;
   const stg = document.getElementById('stage');
   stg.scrollIntoView({behavior:'smooth', block:'center'});
+  const wsc = document.getElementById('wscroll'); if (wsc) wsc.scrollLeft = 0;
   const box = document.createElement('div'); box.className = 'washbox';
   box.innerHTML = `<div class="washmsg"><span id="wash-t">ゆびで ごしごし こすって あわあわ にしよう！</span>
     <div class="progress" style="margin:6px 0 0"><div id="wash-p" style="width:0"></div></div></div>
@@ -1151,7 +1562,7 @@ document.getElementById('btn-grad').onclick = async () => {
     <button class="btn" id="r-ok">つぎへ</button>`);
   document.getElementById('r-ok').onclick = () => { hideResult(); goHome(); };
 };
-document.getElementById('btn-games').onclick = () => show('games');
+document.getElementById('btn-games').onclick = () => { renderLevels(); show('games'); };
 document.getElementById('btn-album').onclick = () => {
   const a = state.album || [];
   document.getElementById('album').innerHTML = a.length
@@ -1165,30 +1576,66 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goHome());
 /* =========================================================
    🧠 のうトレ
    ========================================================= */
-let level = LS.get('level', 1);
+let level = Math.max(1, Math.min(10, Number(LS.get('level', 1)) || 1));
 let game = null;          // いま あそんでいる ゲーム
 let timers = [];          // あとかたづけ用
 function later(fn, ms){ const id = setTimeout(fn, ms); timers.push(id); return id; }
 function every(fn, ms){ const id = setInterval(fn, ms); timers.push(id); return id; }
 function stopTimers(){ timers.forEach(id => { clearTimeout(id); clearInterval(id); }); timers = []; }
 
-function renderLevels(){
-  document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('sel', Number(b.dataset.lv) === level));
+const LV_COLORS = ['#81c784','#81c784','#aed581','#dce775','#ffd54f','#ffb74d','#ff8a65','#f06292','#ba68c8','#7e57c2'];
+/* ゲームごとの レベル と クリアした レベル（この たんまつに きろく） */
+const GLV = Object.assign({num:1, color:1, pop:1}, LS.get('glv', {}));
+const GCLR = Object.assign({num:[], color:[], pop:[]}, LS.get('gclr', {}));
+function saveLv(){ LS.set('glv', GLV); LS.set('gclr', GCLR); }
+function rewardLine(lv){
+  const cat = state && state.pet ? state.pet.cat : 'animal';
+  return state && !btLeft(state, me.name, Date.now()) ? `レベル${lv}（れんしゅう）` : `ごほうび：${foodIcon(cat)} ${btFood(lv)}こ ＋ 🪙 ${btCoin(lv)}`;
 }
-document.querySelectorAll('#levels button').forEach(b => b.onclick = () => { level = Number(b.dataset.lv); LS.set('level', level); renderLevels(); });
+function renderLevels(){
+  ['num', 'color', 'pop'].forEach(g => {
+    const el = document.getElementById('glv-' + g); if (!el) return;
+    el.innerHTML = `<b style="background:${LV_COLORS[GLV[g] - 1]}">Lv.${GLV[g]}</b><span>⭐ ${GCLR[g].length}/10</span>`;
+  });
+  const left = state ? btLeft(state, me.name, Date.now()) : GROW.btPerDay, done = GROW.btPerDay - left;
+  document.getElementById('btcount').innerHTML = left
+    ? `きょうの ごほうび <b>${done} / ${GROW.btPerDay}</b> かい<div class="dots">${Array.from({length:GROW.btPerDay}, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div>`
+    : `🌙 きょうの ごほうびは おわり！<br><span class="muted">れんしゅうは いくらでも できるよ。ごほうびは あした また もらえるよ</span>`;
+  document.getElementById('btcount').classList.toggle('over', !left);
+}
+function openLevelPicker(g){
+  let pick = GLV[g];
+  const draw = () => {
+    resultBox(`<div class="msg">${GAME_ICONS[g]} ${GAME_NAMES[g]}</div>
+      <p class="muted" style="margin:2px 0 8px">レベルを えらんでね（⭐＝クリアした）</p>
+      <div class="levels10">${Array.from({length:10}, (_, i) => i + 1).map(v =>
+        `<button data-lv="${v}" class="${v === pick ? 'sel' : ''}" style="--c:${LV_COLORS[v - 1]}">${v}${GCLR[g].includes(v) ? '<i>⭐</i>' : ''}</button>`).join('')}</div>
+      <p class="reward">${rewardLine(pick)}</p>
+      <button class="btn green" id="lv-go">▶ レベル${pick} スタート</button>
+      <button class="btn gray" id="r-ok">もどる</button>`);
+    document.querySelectorAll('.result .levels10 button').forEach(b => b.onclick = () => { pick = Number(b.dataset.lv); draw(); });
+    document.getElementById('lv-go').onclick = () => { GLV[g] = pick; saveLv(); hideResult(); startGame(g); };
+    document.getElementById('r-ok').onclick = () => { hideResult(); renderLevels(); };
+  };
+  draw();
+}
 renderLevels();
-document.querySelectorAll('.gamecard').forEach(c => c.onclick = () => startGame(c.dataset.game));
+document.querySelectorAll('.gamecard').forEach(c => c.onclick = () => openLevelPicker(c.dataset.game));
 document.getElementById('btn-quit').onclick = () => { stopTimers(); show('games'); };
 document.getElementById('btn-retry').onclick = () => { if (game) startGame(game); };
 
 const GAME_NAMES = { num:'すうじタッチ', color:'いろとことば', pop:'ポンポンおとし' };
+const GAME_ICONS = { num:'🔢', color:'🎨', pop:'🟥' };
 function startGame(g){
   stopTimers(); hideResult();
   game = g;
+  level = GLV[g] || 1;
   const area = document.getElementById('area'); area.innerHTML = '';
   document.getElementById('btn-retry').style.visibility = g === 'pop' ? 'visible' : 'hidden';
   show('play');
   ({num:numGame, color:colorGame, pop:popGame})[g](area, level);
+  const tag = document.createElement('div'); tag.className = 'lvtag'; tag.textContent = 'レベル' + level + (state && !btLeft(state, me.name, Date.now()) ? '（れんしゅう）' : '');
+  area.prepend(tag);
 }
 function setInfo(t){ document.getElementById('play-info').textContent = t; }
 function setHow(t){ document.getElementById('howto').textContent = t; }
@@ -1197,12 +1644,21 @@ async function finish(win, note){
   stopTimers();
   const cat = state && state.pet ? state.pet.cat : 'animal';
   if (win){
-    const r = await api('earn', {n:level, game:GAME_NAMES[game]});
-    if (r.state) state = r.state;
-    resultBox(`<div class="big">🎉</div><div class="msg">クリア！</div>
-      <p style="font-size:20px;font-weight:bold">${foodIcon(cat)} ${foodName(cat)} × ${level} ゲット！</p>
-      ${r.ok ? '' : '<p class="muted">' + esc(r.error) + '</p>'}
+    if (!GCLR[game].includes(level)){ GCLR[game].push(level); saveLv(); }
+    const practice = !btLeft(state, me.name, Date.now());
+    let r = {ok:true};
+    if (!practice){ r = await api('earn', {lv:level, game:GAME_NAMES[game]}); if (r.state) state = r.state; }
+    const left = btLeft(state, me.name, Date.now());
+    const next = level < 10 ? `<button class="btn green" id="r-next">レベル${level + 1} に ちょうせん ▶</button>` : '';
+    resultBox(`<div class="big">🎉</div><div class="msg">レベル${level} クリア！</div>
+      ${practice ? '<p style="font-weight:bold">れんしゅう モード 💪<br><span class="muted">きょうの ごほうびは おわったよ。あした また もらえるよ</span></p>'
+        : r.ok ? `<p style="font-size:20px;font-weight:bold">${foodIcon(cat)} ${foodName(cat)} × ${btFood(level)}<br>🪙 育てっコイン × ${btCoin(level)}<br>ゲット！</p>
+                  <p class="muted">きょうの ごほうび あと ${left}かい</p>`
+        : '<p class="muted">' + esc(r.error) + '</p>'}
+      ${next}
       <div class="row"><button class="btn blue" id="r-again">もういちど</button><button class="btn" id="r-home">あげに いく</button></div>`);
+    const nb = document.getElementById('r-next');
+    if (nb) nb.onclick = () => { GLV[game] = level + 1; saveLv(); renderLevels(); startGame(game); };
   } else {
     resultBox(`<div class="big">😢</div><div class="msg">ざんねん…</div>
       <p class="muted">${esc(note || 'もういちど やってみよう！')}</p>
@@ -1210,6 +1666,7 @@ async function finish(win, note){
   }
   document.getElementById('r-again').onclick = () => startGame(game);
   document.getElementById('r-home').onclick = () => { hideResult(); goHome(); };
+  renderLevels();
 }
 function resultBox(html){ document.getElementById('result').innerHTML = html; document.getElementById('overlay').classList.add('show'); }
 function hideResult(){ document.getElementById('overlay').classList.remove('show'); }
@@ -1217,14 +1674,18 @@ function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floo
 
 /* ---- ① すうじ じゅんばん タッチ ---- */
 function numGame(area, lv){
-  const cfg = {1:{n:5, size:3, time:0}, 2:{n:9, size:3, time:25}, 3:{n:16, size:4, time:35}}[lv];
+  const cfg = {
+    1:{n:4,  size:3, time:0},  2:{n:5,  size:3, time:0},  3:{n:6,  size:3, time:30}, 4:{n:8,  size:3, time:30},
+    5:{n:9,  size:3, time:25}, 6:{n:12, size:4, time:35}, 7:{n:14, size:4, time:35}, 8:{n:16, size:4, time:35},
+    9:{n:16, size:4, time:26}, 10:{n:20, size:5, time:38},
+  }[lv];
   setHow('1から じゅんばんに タッチしてね');
   const cells = shuffle([...Array(cfg.size * cfg.size).keys()].map(i => i < cfg.n ? i + 1 : 0));
   const g = document.createElement('div');
   g.className = 'numgrid';
   g.style.gridTemplateColumns = `repeat(${cfg.size}, 1fr)`;
   g.style.maxWidth = '380px';
-  const fs = cfg.size === 3 ? 40 : 30;
+  const fs = {3:40, 4:30, 5:24}[cfg.size];
   g.innerHTML = cells.map(v => `<button class="numbtn ${v ? '' : 'empty'}" data-v="${v}" style="font-size:${fs}px">${v || ''}</button>`).join('');
   area.appendChild(g);
   let next = 1, left = cfg.time;
@@ -1239,36 +1700,45 @@ function numGame(area, lv){
       if (next > cfg.n) later(() => finish(true), 300);
     } else {
       b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-      if (lv === 3){ left = Math.max(0, left - 2); info(); }
+      if (lv >= 6){ left = Math.max(0, left - 2); info(); }
     }
   });
 }
 
 /* ---- ② いろと ことば ---- */
-const COLORS = [
+const COLORS_ALL = [
   {n:'あか', c:'#e53935'}, {n:'あお', c:'#1e88e5'}, {n:'きいろ', c:'#f9a825'}, {n:'みどり', c:'#43a047'},
+  {n:'むらさき', c:'#8e24aa'}, {n:'ちゃいろ', c:'#795548'},
 ];
 function colorGame(area, lv){
-  const cfg = {1:{q:5, miss:1, sec:0}, 2:{q:8, miss:1, sec:6}, 3:{q:10, miss:2, sec:4}}[lv];
-  setHow(lv === 1 ? 'おなじ いろを えらんでね' : lv === 2 ? 'もじの「いろ」を こたえてね' : 'うえの しじを よく よんでね');
+  // mode: dot＝いろを みて こたえる / ink＝もじの いろ / mix＝しじが まざる
+  const cfg = {
+    1:{q:5,  miss:1, sec:0,   mode:'dot', nc:4}, 2:{q:6,  miss:1, sec:0,   mode:'dot', nc:4},
+    3:{q:6,  miss:1, sec:0,   mode:'ink', nc:4}, 4:{q:8,  miss:1, sec:7,   mode:'ink', nc:4},
+    5:{q:8,  miss:1, sec:5,   mode:'ink', nc:4}, 6:{q:8,  miss:2, sec:6,   mode:'mix', nc:4},
+    7:{q:10, miss:2, sec:5,   mode:'mix', nc:4}, 8:{q:10, miss:2, sec:4,   mode:'mix', nc:4},
+    9:{q:12, miss:2, sec:3.5, mode:'mix', nc:6}, 10:{q:12, miss:1, sec:3, mode:'mix', nc:6},
+  }[lv];
+  const COLORS = COLORS_ALL.slice(0, cfg.nc), NC = cfg.nc;
+  setHow(cfg.mode === 'dot' ? 'おなじ いろを えらんでね' : cfg.mode === 'ink' ? 'もじの「いろ」を こたえてね' : 'うえの しじを よく よんでね');
   area.innerHTML = `<div class="progress"><div id="cg-time" style="width:100%"></div></div>
-    <div class="question" id="cg-q"></div><div class="answers" id="cg-a"></div>`;
+    <div class="question" id="cg-q"></div><div class="answers ${cfg.nc === 6 ? 'six' : ''}" id="cg-a"></div>`;
   let i = 0, miss = 0, tick = null;
   const info = () => setInfo(`${Math.min(i + 1, cfg.q)} / ${cfg.q}　❌ ${miss}`);
   function ask(){
     if (tick){ clearInterval(tick); tick = null; }
     if (i >= cfg.q){ finish(true); return; }
     info();
-    const word = COLORS[Math.floor(Math.random() * 4)];
-    let ink = COLORS[Math.floor(Math.random() * 4)];
-    if (lv >= 2 && ink === word && Math.random() < .7) ink = COLORS[(COLORS.indexOf(word) + 1 + Math.floor(Math.random() * 3)) % 4];
+    const word = COLORS[Math.floor(Math.random() * NC)];
+    let ink = COLORS[Math.floor(Math.random() * NC)];
+    if (cfg.mode !== 'dot' && ink === word && Math.random() < .7) ink = COLORS[(COLORS.indexOf(word) + 1 + Math.floor(Math.random() * (NC - 1))) % NC];
     const q = document.getElementById('cg-q'), a = document.getElementById('cg-a');
     let answer, swOnly = false;
-    if (lv === 1){
+    if (cfg.mode === 'dot'){
       q.innerHTML = `<div class="ask">この いろは なに？</div><div class="dot" style="background:${ink.c}"></div>`;
       answer = ink;
     } else {
-      const askWord = lv === 3 && Math.random() < .5;
+      const askWord = cfg.mode === 'mix' && Math.random() < .5;
       q.innerHTML = `<div class="ask">${askWord ? '📖 なんて かいてある？' : '🎨 もじの いろは？'}</div><div class="word" style="color:${ink.c}">${word.n}</div>`;
       answer = askWord ? word : ink;
       swOnly = !askWord;
@@ -1276,7 +1746,7 @@ function colorGame(area, lv){
     const opts = shuffle(COLORS.slice());
     a.innerHTML = opts.map((o, k) => swOnly
       ? `<button class="ans swonly" data-k="${k}"><span class="sw" style="background:${o.c}"></span></button>`
-      : lv === 1 ? `<button class="ans" data-k="${k}"><span class="sw" style="background:${o.c}"></span>${o.n}</button>`
+      : cfg.mode === 'dot' ? `<button class="ans" data-k="${k}"><span class="sw" style="background:${o.c}"></span>${o.n}</button>`
       : `<button class="ans" data-k="${k}">${o.n}</button>`).join('');
     a.querySelectorAll('.ans').forEach(b => b.onclick = () => judge(opts[b.dataset.k] === answer, b));
     const bar = document.getElementById('cg-time');
@@ -1355,11 +1825,15 @@ function popStep(blocks){
   const out = falling.filter(b => b.y >= POP_ROWS);
   return {moved:falling.length > 0, out:out};
 }
+/* レベル 1〜10 で つかう ステージ（POP_ALL の なんばんめ） */
+const POP_ALL = [...POP_LEVELS[1], ...POP_LEVELS[2], ...POP_LEVELS[3]];
+const POP_BY_LV = {1:[0,1], 2:[1,2], 3:[2,3], 4:[3,4], 5:[4,5], 6:[5,6], 7:[6,7], 8:[8,9], 9:[9,10], 10:[10,11]};
 function popGame(area, lv){
-  const list = POP_LEVELS[lv];
+  const list = POP_BY_LV[lv].map(i => POP_ALL[i]);
   if (popGame.last === undefined || popGame.lv !== lv) popGame.idx = Math.floor(Math.random() * list.length);
   popGame.lv = lv;
   const L = list[popGame.idx % list.length];
+  const limited = !!L.tap;
   let blocks = L.b.map((a, i) => ({id:i, t:a[0], x:a[1], y:a[2], w:a[3], h:a[4]}));
   let taps = L.tap || 0, over = false, settledAt = 0;
   setHow('🟥あかを ぜんぶ けしてね。🟩みどりは おとさないで！');
@@ -1377,7 +1851,7 @@ function popGame(area, lv){
     d.onclick = () => tap(b, d);
     pf.appendChild(d); els[b.id] = d;
   });
-  const info = () => setInfo((lv === 3 ? `👆 のこり ${taps}　` : '') + `🟥 のこり ${blocks.filter(b => b.t === 'R').length}`);
+  const info = () => setInfo((limited ? `👆 のこり ${taps}　` : '') + `🟥 のこり ${blocks.filter(b => b.t === 'R').length}`);
   info();
   function remove(b){
     blocks = blocks.filter(x => x !== b);
@@ -1387,7 +1861,7 @@ function popGame(area, lv){
     if (over) return;
     if (b.t === 'G'){ d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); return; }
     if (b.t === 'W') return;
-    if (lv === 3){
+    if (limited){
       if (taps <= 0){ toast('もう タッチ できないよ ↻ で やりなおそう'); return; }
       taps--;
     }
@@ -1407,7 +1881,7 @@ function popGame(area, lv){
     if (!settledAt) settledAt = Date.now();
     const reds = blocks.filter(b => b.t === 'R').length;
     if (!reds && Date.now() - settledAt > 400){ over = true; popGame.idx++; later(() => finish(true), 200); }
-    else if (reds && lv === 3 && taps <= 0 && Date.now() - settledAt > 600){ over = true; later(() => finish(false, 'タッチの かいすうが たりなかったね'), 200); }
+    else if (reds && limited && taps <= 0 && Date.now() - settledAt > 600){ over = true; later(() => finish(false, 'タッチの かいすうが たりなかったね'), 200); }
   }, 90);
   popGame.last = true;
 }
@@ -1492,6 +1966,113 @@ function celebrate(){
   };
 }
 
+/* ---------- 🎰 デイリーくじ ---------- */
+const DRUM = `<svg class="drum" width="200" height="170" viewBox="0 0 200 170">
+  <path d="M60 166l26-54M140 166l-26-54" stroke="#b97a46" stroke-width="10" stroke-linecap="round"/>
+  <rect x="40" y="156" width="120" height="12" rx="6" fill="#e0a96f" stroke="${INK}" stroke-width="3"/>
+  <g class="drumbody" style="transform-origin:100px 80px">
+    <path d="M100 18l44 18 18 44-18 44-44 18-44-18-18-44 18-44z" fill="#ff8a80" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M100 34l33 13 13 33-13 33-33 13-33-13-13-33 13-33z" fill="#ffd3cc" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M100 34v92M54 80h92M67 47l66 66M133 47l-66 66" stroke="#ff8a80" stroke-width="2.5"/>
+    <circle cx="100" cy="80" r="10" fill="#ffd84d" stroke="${INK}" stroke-width="3"/>
+    <path d="M100 80L160 30" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="164" cy="27" r="9" fill="#ffd84d" stroke="${INK}" stroke-width="3"/>
+  </g>
+</svg>`;
+/* いま なんにち れんぞくか（きのう まで つづいていれば その かず） */
+function liveStreak(m, now){
+  if (!m || !m.lotDay) return 0;
+  return (m.lotDay === ymd(now) || m.lotDay === ymd(now - 86400000)) ? (m.streak || 0) : 0;
+}
+function lotStreakHTML(m){
+  const n = liveStreak(m, Date.now());
+  const cur = n ? streakDay(n) : 0;
+  const base = cur === 7 && !lotDrawn(state, me.name, Date.now()) ? 0 : cur;   // 7にちめの つぎは あたらしい しゅう
+  return `<div class="streak">${[1, 2, 3, 4, 5, 6, 7].map(d => {
+      const b = STREAK_BONUS[d], done = d <= base;
+      return `<div class="sd ${done ? 'done' : ''} ${b ? 'bonus' : ''}"><span>${d}にちめ</span><b>${done ? '✅' : b ? '🎁' : '・'}</b>${b ? `<em>🪙${b.coin}${b.food ? '+' + foodIcon(state.pet && state.pet.cat) + b.food : ''}</em>` : ''}</div>`;
+    }).join('')}</div>
+    <p class="muted" style="margin:4px 0 0">${n ? 'いま ' + n + 'にち れんぞく！' : 'まいにち ひくと ボーナスが あるよ'}</p>`;
+}
+function prizeText(got){
+  const cat = state.pet ? state.pet.cat : 'animal';
+  const L = LOTTERY.find(x => x.id === got.id) || LOTTERY[LOTTERY.length - 1];
+  return `<div class="ball" style="background:${L.color}"></div>
+    <div class="msg">${L.n}！</div>
+    <p style="font-size:20px;font-weight:bold;margin:6px 0">${got.toy ? '<span class="lt">' + TOY_ART[got.toy]() + '</span>' + TOYS[got.toy].n + 'を ゲット！<br>' : ''}${got.coin ? '🪙 ' + got.coin + ' ' : ''}${got.food ? foodIcon(cat) + ' ' + got.food + 'こ' : ''}</p>
+    ${got.bonus ? `<p class="bonusmsg">🎁 ${streakDay(got.streak)}にち れんぞく ボーナス こみ！</p>` : ''}`;
+}
+function openLottery(){
+  if (!state) return;
+  const m = (state.members || {})[me.name];
+  const drawn = lotDrawn(state, me.name, Date.now());
+  resultBox(`<div class="msg">🎰 デイリーくじ</div>
+    <div id="lot-stage">${drawn ? prizeText(m.lot) + '<p class="muted">きょうは もう ひいたよ。また あしたね！</p>' : DRUM}</div>
+    ${lotStreakHTML(m)}
+    ${drawn ? '<button class="btn" id="r-ok">とじる</button>' : '<button class="btn lot" id="lot-go">ガラガラ まわす！</button><button class="btn gray" id="r-ok">あとで</button>'}`);
+  document.getElementById('r-ok').onclick = () => { hideResult(); renderHome(); renderTitleNow(); };
+  const go = document.getElementById('lot-go');
+  if (go) go.onclick = async () => {
+    go.disabled = true; go.textContent = 'ガラガラ…';
+    document.querySelector('.drumbody').classList.add('spinning');
+    const [r] = await Promise.all([api('lottery'), new Promise(res => setTimeout(res, 1700))]);
+    if (r.state) state = r.state;
+    if (!r.ok){ toast(r.error); hideResult(); return; }
+    const got = state.members[me.name].lot;
+    document.getElementById('lot-stage').innerHTML = prizeText(got);
+    if (got.id === 'big' || got.id === 'toy' || got.bonus) confetti(3000);
+    go.remove();
+    const ok = document.getElementById('r-ok'); ok.textContent = 'やったー！'; ok.className = 'btn';
+    document.querySelector('.streak').nextElementSibling.remove();
+    document.querySelector('.streak').outerHTML = lotStreakHTML(state.members[me.name]);
+  };
+}
+document.getElementById('btn-lot').onclick = openLottery;
+document.getElementById('t-lot').onclick = () => { if (!state || !me.name){ document.getElementById('btn-start').click(); return; } openLottery(); };
+
+/* ---------- おみせ ---------- */
+let shopTab = 'toys';
+function renderShop(){
+  const coins = state.coins || 0, place = placeOf(state), slots = PLACES[place].slots, on = toysOn(state).length;
+  document.getElementById('shop-coins').textContent = '🪙 ' + coins;
+  document.querySelectorAll('#shop-tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === shopTab));
+  const body = document.getElementById('shop-body');
+  const owned = k => (state.toys || []).find(t => t.k === k);
+  if (shopTab === 'toys'){
+    body.innerHTML = `<p class="center" style="font-weight:bold;margin:4px 0 10px">おける ゆうぐ：${on} / ${slots}</p>
+      <div class="shopgrid">${Object.keys(TOYS).map(k => {
+        const t = TOYS[k], o = owned(k);
+        const btn = o ? `<button class="sbtn ${o.on ? 'gray' : ''}" data-act="toggleToy" data-k="${k}">${o.on ? 'しまう' : 'おく'}</button>`
+                      : `<button class="sbtn" data-act="buyToy" data-k="${k}" ${coins < t.price ? 'disabled' : ''}>🪙${t.price} こうかん</button>`;
+        return `<div class="scard ${o && o.on ? 'on' : ''}"><div class="sart">${TOY_ART[k]()}</div><b>${t.n}</b>${o ? `<span class="muted">${o.on ? '✅ おいてるよ' : 'しまってるよ'}</span>` : ''}${btn}</div>`;
+      }).join('')}</div>`;
+  } else if (shopTab === 'place'){
+    if (shopTab !== 'place') shopTab = 'toys';
+    body.innerHTML = PLACES.map((pl, i) => {
+      const st = i <= place ? (i === place ? '<span class="tag now">いま ここ</span>' : '<span class="tag">ひろげた</span>')
+        : i === place + 1 ? `<button class="sbtn" data-act="expand" ${coins < pl.price ? 'disabled' : ''}>🪙 ${pl.price} で ひろげる</button>`
+        : '<span class="tag lock">🔒 じゅんばんに ひろげよう</span>';
+      return `<div class="prow ${i <= place ? 'have' : ''}"><div class="pthumb pt${i}"></div><div style="flex:1"><b>${pl.n}</b><br><span class="muted">ゆうぐ ${pl.slots}こ おける</span></div>${st}</div>`;
+    }).join('') + '<p class="muted center">ひろげると、おへやが よこに ながくなるよ。ゆびで スワイプして みてね</p>';
+  }
+  body.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+    if (busy) return; busy = true;
+    const r = await api(b.dataset.act, {k:b.dataset.k, id:b.dataset.id});
+    busy = false;
+    if (r.state) state = r.state;
+    if (!r.ok){ toast(r.error); renderShop(); return; }
+    const a = b.dataset.act;
+    toast(a === 'buyToy' ? '🛝 ' + TOYS[b.dataset.k].n + 'と こうかん したよ！' : a === 'expand' ? '🏠 ' + PLACES[placeOf(state)].n + 'に ひろがった！' : 'OK！');
+    if (a === 'buyToy' || a === 'expand') confetti(1800);
+    renderShop();
+  });
+}
+document.querySelectorAll('#shop-tabs button').forEach(b => b.onclick = () => { shopTab = b.dataset.tab; renderShop(); });
+function openShop(){ if (!state) return; renderShop(); show('shop'); }
+document.getElementById('btn-shop').onclick = openShop;
+document.getElementById('coin-chip').onclick = openShop;
+document.getElementById('t-shop').onclick = () => { if (!state || !me.name){ document.getElementById('btn-start').click(); return; } openShop(); };
+
 /* ---------- タイトル ---------- */
 function renderTitle(){
   const l2 = document.getElementById('logo2');
@@ -1516,6 +2097,7 @@ function renderTitleNow(){
   const alerts = [];
   if (canGraduate(pet, now)) alerts.push('🎓 そつぎょう できるよ！');
   else if (pet.sleepAt) alerts.push('💤 すやすや ねてるよ');
+  if (me.name && !lotDrawn(state, me.name, now)) alerts.unshift('🎰 くじ まだだよ！');
   else {
     const n = poopsNow(pet, now).length; if (n) alerts.push(poopIcon(pet.cat) + ' ' + poopName(pet.cat) + 'が ' + n + 'こ！');
     if (st > 0 && cleanNow(pet, now) < 40) alerts.push('🛁 よごれてるよ');
@@ -1538,11 +2120,14 @@ document.getElementById('btn-title').onclick = () => { renderTitleNow(); show('t
 document.getElementById('btn-howto').onclick = () => {
   resultBox(`<div class="big">📖</div><div class="msg">あそびかた</div>
     <ul class="howto-list">
-      <li>🧠 <b>のうトレ</b>を クリアして ごはんを もらおう</li>
+      <li>🧠 <b>のうトレ</b>を クリアして ごはんと コインを もらおう（ごほうびは 1にち 10かい。そのあとは れんしゅう）</li>
       <li>🍙 ごはんは <b>10ぷん おき</b>に たべられるよ</li>
       <li>💩 うんちが でたら <b>タッチで おそうじ</b></li>
       <li>🛁 よごれると ごはんを たべないよ。<b>おふろで ごしごし</b> したら すぐ たべるよ</li>
       <li>🛏️ <b>よる 9じ</b>に なったら ふとんで ねるよ。あさ 7じに おきるよ</li>
+      <li>🪙 のうトレや おせわで <b>育てっコイン</b>が たまるよ。<b>おみせ</b>で <b>ゆうぐと こうかん</b>したり、ばしょを ひろげたり できるよ</li>
+      <li>🛝 おいた ゆうぐを タッチすると いっしょに あそぶよ</li>
+      <li>🎰 <b>デイリーくじ</b>は 1にち 1かい。まいにち ひくと 3にちめ・7にちめに ボーナス！</li>
       <li>👨‍👩‍👧 <b>みんなで 1ぴき</b>を そだてるよ</li>
       <li>🎓 <b>3にち</b>で そつぎょう！ そのあとは みまもって <b>おてつだい</b> してくれるよ</li>
     </ul>

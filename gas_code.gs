@@ -74,6 +74,9 @@ function btCoin(lv){ return 3 + lv * 2; }
 function ymd(now){ return yearOf(now) + '-' + mmdd(now); }
 function btCount(st, who, now){ const m = (st.members || {})[who]; return m && m.btDay === ymd(now) ? (m.btN || 0) : 0; }
 function btLeft(st, who, now){ return Math.max(0, GROW.btPerDay - btCount(st, who, now)); }
+/* きょう クリアした ゲームと レベル（おなじ レベルは 1にち 1かい） */
+function btCleared(st, who, now){ const m = (st.members || {})[who]; return m && m.btClrDay === ymd(now) ? (m.btClr || []) : []; }
+function btDoneToday(st, who, g, lv, now){ return btCleared(st, who, now).indexOf(g + '-' + lv) >= 0; }
 /* 🎰 デイリーくじ（ひとり 1にち 1かい）。w ＝ でやすさ */
 const LOTTERY = [
   {id:'big',   n:'だいあたり',   w:5,  coin:100, food:3, color:'#ffd84d'},
@@ -227,11 +230,16 @@ function applyAction(state, action, p, who, now){
               clean:100, cleanAt:now, poops:[], born:now, by:who};
     log('たまごを みつけたよ「' + name + '」');
   } else if (action === 'earn'){
-    if (!btLeft(st, who, now)) return {error:'きょうの ごほうびは おわり。あした また もらえるよ'};
-    const lv = Math.max(1, Math.min(10, Math.round(Number(p.lv) || 1)));
-    const n = btFood(lv), c = btCoin(lv);
+    const g = String(p.g || ''), lv = Math.max(1, Math.min(10, Math.round(Number(p.lv) || 1)));
+    if (['num', 'color', 'pop'].indexOf(g) < 0) return {error:'その ゲームは ないよ'};
+    // おなじ レベルの 2かいめ から（その ひ）は ごほうび なしの れんしゅう
+    if (btDoneToday(st, who, g, lv, now)) return {state:st, practice:true};
     st.members = st.members || {};
     const m = st.members[who] || (st.members[who] = {});
+    if (m.btClrDay !== ymd(now)){ m.btClrDay = ymd(now); m.btClr = []; }
+    m.btClr.push(g + '-' + lv);
+    if (!btLeft(st, who, now)) return {state:st, practice:true};   // 1にち 10かいを こえたら れんしゅう
+    const n = btFood(lv), c = btCoin(lv);
     if (m.btDay !== ymd(now)){ m.btDay = ymd(now); m.btN = 0; }
     m.btN = (m.btN || 0) + 1;
     const got = Math.min(GROW.foodMax, st.food + n) - st.food;   // ごはんばこが いっぱいでも コインは もらえる

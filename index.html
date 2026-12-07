@@ -364,6 +364,8 @@
   .lvgroup{margin:8px 0 4px; font-weight:bold; font-size:14px; text-align:left;}
   .lvdesc{background:#f7f2ea; border-radius:12px; padding:8px; font-weight:bold; font-size:14px; margin:10px 0 4px;}
   .ans.big{font-size:24px; height:84px;}
+  .levels10 button u{position:absolute; bottom:-8px; right:-6px; text-decoration:none; font-size:13px;}
+  .levels10 button.done:not(.sel){background:#f1f8ec;}
 </style>
 </head>
 <body>
@@ -825,6 +827,9 @@ function btCoin(lv){ return 3 + lv * 2; }
 function ymd(now){ return yearOf(now) + '-' + mmdd(now); }
 function btCount(st, who, now){ const m = (st.members || {})[who]; return m && m.btDay === ymd(now) ? (m.btN || 0) : 0; }
 function btLeft(st, who, now){ return Math.max(0, GROW.btPerDay - btCount(st, who, now)); }
+/* きょう クリアした ゲームと レベル（おなじ レベルは 1にち 1かい） */
+function btCleared(st, who, now){ const m = (st.members || {})[who]; return m && m.btClrDay === ymd(now) ? (m.btClr || []) : []; }
+function btDoneToday(st, who, g, lv, now){ return btCleared(st, who, now).indexOf(g + '-' + lv) >= 0; }
 /* 🎰 デイリーくじ（ひとり 1にち 1かい）。w ＝ でやすさ */
 const LOTTERY = [
   {id:'big',   n:'だいあたり',   w:5,  coin:100, food:3, color:'#ffd84d'},
@@ -978,11 +983,16 @@ function applyAction(state, action, p, who, now){
               clean:100, cleanAt:now, poops:[], born:now, by:who};
     log('たまごを みつけたよ「' + name + '」');
   } else if (action === 'earn'){
-    if (!btLeft(st, who, now)) return {error:'きょうの ごほうびは おわり。あした また もらえるよ'};
-    const lv = Math.max(1, Math.min(10, Math.round(Number(p.lv) || 1)));
-    const n = btFood(lv), c = btCoin(lv);
+    const g = String(p.g || ''), lv = Math.max(1, Math.min(10, Math.round(Number(p.lv) || 1)));
+    if (['num', 'color', 'pop'].indexOf(g) < 0) return {error:'その ゲームは ないよ'};
+    // おなじ レベルの 2かいめ から（その ひ）は ごほうび なしの れんしゅう
+    if (btDoneToday(st, who, g, lv, now)) return {state:st, practice:true};
     st.members = st.members || {};
     const m = st.members[who] || (st.members[who] = {});
+    if (m.btClrDay !== ymd(now)){ m.btClrDay = ymd(now); m.btClr = []; }
+    m.btClr.push(g + '-' + lv);
+    if (!btLeft(st, who, now)) return {state:st, practice:true};   // 1にち 10かいを こえたら れんしゅう
+    const n = btFood(lv), c = btCoin(lv);
     if (m.btDay !== ymd(now)){ m.btDay = ymd(now); m.btN = 0; }
     m.btN = (m.btN || 0) + 1;
     const got = Math.min(GROW.foodMax, st.food + n) - st.food;   // ごはんばこが いっぱいでも コインは もらえる
@@ -1598,7 +1608,8 @@ function rewardLine(lv){
 function renderLevels(){
   ['num', 'color', 'pop'].forEach(g => {
     const el = document.getElementById('glv-' + g); if (!el) return;
-    el.innerHTML = `<b style="background:${LV_COLORS[GLV[g] - 1]}">Lv.${GLV[g]}</b><span>⭐ ${GCLR[g].length}/10</span>`;
+    const today = state ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(v => lvDone(g, v)).length : 0;
+    el.innerHTML = `<b style="background:${LV_COLORS[GLV[g] - 1]}">Lv.${GLV[g]}</b><span>⭐ ${GCLR[g].length}/10</span><span>きょう ✅${today}</span>`;
   });
   const left = state ? btLeft(state, me.name, Date.now()) : GROW.btPerDay, done = GROW.btPerDay - left;
   document.getElementById('btcount').innerHTML = left
@@ -1606,17 +1617,25 @@ function renderLevels(){
     : `🌙 きょうの ごほうびは おわり！<br><span class="muted">れんしゅうは いくらでも できるよ。ごほうびは あした また もらえるよ</span>`;
   document.getElementById('btcount').classList.toggle('over', !left);
 }
+/* きょう もう ごほうびを もらった レベル（もういちど あそべるけど ごほうびは なし） */
+function lvDone(g, lv){ return !!(state && btDoneToday(state, me.name, g, lv, Date.now())); }
+function nextOpenLevel(g, from){ for (let v = from + 1; v <= 10; v++) if (!lvDone(g, v)) return v; return from < 10 ? from + 1 : 0; }
+function lvReward(g, lv){
+  if (!state) return '';
+  if (lvDone(g, lv)) return `✅ きょうは ごほうび もらったよ（もういちどは れんしゅう）`;
+  return rewardLine(lv);
+}
 function openLevelPicker(g){
   let pick = GLV[g];
   const draw = () => {
     resultBox(`<div class="msg">${GAME_ICONS[g]} ${GAME_NAMES[g]}</div>
-      <p class="muted" style="margin:2px 0 8px">レベルを えらんでね（⭐＝クリアした）</p>
+      <p class="muted" style="margin:2px 0 8px">レベルを えらんでね（⭐＝クリアした・✅＝きょうの ごほうび もらった）</p>
       ${[[1, '🎒 しょうがくせい レベル'], [6, '🧑 おとな レベル']].map(([st, lab]) => `<p class="lvgroup">${lab}</p>
       <div class="levels10">${[0, 1, 2, 3, 4].map(k => st + k).map(v =>
-        `<button data-lv="${v}" class="${v === pick ? 'sel' : ''}" style="--c:${LV_COLORS[v - 1]}">${v}${GCLR[g].includes(v) ? '<i>⭐</i>' : ''}</button>`).join('')}</div>`).join('')}
+        `<button data-lv="${v}" class="${v === pick ? 'sel' : ''} ${lvDone(g, v) ? 'done' : ''}" style="--c:${LV_COLORS[v - 1]}">${v}${GCLR[g].includes(v) ? '<i>⭐</i>' : ''}${lvDone(g, v) ? '<u>✅</u>' : ''}</button>`).join('')}</div>`).join('')}
       <p class="lvdesc">${pick <= 5 ? '🎒' : '🧑'} レベル${pick}：${LV_DESC[g][pick - 1]}</p>
-      <p class="reward">${rewardLine(pick)}</p>
-      <button class="btn green" id="lv-go">▶ レベル${pick} スタート</button>
+      <p class="reward">${lvReward(g, pick)}</p>
+      <button class="btn green" id="lv-go">▶ レベル${pick} スタート${lvDone(g, pick) ? '（れんしゅう）' : ''}</button>
       <button class="btn gray" id="r-ok">もどる</button>`);
     document.querySelectorAll('.result .levels10 button').forEach(b => b.onclick = () => { pick = Number(b.dataset.lv); draw(); });
     document.getElementById('lv-go').onclick = () => { GLV[g] = pick; saveLv(); hideResult(); startGame(g); };
@@ -1639,7 +1658,7 @@ function startGame(g){
   document.getElementById('btn-retry').style.visibility = g === 'pop' ? 'visible' : 'hidden';
   show('play');
   ({num:numGame, color:colorGame, pop:popGame})[g](area, level);
-  const tag = document.createElement('div'); tag.className = 'lvtag'; tag.textContent = (level <= 5 ? '🎒 ' : '🧑 ') + 'レベル' + level + '：' + LV_DESC[g][level - 1] + (state && !btLeft(state, me.name, Date.now()) ? '（れんしゅう）' : '');
+  const tag = document.createElement('div'); tag.className = 'lvtag'; tag.textContent = (level <= 5 ? '🎒 ' : '🧑 ') + 'レベル' + level + '：' + LV_DESC[g][level - 1] + (state && (!btLeft(state, me.name, Date.now()) || lvDone(g, level)) ? '（れんしゅう）' : '');
   area.prepend(tag);
 }
 function setInfo(t){ document.getElementById('play-info').textContent = t; }
@@ -1650,26 +1669,32 @@ async function finish(win, note){
   const cat = state && state.pet ? state.pet.cat : 'animal';
   if (win){
     if (!GCLR[game].includes(level)){ GCLR[game].push(level); saveLv(); }
-    const practice = !btLeft(state, me.name, Date.now());
-    let r = {ok:true};
-    if (!practice){ r = await api('earn', {lv:level, game:GAME_NAMES[game]}); if (r.state) state = r.state; }
+    const repeat = lvDone(game, level);
+    const practice = repeat || !btLeft(state, me.name, Date.now());
+    const r = await api('earn', {g:game, lv:level, game:GAME_NAMES[game]});   // ごほうび ＋ きょう クリアした きろく
+    if (r.state) state = r.state;
     const left = btLeft(state, me.name, Date.now());
-    const next = level < 10 ? `<button class="btn green" id="r-next">レベル${level + 1} に ちょうせん ▶</button>` : '';
+    const nextLv = nextOpenLevel(game, level);
+    if (nextLv){ GLV[game] = nextLv; saveLv(); }
+    const next = nextLv ? `<button class="btn green" id="r-next">レベル${nextLv} に ちょうせん ▶</button>` : '';
     resultBox(`<div class="big">🎉</div><div class="msg">レベル${level} クリア！</div>
-      ${practice ? '<p style="font-weight:bold">れんしゅう モード 💪<br><span class="muted">きょうの ごほうびは おわったよ。あした また もらえるよ</span></p>'
+      ${practice ? `<p style="font-weight:bold">れんしゅう モード 💪<br><span class="muted">${repeat ? 'この レベルの ごほうびは きょう もう もらったよ。ほかの レベルなら もらえるよ' : 'きょうの ごほうびは おわったよ。あした また もらえるよ'}</span></p>`
         : r.ok ? `<p style="font-size:20px;font-weight:bold">${foodIcon(cat)} ${foodName(cat)} × ${btFood(level)}<br>🪙 育てっコイン × ${btCoin(level)}<br>ゲット！</p>
                   <p class="muted">きょうの ごほうび あと ${left}かい</p>`
         : '<p class="muted">' + esc(r.error) + '</p>'}
       ${next}
-      <div class="row"><button class="btn blue" id="r-again">もういちど</button><button class="btn" id="r-home">あげに いく</button></div>`);
+      <div class="row"><button class="btn blue" id="r-again">もういちど</button><button class="btn gray" id="r-other">ほかの レベル</button></div>
+      <button class="btn" id="r-home">あげに いく</button>`);
+    document.getElementById('r-other').onclick = () => { hideResult(); show('games'); renderLevels(); openLevelPicker(game); };
     const nb = document.getElementById('r-next');
-    if (nb) nb.onclick = () => { GLV[game] = level + 1; saveLv(); renderLevels(); startGame(game); };
+    if (nb) nb.onclick = () => { GLV[game] = nextLv; saveLv(); renderLevels(); startGame(game); };
   } else {
     resultBox(`<div class="big">😢</div><div class="msg">ざんねん…</div>
       <p class="muted">${esc(note || 'もういちど やってみよう！')}</p>
       <div class="row"><button class="btn blue" id="r-again">もういちど</button><button class="btn gray" id="r-home">やめる</button></div>`);
   }
-  document.getElementById('r-again').onclick = () => startGame(game);
+  const playedLv = level;
+  document.getElementById('r-again').onclick = () => { GLV[game] = playedLv; saveLv(); startGame(game); };
   document.getElementById('r-home').onclick = () => { hideResult(); goHome(); };
   renderLevels();
 }
@@ -2213,7 +2238,7 @@ document.getElementById('btn-title').onclick = () => { renderTitleNow(); show('t
 document.getElementById('btn-howto').onclick = () => {
   resultBox(`<div class="big">📖</div><div class="msg">あそびかた</div>
     <ul class="howto-list">
-      <li>🧠 <b>のうトレ</b>を クリアして ごはんと コインを もらおう（ごほうびは 1にち 10かい。そのあとは れんしゅう）</li>
+      <li>🧠 <b>のうトレ</b>を クリアして ごはんと コインを もらおう（ごほうびは 1にち 10かい。おなじ レベルで もらえるのは 1にち 1かい）</li>
       <li>🍙 ごはんは <b>10ぷん おき</b>に たべられるよ</li>
       <li>💩 うんちが でたら <b>タッチで おそうじ</b></li>
       <li>🛁 よごれると ごはんを たべないよ。<b>おふろで ごしごし</b> したら すぐ たべるよ</li>

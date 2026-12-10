@@ -366,6 +366,67 @@
   .ans.big{font-size:24px; height:84px;}
   .levels10 button u{position:absolute; bottom:-8px; right:-6px; text-decoration:none; font-size:13px;}
   .levels10 button.done:not(.sel){background:#f1f8ec;}
+  .bar.clean > div{background:linear-gradient(90deg,#ffb3c6,#ff6b9a) !important;}
+  .mood{position:absolute; pointer-events:none;}
+  .mood.sad{top:-30px; left:50%; transform:translateX(-50%); font-size:34px; animation:hop 2.4s ease-in-out infinite;}
+  .mood.tear{top:30%; left:62%; font-size:18px; animation:floaty 1.6s infinite;}
+  .mood.happy{top:-14px; right:-10px; font-size:26px; animation:hop 1.4s ease-in-out infinite;}
+  .wear{position:absolute; transform:translate(-50%,-50%); line-height:1; pointer-events:none; filter:drop-shadow(0 2px 1px rgba(0,0,0,.15));}
+  .wear.w-head{transform:translate(-50%,-70%);}
+  .btn.joy{background:#ff7eb6; box-shadow:0 5px 0 #e0569a;}
+  /* きょうりゅう */
+  .dinocard{background:#fff; border-radius:20px; padding:12px; text-align:center; box-shadow:var(--shadow); margin-bottom:12px; transition:background .3s;}
+  .dinocard.ok{background:#e8f5e9;}
+  .dinoemo{font-size:72px; line-height:1.1;}
+  .sample{margin:6px 0; font-size:16px;}
+  .slots{display:flex; justify-content:center; gap:4px; flex-wrap:wrap; margin-top:8px;}
+  .slot{width:34px; height:40px; border-bottom:4px solid #e0c9a6; font-size:26px; font-weight:bold; line-height:40px;}
+  .tiles{display:grid; grid-template-columns:repeat(6,1fr); gap:6px;}
+  .tile{height:58px; border:none; border-radius:14px; background:#fff; font:inherit; font-size:28px; font-weight:bold; color:var(--ink); box-shadow:0 5px 0 #e6d3b8;}
+  .tile.used{visibility:hidden;}
+  /* カワウソ */
+  .ogrid{display:grid; gap:4px; max-width:380px; margin:0 auto;}
+  .ocell{aspect-ratio:1; border:none; border-radius:12px; background:#fff; box-shadow:0 3px 0 #e6d3b8; padding:0; line-height:1;}
+  .ocell.hit{background:#c8e6c9; transform:scale(1.15);}
+  /* バイク */
+  .road{position:relative; margin:0 auto; border-radius:16px; overflow:hidden; background:#6d6f7a; box-shadow:var(--shadow); touch-action:manipulation;}
+  .road .lines{position:absolute; inset:0; background:linear-gradient(90deg, transparent 24.3%, #fff 24.3% 25.7%, transparent 25.7% 49.3%, #fff 49.3% 50.7%, transparent 50.7% 74.3%, #fff 74.3% 75.7%, transparent 75.7%); background-size:100% 40px; opacity:.5;
+    -webkit-mask:repeating-linear-gradient(#000 0 22px, transparent 22px 40px); mask:repeating-linear-gradient(#000 0 22px, transparent 22px 40px); animation:roadmove .4s linear infinite;}
+  @keyframes roadmove{to{-webkit-mask-position:0 40px; mask-position:0 40px;}}
+  .biker{position:absolute; bottom:24px; font-size:44px; transform:translateX(-50%) scaleX(-1); transition:left .12s;}
+  .obst{position:absolute; top:-40px; font-size:36px; transform:translateX(-50%);}
+  .road.crash{animation:shake .3s;}
+  /* きせかえ */
+  .dressup{text-align:center; background:radial-gradient(circle, #fff 0, #ffeef4 70%); border-radius:20px; padding:46px 0 10px; margin-bottom:6px;}
+  .dressrow{display:flex; gap:6px; flex-wrap:wrap;}
+  .dbtn{min-width:52px; height:52px; border:3px solid var(--line); background:#fff; border-radius:14px; font:inherit; font-size:26px; color:var(--ink);}
+  .dbtn:first-child{font-size:14px; font-weight:bold;}
+  .dbtn.sel{border-color:var(--main); background:#fff1de;}
+  /* ポテト */
+  .potato{position:relative; width:220px; height:160px; margin:30px auto; touch-action:none; cursor:grab;}
+  .potato svg{display:block;}
+  .potato.shine{animation:popin .5s;} .potato.shine::after{content:"✨"; position:absolute; right:-10px; top:-14px; font-size:34px;}
+  .mud{position:absolute; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, #6d4c2f 0 55%, rgba(109,76,47,.6) 70%, transparent 72%); pointer-events:none; transition:opacity .15s;}
+  .potato .bub{position:absolute; transform:none;}
+  /* シュート */
+  .pitch{position:relative; height:420px; margin:0 auto; border-radius:16px; overflow:hidden; box-shadow:var(--shadow);
+    background:repeating-linear-gradient(#7cc16a 0 40px, #6db35c 40px 80px);}
+  .goal{position:absolute; left:20px; top:14px; height:110px; border:6px solid #fff; border-bottom:none; border-radius:8px 8px 0 0;
+    background:repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 2px, transparent 2px 12px), repeating-linear-gradient(-45deg, rgba(255,255,255,.35) 0 2px, transparent 2px 12px); cursor:crosshair;}
+  .keeper{position:absolute; bottom:6px; font-size:48px; transform:translateX(-50%); pointer-events:none;}
+  .pitch .ball{position:absolute; left:50%; top:330px; transform:translateX(-50%); font-size:44px; width:auto; height:auto; border:none; box-shadow:none; margin:0; animation:none; border-radius:0; background:none; pointer-events:none;}
+  .kick{position:absolute; left:50%; top:180px; transform:translateX(-50%) scale(0); background:#fff; border-radius:16px; padding:8px 16px; font-size:24px; font-weight:bold; transition:transform .2s; white-space:nowrap;}
+  .kick.show{transform:translateX(-50%) scale(1);} .kick.yes{color:#e65100;} .kick.no{color:#1565c0;}
+  /* ようぎしゃ */
+  .wanted{background:#fff3cd; border-radius:14px; padding:8px; text-align:center; font-weight:bold; margin-bottom:10px;}
+  .wanted b{font-size:28px; vertical-align:middle;}
+  .wanted.alert{background:#ffcdd2; animation:shake .4s;}
+  .town{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; background:linear-gradient(#ffe0b2,#ffcc80); padding:12px; border-radius:18px; box-shadow:var(--shadow);}
+  .win{aspect-ratio:1; background:#5d4a8a; border:5px solid #8d6e63; border-radius:12px 12px 4px 4px; position:relative; overflow:hidden; cursor:pointer;}
+  .win::before{content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent 47%, #8d6e63 47% 53%, transparent 53%);}
+  .win .who{position:absolute; left:50%; bottom:-70px; transform:translateX(-50%); font-size:52px; transition:bottom .15s; z-index:1;}
+  .win.up .who{bottom:4px;}
+  .win.got{background:#66bb6a;} .win.oops{background:#e53935;}
 </style>
 </head>
 <body>
@@ -445,7 +506,7 @@
         <div class="bar full"><div id="full-bar" style="width:0"></div></div>
       </div>
       <div class="meter" id="clean-meter">
-        <div class="label"><span>きれいさ</span><span id="clean-num"></span></div>
+        <div class="label"><span>うれしさ</span><span id="clean-num"></span></div>
         <div class="bar clean"><div id="clean-bar" style="width:0"></div></div>
       </div>
     </div>
@@ -455,6 +516,7 @@
       <button class="btn night" id="btn-sleep">🛏️ ねる</button>
     </div>
     <button class="btn blue" id="btn-games">🧠 のうトレで ごはんを もらう</button>
+    <button class="btn joy" id="btn-normal">🎮 ノーマルゲームで うれしく する</button>
     <button class="btn green" id="btn-grad" style="display:none">🎓 そつぎょう</button>
     <div class="card" id="helpers" style="display:none">
       <h2>🌟 そつぎょうした なかま</h2>
@@ -492,6 +554,18 @@
     </div>
     <div class="howto" id="howto"></div>
     <div id="area"></div>
+  </section>
+
+  <!-- ノーマルゲーム -->
+  <section class="screen" id="s-normal">
+    <div class="playhead">
+      <button class="close" data-go="home">✕</button>
+      <span class="info">🎮 ノーマルゲーム</span>
+      <span style="width:44px"></span>
+    </div>
+    <div class="btcount" id="normal-joy"></div>
+    <p class="center muted" style="margin:6px 0 10px">あそぶと 1ゲームで うれしさが 10% ふえるよ</p>
+    <div id="normal-list"></div>
   </section>
 
   <!-- おみせ -->
@@ -775,12 +849,17 @@ const GROW = {
   cleanExp:3,          // うんち そうじ 1かい
   washExp:5,           // おふろ 1かい
   feedFull:20,         // ごはんで ふえる おなか
-  feedEveryMin:10,     // ごはんは なんぷん おきに たべられるか
+  feedEveryMin:5,      // ごはんは なんぷん おきに たべられるか
   decayPerHour:6,      // おなかが へる はやさ（1じかん あたり）
-  cleanDecayPerHour:5, // きれいさが へる はやさ
-  poopDirtyPerHour:6,  // うんち 1こ あたり、きれいさが よけいに へる はやさ
-  dirtyNoEat:30,       // きれいさが これ より ひくいと ごはんを たべない（おふろが さき）
-  washOkBelow:80,      // きれいさが これ いかで おふろに はいれる
+  // 😊 うれしさ（なかの なまえは clean のまま）
+  cleanDecayPerHour:5, // うれしさが へる はやさ
+  poopDirtyPerHour:6,  // うんち 1こ あたり、うれしさが よけいに へる はやさ
+  dirtyNoEat:30,       // うれしさが これ より ひくいと かなしくて ごはんを たべない
+  washOkBelow:80,      // うれしさが これ いかで おふろに はいれる
+  washJoy:40,          // おふろで ふえる うれしさ
+  playJoy:15,          // ゆうぐで あそぶと ふえる うれしさ
+  joyWin:10,           // うれしさゲームを 1かい あそぶと ふえる（クリア）
+  joyTry:10,           // しっぱい しても おなじだけ ふえる
   poopAfterMin:30,     // ごはんの なんぷん あとに うんちが でるか
   poopMax:3,           // うんちが これだけ たまると ごはんを たべない
   foodMax:20,          // ごはんばこに ためられる かず
@@ -842,6 +921,13 @@ const LOTTERY = [
 const STREAK_BONUS = {3:{coin:30}, 7:{coin:100, food:5}};
 function lotDrawn(st, who, now){ const m = (st.members || {})[who]; return !!(m && m.lotDay === ymd(now)); }
 function streakDay(n){ return ((Math.max(1, n) - 1) % 7) + 1; }
+/* 👗 きせかえ（あたま・かお・くび に 1こずつ） */
+const OUTFITS = {
+  head: [['crown','👑'], ['hat','🎩'], ['cap','🧢'], ['ribbon','🎀'], ['flower','🌸'], ['party','🥳']],
+  face: [['sun','🕶️'], ['glasses','👓'], ['goggle','🥽']],
+  neck: [['scarf','🧣'], ['tie','👔'], ['medal','🏅'], ['necklace','📿']],
+};
+const NORMAL_GAMES = ['dino', 'otter', 'bike', 'dress', 'potato', 'shoot', 'thief'];
 function placeOf(st){ return Math.max(0, Math.min(PLACES.length - 1, st.place || 0)); }
 function toysOn(st){ return (st.toys || []).filter(t => t.on); }
 function playWait(pet, now){ return Math.max(0, GROW.playEveryMin - (now - (pet.playedAt || 0)) / 60000); }
@@ -850,7 +936,7 @@ function playWait(pet, now){ return Math.max(0, GROW.playEveryMin - (now - (pet.
 const HELPS = {
   jem:     {label:'うんち そうじ',    msg:'うんちを カミカミ… じゃなくて おそうじ したよ！'},
   ryutan:  {label:'ぜんぶ おそうじ',  msg:'こまってる！ ぜんぶ おそうじ したよ！'},
-  penpen:  {label:'みずあび',         msg:'いっしょに みずあび して ぴかぴか！'},
+  penpen:  {label:'みずあび',         msg:'いっしょに みずあび して うれしい！'},
   happa:   {label:'げんきを わける',  msg:'げんきを わけて おなかも いっぱい！'},
   yumenya: {label:'ゆめの おすそわけ', msg:'ゆめを あつめて ごはんを 2こ もってきたよ！'},
   kinoko:  {label:'おみやげ',         msg:'おみやげの ごはんと いいこと を もってきたよ！'},
@@ -873,7 +959,7 @@ function lastHourMark(now, hour){
 }
 function doWake(pet, t){
   const h = hoursSince(pet.sleepAt, t), gain = sleepGain(pet, t);
-  // ねている あいだは おなかも よごれも ゆっくり（はんぶん）
+  // ねている あいだは おなかも うれしさも ゆっくり（はんぶん）
   pet.full = clamp(fullNow(pet, t) + h * GROW.decayPerHour / 2); pet.fullAt = t;
   pet.clean = clamp(cleanNow(pet, t) + h * GROW.cleanDecayPerHour / 2); pet.cleanAt = t;
   pet.sleepAt = 0; pet.wokeAt = t;
@@ -953,7 +1039,7 @@ function feedBlock(pet, now){
   if (canGraduate(pet, now)) return 'そつぎょう できるよ！';
   if (pet.sleepAt) return 'ねてるよ。しーっ 🤫';
   if (poopsNow(pet, now).length >= GROW.poopMax) return poopName(pet.cat) + 'が いっぱいで たべられないよ。そうじしてね！';
-  if (cleanNow(pet, now) < GROW.dirtyNoEat) return 'よごれてて たべたくないよ。おふろに いれてね！';
+  if (cleanNow(pet, now) < GROW.dirtyNoEat) return 'かなしくて たべたくないよ。あそんで うれしく してね！';
   const wait = GROW.feedEveryMin - (now - (pet.fedAt || 0)) / 60000;
   if (wait > 0) return 'さっき たべたよ。あと ' + Math.ceil(wait) + 'ふん';
   return '';
@@ -961,7 +1047,7 @@ function feedBlock(pet, now){
 function washBlock(pet, now){
   if (petStage(pet, now) === 0) return 'たまごは まだ おふろに はいれないよ';
   if (pet.sleepAt) return 'ねてるよ。しーっ 🤫';
-  if (cleanNow(pet, now) >= GROW.washOkBelow) return 'まだ ぴかぴか だよ';
+  if (cleanNow(pet, now) >= GROW.washOkBelow) return 'いまは ごきげん だよ';
   return '';
 }
 function helpWait(a, now){ return Math.max(0, GROW.helpEveryMin - (now - (a.helpAt || 0)) / 60000); }
@@ -1026,10 +1112,10 @@ function applyAction(state, action, p, who, now){
   } else if (action === 'wash'){
     if (!pet) return {error:'まだ そだてている こが いないよ'};
     const why = washBlock(pet, now); if (why) return {error:why};
-    pet.clean = 100; pet.cleanAt = now;
+    pet.clean = clamp(cleanNow(pet, now) + GROW.washJoy); pet.cleanAt = now;
     pet.fedAt = 0; // おふろあがりは すぐ たべられる
     addExp(GROW.washExp); addCoin(GROW.coinWash);
-    log(pet.name + 'を おふろで あらったよ 🫧 おなか ぺこぺこ！');
+    log(pet.name + 'を おふろに いれたよ 🫧 さっぱり うれしい！ おなか ぺこぺこ！');
   } else if (action === 'help'){
     if (!pet) return {error:'いまは おてつだい する こが いないよ'};
     const i = Number(p.i), a = st.album[i];
@@ -1044,8 +1130,8 @@ function applyAction(state, action, p, who, now){
       (k === 'jem' ? [vis[0]] : vis).forEach(v => pet.poops.splice(pet.poops.indexOf(v), 1));
     } else if (k === 'penpen'){
       if (petStage(pet, now) === 0) return {error:'たまごは まだ みずあび できないよ'};
-      if (cleanNow(pet, now) >= GROW.washOkBelow) return {error:'まだ ぴかぴか だよ'};
-      pet.clean = 100; pet.cleanAt = now;
+      if (cleanNow(pet, now) >= GROW.washOkBelow) return {error:'いまは ごきげん だよ'};
+      pet.clean = clamp(cleanNow(pet, now) + GROW.washJoy); pet.cleanAt = now;
     } else if (k === 'happa'){
       if (canGraduate(pet, now)) return {error:'もう そつぎょう できるよ'};
       pet.full = clamp(fullNow(pet, now) + 30); pet.fullAt = now; addExp(GROW.feedExp);
@@ -1140,8 +1226,21 @@ function applyAction(state, action, p, who, now){
     const w = playWait(pet, now);
     if (w > 0) return {error:'ちょっと つかれちゃった。あと ' + Math.ceil(w) + 'ふん やすむね'};
     pet.playedAt = now;
+    pet.clean = clamp(cleanNow(pet, now) + GROW.playJoy); pet.cleanAt = now;
     if (!canGraduate(pet, now)) addExp(GROW.playExp);
     log(pet.name + 'が ' + TOYS[x.k].msg);
+  } else if (action === 'joy'){
+    if (NORMAL_GAMES.indexOf(String(p.g)) < 0) return {error:'その ゲームは ないよ'};
+    if (!pet || petStage(pet, now) === 0) return {state:st, nojoy:'たまごの あいだは うれしさは かわらないよ'};
+    if (pet.sleepAt) return {state:st, nojoy:pet.name + 'は ねてるよ'};
+    const add = p.win ? GROW.joyWin : GROW.joyTry;
+    pet.clean = clamp(cleanNow(pet, now) + add); pet.cleanAt = now;
+    if (p.win) log('😊 ' + pet.name + 'と うれしさゲーム。うれしさ +' + add);
+  } else if (action === 'dress'){
+    if (!pet) return {error:'まだ そだてている こが いないよ'};
+    const o = {};
+    ['head', 'face', 'neck'].forEach(k => { const v = (p.o || {})[k]; if (v && OUTFITS[k].some(x => x[0] === v)) o[k] = v; });
+    pet.outfit = o;
   } else if (action === 'graduate'){
     if (!pet || !canGraduate(pet, now)) return {error:'まだ だよ'};
     st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0});
@@ -1269,15 +1368,32 @@ function goHome(){
   renderHome(); show('home');
 }
 const POOP_SPOTS = [{l:'5%', b:'44px'}, {l:'22%', b:'30px'}, {l:'8%', b:'104px'}];
-const DIRT_SPOTS = [[28,30,22],[62,45,26],[40,70,20],[70,20,16],[20,58,18],[55,78,16]];
+/* きせかえ：え の うえに かさねる。
+   キャラと だんかい ごとの [かおの よこ%, め の たて%, あたまの うえ%, くび%]（え の なかでの いち） */
+const WEAR_POS = {
+  jem:     [[50, 51, 22, 76], [45, 44, 16, 62], [55, 40, 15, 56]],
+  yumenya: [[52, 48, 20, 70], [60, 42, 20, 58], [58, 30, 12, 45]],
+  penpen:  [[50, 48, 15, 75], [48, 40, 8, 62],  [55, 22, 3, 40]],
+  ryutan:  [[63, 26, 10, 52], [70, 30, 14, 55], [80, 24, 12, 45]],
+  happa:   [[52, 62, 45, 85], [50, 58, 40, 80], [52, 44, 30, 66]],
+  kinoko:  [[50, 68, 24, 88], [50, 62, 16, 85], [50, 55, 12, 78]],
+};
+function outfitEmoji(slot, id){ const x = (OUTFITS[slot] || []).find(o => o[0] === id); return x ? x[1] : ''; }
+function outfitHTML(o, kind, st, h){
+  if (!o || !st) return '';
+  const p = (WEAR_POS[kind] || WEAR_POS.jem)[Math.min(3, st) - 1];
+  const at = {head:[p[2], .26], face:[p[1], .22], neck:[p[3], .18]};
+  return ['head', 'face', 'neck'].filter(k => o[k]).map(k =>
+    `<span class="wear w-${k}" style="left:${p[0]}%;top:${at[k][0]}%;font-size:${Math.round(h * at[k][1])}px">${outfitEmoji(k, o[k])}</span>`).join('');
+}
 function petHTML(pet, now){
   const st = petStage(pet, now), ch = charOf(pet.kind);
   const h = [140, 170, 200, 220][st];
   const c = cleanNow(pet, now);
-  const nDirt = st === 0 ? 0 : c < 20 ? 6 : c < 40 ? 4 : c < 60 ? 2 : 0;
-  const dirt = DIRT_SPOTS.slice(0, nDirt).map(([x, y, s]) =>
-    `<span class="dirt" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px"></span>`).join('');
-  return `<div class="pet ${st === 0 ? 'egg' : ''}" id="pet"><span class="body"><img src="${img(ch.k, st)}" style="--h:${h}px" alt="">${dirt}</span></div>`;
+  // うれしさ：ひくいと あまぐも、たかいと ハート
+  const mood = st === 0 ? '' : c < 30 ? '<span class="mood sad">🌧️</span><span class="mood tear">💧</span>'
+    : c < 50 ? '<span class="mood sad">☁️</span>' : c >= 85 ? '<span class="mood happy">💕</span>' : '';
+  return `<div class="pet ${st === 0 ? 'egg' : ''}" id="pet"><span class="body"><img src="${img(ch.k, st)}" style="--h:${h}px" alt="">${outfitHTML(pet.outfit, ch.k, st, h)}${mood}</span></div>`;
 }
 function talk(pet){
   const now = Date.now(), f = fullNow(pet, now), c = cleanNow(pet, now), poops = poopsNow(pet, now).length;
@@ -1289,7 +1405,8 @@ function talk(pet){
   if (isNight(now) && Math.random() < .6) return pick(['ねむたい…', 'ふとんで ねたいな', 'ふわぁ〜 あくび']);
   if (poops >= GROW.poopMax) return pet.cat === 'plant' ? 'かれはだらけ…たすけて〜！' : 'うんちだらけ…たすけて〜！';
   if (poops) return pet.cat === 'plant' ? pick(['かれはが おちちゃった', 'おそうじ して〜']) : pick(['うんち でちゃった…', 'くさいよ〜 おそうじ して']);
-  if (c < 30) return pick(['からだが かゆいよ〜', 'おふろ はいりたい！']);
+  if (c < 30) return pick(['さみしいよ〜', 'あそんで ほしいな…', 'ぐすん…']);
+  if (c >= 85 && Math.random() < .5) return pick(['だいすき！', 'しあわせ〜♪', 'うれしいな！']);
   if (f < 30) return pet.cat === 'plant' ? pick(['のど からから…', 'おみず ちょうだい']) : pick(['おなか すいたよ〜', 'ごはん ちょうだい']);
   if (f >= 70) return pick(['おなか いっぱい！', 'たのしいね♪', 'みんな だいすき！', 'ねむたく なってきた…']);
   return pick(['きょうも げんき！', 'のうトレ がんばって〜', 'あそぼうよ']);
@@ -1560,7 +1677,7 @@ document.getElementById('btn-wash').onclick = () => {
     washing = false;
     if (r.state) state = r.state;
     renderHome();
-    if (!r.ok) toast(r.error); else { floaty('✨ぴかぴか✨'); toast('きれいに なったね！ せいちょう +' + GROW.washExp); }
+    if (!r.ok) toast(r.error); else { floaty('😊💕'); toast('さっぱり！ うれしさ +' + GROW.washJoy + '・せいちょう +' + GROW.washExp); }
   }
 };
 document.getElementById('btn-grad').onclick = async () => {
@@ -1576,6 +1693,7 @@ document.getElementById('btn-grad').onclick = async () => {
   document.getElementById('r-ok').onclick = () => { hideResult(); goHome(); };
 };
 document.getElementById('btn-games').onclick = () => { renderLevels(); show('games'); };
+document.getElementById('btn-normal').onclick = () => openNormal();
 document.getElementById('btn-album').onclick = () => {
   const a = state.album || [];
   document.getElementById('album').innerHTML = a.length
@@ -1645,14 +1763,14 @@ function openLevelPicker(g){
 }
 renderLevels();
 document.querySelectorAll('.gamecard').forEach(c => c.onclick = () => openLevelPicker(c.dataset.game));
-document.getElementById('btn-quit').onclick = () => { stopTimers(); show('games'); };
-document.getElementById('btn-retry').onclick = () => { if (game) startGame(game); };
+document.getElementById('btn-quit').onclick = () => { stopTimers(); hideResult(); if (NORMAL[game]) openNormal(); else show('games'); };
+document.getElementById('btn-retry').onclick = () => { if (!game) return; if (NORMAL[game]) startNormal(game); else startGame(game); };
 
 const GAME_NAMES = { num:'すうじタッチ', color:'いろとことば', pop:'ポンポンおとし' };
 const GAME_ICONS = { num:'🔢', color:'🎨', pop:'🟥' };
 function startGame(g){
   stopTimers(); hideResult();
-  game = g;
+  game = g; fromScreen = 'games';
   level = GLV[g] || 1;
   const area = document.getElementById('area'); area.innerHTML = '';
   document.getElementById('btn-retry').style.visibility = g === 'pop' ? 'visible' : 'hidden';
@@ -2084,6 +2202,356 @@ function celebrate(){
   };
 }
 
+/* =========================================================
+   🎮 ノーマルゲーム（うれしさゲーム）
+   クリアで うれしさ +20、しっぱいでも +5
+   ========================================================= */
+const NORMAL = {
+  dino:   {n:'きょうりゅう なまえかき', i:'🦖', d:'ヒントを みて きょうりゅうの なまえを かこう'},
+  otter:  {n:'カワウソ みっけ',         i:'🦦', d:'たくさんの どうぶつから カワウソを さがそう'},
+  bike:   {n:'バイクで よけろ',         i:'🏍️', d:'おちてくる ものを よけて はしろう'},
+  dress:  {n:'きせかえよう',            i:'👗', d:'おだいを おぼえて おなじ ように きせよう'},
+  potato: {n:'きれいな ポテト',          i:'🥔', d:'ゆびで こすって どろを おとそう'},
+  shoot:  {n:'シュートを きめろ',        i:'⚽', d:'キーパーの いない ところに けろう'},
+  thief:  {n:'ようぎしゃを つかまえろ',  i:'🚓', d:'てはいしょの ひと だけを タッチ！'},
+};
+let fromScreen = 'games';
+function openNormal(){
+  const box = document.getElementById('normal-list');
+  const pet = state && state.pet, now = Date.now();
+  const joy = pet && petStage(pet, now) > 0 ? Math.round(cleanNow(pet, now)) : null;
+  document.getElementById('normal-joy').innerHTML = joy === null ? 'うまれたら うれしさが ふえるよ'
+    : `😊 いまの うれしさ <b>${joy}%</b><div class="bar clean" style="margin-top:6px"><div style="width:${joy}%"></div></div>`;
+  box.innerHTML = NORMAL_GAMES.map(k => `<div class="gamecard" data-ng="${k}"><span class="icon">${NORMAL[k].i}</span>
+    <div><div class="t">${NORMAL[k].n}</div><div class="muted">${NORMAL[k].d}</div></div></div>`).join('');
+  box.querySelectorAll('[data-ng]').forEach(c => c.onclick = () => startNormal(c.dataset.ng));
+  show('normal');
+}
+function startNormal(g){
+  stopTimers(); hideResult();
+  game = g; fromScreen = 'normal'; joyDone = false;
+  const area = document.getElementById('area'); area.innerHTML = '';
+  document.getElementById('btn-retry').style.visibility = 'visible';
+  show('play');
+  setInfo(NORMAL[g].i + ' ' + NORMAL[g].n); setHow('');
+  ({dino:dinoGame, otter:otterGame, bike:bikeGame, dress:dressGame, potato:potatoGame, shoot:shootGame, thief:thiefGame})[g](area);
+}
+let joyDone = false;
+async function finishJoy(win, note){
+  if (joyDone) return; joyDone = true;
+  stopTimers();
+  const r = await api('joy', {g:game, win:!!win});
+  if (r.state) state = r.state;
+  const pet = state && state.pet, now = Date.now();
+  const face = pet ? `<img src="${img(charOf(pet.kind).k, petStage(pet, now) ? 'face' : 0)}" style="height:90px" alt="">` : '';
+  const joyNow = pet && petStage(pet, now) > 0 ? Math.round(cleanNow(pet, now)) : null;
+  const msg = r.nojoy || (r.ok ? `😊 うれしさ +${win ? GROW.joyWin : GROW.joyTry}` + (joyNow !== null ? `（いま ${joyNow}%）` : '') : esc(r.error || ''));
+  resultBox(`<div class="big">${win ? '🎉' : '😊'}</div>${face}
+    <div class="msg">${win ? 'やったね！' : 'おしかった！'}</div>
+    ${note ? `<p class="muted">${esc(note)}</p>` : ''}
+    <p style="font-weight:bold;font-size:18px">${msg}</p>
+    <div class="row"><button class="btn blue" id="r-again">もういちど</button><button class="btn gray" id="r-other">ほかの ゲーム</button></div>
+    <button class="btn" id="r-home">${pet ? esc(pet.name) + 'に あいに いく' : 'もどる'}</button>`);
+  document.getElementById('r-again').onclick = () => startNormal(game);
+  document.getElementById('r-other').onclick = () => { hideResult(); openNormal(); };
+  document.getElementById('r-home').onclick = () => { hideResult(); goHome(); };
+}
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* ---- 🦖 きょうりゅう なまえかき ---- */
+const DINOS = [
+  {n:'ティラノサウルス', e:'🦖', h:'いちばん つよい にくしょく きょうりゅう'},
+  {n:'トリケラトプス',   e:'🦕', h:'あたまに つのが 3ぼん'},
+  {n:'ステゴサウルス',   e:'🦕', h:'せなかに いたが ならんでいる'},
+  {n:'ブラキオサウルス', e:'🦕', h:'くびが とっても ながい'},
+  {n:'プテラノドン',     e:'🦅', h:'そらを とぶ'},
+  {n:'スピノサウルス',   e:'🦖', h:'せなかに おおきな ほ'},
+  {n:'アンキロサウルス', e:'🦕', h:'しっぽの さきが ハンマー'},
+  {n:'パキケファロサウルス', e:'🦕', h:'あたまの ほねが とても あつい'},
+  {n:'ディプロドクス',   e:'🦕', h:'からだが とても ながい そうしょく'},
+  {n:'パラサウロロフス', e:'🦕', h:'あたまに ながい とさか'},
+  {n:'イグアノドン',     e:'🦕', h:'てに とがった おやゆび'},
+  {n:'ヴェロキラプトル', e:'🦖', h:'すばやい ハンター'},
+];
+const KATA_EXTRA = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン';
+function dinoGame(area){
+  setHow('ヒントを よんで きょうりゅうの なまえを かこう！（おてほんは 10びょう だけ）');
+  const list = shuffle(DINOS.slice()).slice(0, 4);
+  let round = 0, miss = 0; const t0 = Date.now(), LIMIT = 100;
+  every(() => {
+    const left = Math.max(0, Math.ceil(LIMIT - (Date.now() - t0) / 1000));
+    document.getElementById('play-info').textContent = `${Math.min(round + 1, list.length)} / ${list.length}　❌ ${miss}　⏱ ${left}`;
+    if (left <= 0) finishJoy(false, 'じかん ぎれ！');
+  }, 250);
+  function next(){
+    if (round >= list.length){ finishJoy(true); return; }
+    const d = list[round], chars = [...d.n];
+    const extra = shuffle([...KATA_EXTRA].filter(c => !chars.includes(c))).slice(0, 6);
+    const tiles = shuffle([...chars.map((c, i) => ({c, i})), ...extra.map(c => ({c, i:-1}))]);
+    let pos = 0;
+    setInfo(`${round + 1} / ${list.length}　❌ ${miss}`);
+    area.innerHTML = `<div class="dinocard"><div class="dinoemo">${d.e}</div><div class="muted">${d.h}</div>
+      <div class="sample">おてほん：<b id="dn">${d.n}</b></div>
+      <div class="slots">${chars.map((_, i) => `<span class="slot" id="sl${i}"></span>`).join('')}</div></div>
+      <div class="tiles">${tiles.map((t, k) => `<button class="tile" data-k="${k}">${t.c}</button>`).join('')}</div>`;
+    later(() => { const dn = document.getElementById('dn'); if (dn) dn.textContent = chars[0] + '・・・（' + chars.length + 'もじ）'; }, 10000);
+    area.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+      const t = tiles[b.dataset.k];
+      if (b.classList.contains('used')) return;
+      if (t.c === chars[pos]){
+        b.classList.add('used');
+        document.getElementById('sl' + pos).textContent = t.c; pos++;
+        if (pos >= chars.length){ round++; area.querySelector('.dinocard').classList.add('ok'); later(next, 700); }
+      } else {
+        miss++; setInfo(`${round + 1} / ${list.length}　❌ ${miss}`);
+        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        if (miss > 4) finishJoy(false, 'まちがいが おおかったね');
+      }
+    });
+  }
+  next();
+}
+
+/* ---- 🦦 カワウソ みっけ ---- */
+function otterGame(area){
+  setHow('🦦 カワウソを みつけて タッチ！');
+  const decoys = ['🦫', '🐿️', '🦔', '🐹', '🐭', '🦝', '🐻', '🐀', '🦡', '🐁'];
+  const rounds = 8; let r = 0, found = 0, left = 0;
+  function next(){
+    if (r >= rounds){ found >= 6 ? finishJoy(true) : finishJoy(false, `みつけたのは ${found}ひき（6ぴき いじょうで クリア）`); return; }
+    const size = r < 3 ? 6 : 7, n = size * size, ans = rnd(0, n - 1);
+    const pool = decoys.slice(0, r < 3 ? 5 : 8);   // にている どうぶつ ばかり
+    area.innerHTML = `<div class="progress"><div id="ot-t" style="width:100%"></div></div>
+      <div class="ogrid" style="grid-template-columns:repeat(${size},1fr)">${Array.from({length:n}, (_, i) =>
+      `<button class="ocell" data-i="${i}" style="font-size:${size === 6 ? 26 : 22}px">${i === ans ? '🦦' : pool[rnd(0, pool.length - 1)]}</button>`).join('')}</div>`;
+    setInfo(`${r + 1} / ${rounds}　🦦 ${found}`);
+    left = r < 3 ? 5000 : 4000; const start = Date.now();
+    const id = every(() => {
+      const p = 1 - (Date.now() - start) / left;
+      const bar = document.getElementById('ot-t'); if (bar) bar.style.width = Math.max(0, p * 100) + '%';
+      if (p <= 0){ clearInterval(id); r++; next(); }
+    }, 60);
+    area.querySelectorAll('.ocell').forEach(b => b.onclick = () => {
+      if (Number(b.dataset.i) === ans){ clearInterval(id); found++; r++; b.classList.add('hit'); later(next, 350); }
+      else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); clearInterval(id); r++; later(next, 350); }   // まちがえたら つぎへ
+    });
+  }
+  next();
+}
+
+/* ---- 🏍️ バイクで よけろ ---- */
+function bikeGame(area){
+  setHow('◀ ▶ で レーンを かえて よけよう！ 35びょう はしれたら クリア');
+  const W = Math.min(window.innerWidth - 28, 380), H = 420, lanes = 4, lw = W / lanes;
+  area.innerHTML = `<div class="road" style="width:${W}px;height:${H}px"><div class="lines"></div><div class="biker" id="biker">🏍️</div></div>
+    <div class="row" style="max-width:${W}px;margin:10px auto 0"><button class="btn blue" id="bk-l">◀</button><button class="btn blue" id="bk-r">▶</button></div>`;
+  const road = area.querySelector('.road'), biker = document.getElementById('biker');
+  let lane = 1, life = 3, t0 = Date.now(), obs = [], lastSpawn = 0, over = false;
+  document.addEventListener('keydown', function kd(e){ if (current !== 'play' || game !== 'bike'){ document.removeEventListener('keydown', kd); return; }
+    if (e.key === 'ArrowLeft') move(-1); if (e.key === 'ArrowRight') move(1); });
+  const place = () => { biker.style.left = (lane * lw + lw / 2) + 'px'; };
+  place();
+  const move = d => { if (over) return; lane = Math.max(0, Math.min(lanes - 1, lane + d)); place(); };
+  document.getElementById('bk-l').onclick = () => move(-1);
+  document.getElementById('bk-r').onclick = () => move(1);
+  road.onpointerdown = e => { const r = road.getBoundingClientRect(); move(e.clientX - r.left < r.width / 2 ? -1 : 1); };
+  const STUFF = ['🚧', '🪨', '🚗', '🛢️', '🐢'];
+  every(() => {
+    if (over) return;
+    const el = (Date.now() - t0) / 1000, speed = 5 + el * .26;
+    setInfo(`⏱ ${Math.max(0, Math.ceil(35 - el))}　${'❤️'.repeat(life)}${'🤍'.repeat(3 - life)}`);
+    if (el >= 35){ over = true; finishJoy(true); return; }
+    if (Date.now() - lastSpawn > Math.max(330, 800 - el * 18)){
+      lastSpawn = Date.now();
+      // ときどき 2つ いっしょに（1レーンは かならず あける）
+      const ls = shuffle([0, 1, 2, 3]).slice(0, el > 8 && Math.random() < .45 ? 2 : 1);
+      ls.forEach(ln => {
+        const d = document.createElement('div'); d.className = 'obst'; d.textContent = STUFF[rnd(0, STUFF.length - 1)];
+        const o = {lane:ln, y:-40, el:d, hit:false};
+        d.style.left = (o.lane * lw + lw / 2) + 'px'; road.appendChild(d); obs.push(o);
+      });
+    }
+    obs.forEach(o => {
+      o.y += speed; o.el.style.top = o.y + 'px';
+      if (!o.hit && o.lane === lane && o.y > H - 100 && o.y < H - 40){
+        o.hit = true; life--; road.classList.remove('crash'); void road.offsetWidth; road.classList.add('crash');
+        if (life <= 0){ over = true; later(() => finishJoy(false, 'ぶつかっちゃった！'), 300); }
+      }
+    });
+    obs = obs.filter(o => { if (o.y > H + 40){ o.el.remove(); return false; } return true; });
+  }, 30);
+}
+
+/* ---- 👗 きせかえよう ---- */
+function dressGame(area){
+  const pet = state && state.pet;
+  if (!pet){ area.innerHTML = '<p class="center">さきに そだてる こを えらんでね</p>'; return; }
+  const ch = charOf(pet.kind), st = petStage(pet, Date.now());
+  if (st === 0){ area.innerHTML = '<p class="center" style="font-weight:bold">🥚 たまごが うまれたら きせかえ できるよ</p>'; return; }
+  const o = {};
+  // おだい：10びょう みせる → おなじ ように きせる（50びょう いない）
+  const goal = {};
+  ['head', 'face', 'neck'].forEach(k => { goal[k] = OUTFITS[k][rnd(0, OUTFITS[k].length - 1)][0]; });
+  setHow('おだいを 10びょう おぼえて、おなじ ように きせよう！');
+  area.innerHTML = `<div class="dressup"><p style="font-weight:bold;margin:0 0 6px">📋 おだい（おぼえてね）</p>
+    <div class="pet" style="position:relative;left:auto;bottom:auto;transform:none;display:inline-block">
+    <span class="body"><img src="${img(ch.k, st || 1)}" style="--h:200px" alt="">${outfitHTML(goal, ch.k, st || 1, 200)}</span></div></div>
+    <div class="progress"><div id="dr-t" style="width:100%"></div></div>`;
+  const s0 = Date.now();
+  const id = every(() => { const p = 1 - (Date.now() - s0) / 10000; const b = document.getElementById('dr-t'); if (b) b.style.width = Math.max(0, p * 100) + '%';
+    if (p <= 0){ clearInterval(id); startDress(); } }, 50);
+  setInfo('👗 おぼえてね');
+  function startDress(){
+  const t0 = Date.now(), LIMIT = 50;
+  every(() => { const left = Math.max(0, Math.ceil(LIMIT - (Date.now() - t0) / 1000)); setInfo('👗 ⏱ ' + left); if (left <= 0) finishJoy(false, 'じかん ぎれ！'); }, 250);
+  const draw = () => {
+    area.innerHTML = `<div class="dressup"><div class="pet" style="position:relative;left:auto;bottom:auto;transform:none;display:inline-block">
+        <span class="body"><img src="${img(ch.k, st)}" style="--h:200px" alt="">${outfitHTML(o, ch.k, st, 200)}</span></div></div>
+      ${st === 0 ? '<p class="center muted">たまごが うまれたら きせられるよ</p>' : ''}
+      ${['head', 'face', 'neck'].map(k => `<p class="lvgroup">${{head:'🎩 あたま', face:'👓 かお', neck:'🧣 くび'}[k]}</p>
+        <div class="dressrow"><button class="dbtn ${!o[k] ? 'sel' : ''}" data-s="${k}" data-v="">なし</button>${OUTFITS[k].map(([id, e]) =>
+        `<button class="dbtn ${o[k] === id ? 'sel' : ''}" data-s="${k}" data-v="${id}">${e}</button>`).join('')}</div>`).join('')}
+      <button class="btn green" id="dr-ok">できた！</button>
+      <p class="center muted">${st === 0 ? '' : 'きせた ものは そのまま きがえに なるよ'}</p>`;
+    area.querySelectorAll('.dbtn').forEach(b => b.onclick = () => { if (b.dataset.v) o[b.dataset.s] = b.dataset.v; else delete o[b.dataset.s]; draw(); });
+    document.getElementById('dr-ok').onclick = async () => {
+      const r = await api('dress', {o});
+      if (r.state) state = r.state;
+      if (!r.ok){ toast(r.error); return; }
+      const right = ['head', 'face', 'neck'].filter(k => o[k] === goal[k]).length;
+      right === 3 ? finishJoy(true, 'おだい どおり！ ぜんぶ あってたよ') : finishJoy(false, `おだいと あってたのは ${right} / 3`);
+    };
+  };
+  draw();
+  }
+}
+
+/* ---- 🥔 きれいな ポテト ---- */
+const POTATO = `<svg viewBox="0 0 220 160" width="220" height="160"><path d="M30 80c-6-40 40-66 86-62s84 26 80 64-40 64-92 62S36 118 30 80z" fill="#e7c27d" stroke="${INK}" stroke-width="4"/>
+  <g fill="#c99a52"><circle cx="70" cy="60" r="4"/><circle cx="140" cy="50" r="3.5"/><circle cx="160" cy="100" r="4"/><circle cx="90" cy="110" r="3"/></g>
+  <path d="M60 50c14-14 34-20 52-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/></svg>`;
+function potatoGame(area){
+  setHow('ゆびで ごしごし こすって どろを おとそう！');
+  const total = 5; let n = 0, t0 = Date.now(); const LIMIT = 40;
+  every(() => {
+    const left = Math.max(0, Math.ceil(LIMIT - (Date.now() - t0) / 1000));
+    setInfo(`🥔 ${n} / ${total}　⏱ ${left}`);
+    if (left <= 0) finishJoy(false, 'じかん ぎれ！');
+  }, 250);
+  function next(){
+    if (n >= total){ finishJoy(true, 'ぴかぴかの ポテト！'); return; }
+    const muds = Array.from({length:14}, () => ({x:rnd(44, 176), y:rnd(36, 124), s:rnd(22, 38), a:1}));
+    area.innerHTML = `<div class="potato" id="pt">${POTATO}${muds.map((m, i) => `<span class="mud" id="md${i}" style="left:${m.x}px;top:${m.y}px;width:${m.s}px;height:${m.s}px"></span>`).join('')}</div>`;
+    const pt = document.getElementById('pt');
+    const rub = e => {
+      const r = pt.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (Math.random() < .4){ const b = document.createElement('span'); b.className = 'bub'; const s = rnd(8, 18);
+        Object.assign(b.style, {left:x - s / 2 + 'px', top:y - s / 2 + 'px', width:s + 'px', height:s + 'px'}); pt.appendChild(b); setTimeout(() => b.remove(), 600); }
+      muds.forEach((m, i) => {
+        if (m.a > 0 && Math.hypot(x - m.x, y - m.y) < m.s * .9){
+          m.a = Math.max(0, m.a - .08); const el = document.getElementById('md' + i); if (el) el.style.opacity = m.a;
+        }
+      });
+      if (muds.every(m => m.a <= 0.01)){ pt.onpointermove = null; pt.classList.add('shine'); n++; later(next, 400); }
+    };
+    let down = false;
+    pt.onpointerdown = e => { down = true; try { pt.setPointerCapture(e.pointerId); } catch(_){} rub(e); };
+    pt.onpointerup = () => { down = false; };
+    pt.onpointermove = e => { if (down || e.pointerType === 'touch') rub(e); };
+  }
+  next();
+}
+
+/* ---- ⚽ シュートを きめろ ---- */
+function shootGame(area){
+  setHow('ゴールの なかを タッチして シュート！ 6かいで 4てん とったら かち');
+  const W = Math.min(window.innerWidth - 28, 380), GW = W - 40;
+  area.innerHTML = `<div class="pitch" style="width:${W}px"><div class="goal" id="goal" style="width:${GW}px">
+      <div class="keeper" id="keeper">🧤</div></div><div class="ball" id="sball">⚽</div><div class="kick" id="kick"></div></div>`;
+  const goal = document.getElementById('goal'), keeper = document.getElementById('keeper'), ball = document.getElementById('sball');
+  let kx = GW / 2, dir = 1, kick = 0, score = 0, busyShot = false;
+  const speed = () => 3.6 + kick * .7;
+  every(() => {
+    if (busyShot) return;
+    kx += dir * speed(); if (kx > GW - 30 || kx < 30) dir *= -1;
+    if (Math.random() < .03) dir *= -1;   // フェイント
+    keeper.style.left = kx + 'px';
+  }, 16);
+  const info = () => setInfo(`⚽ ${kick} / 6　🥅 ${score}てん`);
+  info();
+  goal.onclick = e => {
+    if (busyShot || kick >= 6) return;
+    busyShot = true;
+    const r = goal.getBoundingClientRect(), tx = e.clientX - r.left;
+    ball.style.transition = 'left .45s ease-out, top .45s ease-out, transform .45s';
+    ball.style.left = (tx + 20) + 'px'; ball.style.top = '40px'; ball.style.transform = 'translateX(-50%) scale(.6) rotate(540deg)';
+    // キーパーが ボールに むかって とぶ
+    const dive = Math.max(30, Math.min(GW - 30, kx + Math.sign(tx - kx) * Math.min(Math.abs(tx - kx), 85 + kick * 10)));
+    keeper.style.transition = 'left .4s'; keeper.style.left = dive + 'px';
+    setTimeout(() => {
+      kick++;
+      const saved = Math.abs(dive - tx) < 34;
+      const k = document.getElementById('kick');
+      if (!saved) score++;
+      k.textContent = saved ? '🧤 とめられた！' : '🎉 ゴール！'; k.className = 'kick show ' + (saved ? 'no' : 'yes');
+      info();
+      setTimeout(() => {
+        k.className = 'kick';
+        ball.style.transition = 'none'; ball.style.left = '50%'; ball.style.top = ''; ball.style.transform = 'translateX(-50%)';
+        keeper.style.transition = 'none'; kx = dive;
+        busyShot = false;
+        if (score >= 4) finishJoy(true, `${score}てん とったよ！`);
+        else if (kick >= 6 || score + (6 - kick) < 4) finishJoy(false, `${score}てん だったね`);
+      }, 900);
+    }, 460);
+  };
+}
+
+/* ---- 🚓 ようぎしゃを つかまえろ ---- */
+function thiefGame(area){
+  setHow('てはいしょの ひと だけを タッチ！ とちゅうで ようぎしゃが かわるよ');
+  const LIMIT = 30, GOAL = 14, MAXMISS = 3;
+  const SUSPECTS = ['🦹', '🥷', '🧛', '🧟', '🦹‍♀️'];
+  const people = ['👵', '👨‍🍳', '👩‍🌾', '🧑‍🎨', '👮', '🧒', '👩‍🏫'];
+  let wanted = SUSPECTS[rnd(0, SUSPECTS.length - 1)], changed = false;
+  area.innerHTML = `<div class="wanted" id="wanted">🚨 この ひとを つかまえて！ <b>${wanted}</b></div>
+    <div class="town">${Array.from({length:9}, (_, i) => `<div class="win" data-i="${i}"><span class="who"></span></div>`).join('')}</div>`;
+  const wins = [...area.querySelectorAll('.win')];
+  let caught = 0, miss = 0, t0 = Date.now();
+  const info = () => setInfo(`🚨 ${caught} / ${GOAL}　❌ ${miss}　⏱ ${Math.max(0, Math.ceil(LIMIT - (Date.now() - t0) / 1000))}`);
+  info();
+  wins.forEach(w => w.onclick = () => {
+    const s = w.querySelector('.who');
+    if (!w.classList.contains('up')) return;
+    w.classList.remove('up');
+    if (s.dataset.bad === '1'){ caught++; w.classList.add('got'); setTimeout(() => w.classList.remove('got'), 400);
+      if (caught >= GOAL){ info(); finishJoy(true, `${caught}にん つかまえた！`); return; } }
+    else { miss++; w.classList.add('oops'); setTimeout(() => w.classList.remove('oops'), 400);
+      if (miss >= MAXMISS){ info(); finishJoy(false, 'ちがう ひとを つかまえちゃった'); return; } }
+    info();
+  });
+  every(() => {
+    const el = (Date.now() - t0) / 1000;
+    info();
+    if (el >= LIMIT){ finishJoy(false, `${caught}にん つかまえたよ`); return; }
+    if (!changed && el >= LIMIT / 2){   // とちゅうで てはいしょが かわる
+      changed = true; wanted = shuffle(SUSPECTS.filter(x => x !== wanted))[0];
+      const wd = document.getElementById('wanted'); wd.innerHTML = `🚨 ようぎしゃが かわった！ <b>${wanted}</b>`; wd.classList.add('alert');
+      wins.forEach(w => w.classList.remove('up'));
+    }
+    const free = wins.filter(w => !w.classList.contains('up'));
+    if (!free.length || Math.random() < .25) return;
+    const w = free[rnd(0, free.length - 1)], s = w.querySelector('.who');
+    const r0 = Math.random(), bad = r0 < .4;
+    // にている ひと（ほかの ようぎしゃ）も でてくる
+    s.textContent = bad ? wanted : r0 < .7 ? shuffle(SUSPECTS.filter(x => x !== wanted))[0] : people[rnd(0, people.length - 1)];
+    s.dataset.bad = bad ? '1' : '0';
+    w.classList.add('up');
+    const stay = Math.max(520, 1150 - el * 22);
+    setTimeout(() => w.classList.remove('up'), stay);
+  }, 300);
+}
+
 /* ---------- 🎰 デイリーくじ ---------- */
 const DRUM = `<svg class="drum" width="200" height="170" viewBox="0 0 200 170">
   <path d="M60 166l26-54M140 166l-26-54" stroke="#b97a46" stroke-width="10" stroke-linecap="round"/>
@@ -2218,7 +2686,7 @@ function renderTitleNow(){
   if (me.name && !lotDrawn(state, me.name, now)) alerts.unshift('🎰 くじ まだだよ！');
   else {
     const n = poopsNow(pet, now).length; if (n) alerts.push(poopIcon(pet.cat) + ' ' + poopName(pet.cat) + 'が ' + n + 'こ！');
-    if (st > 0 && cleanNow(pet, now) < 40) alerts.push('🛁 よごれてるよ');
+    if (st > 0 && cleanNow(pet, now) < 40) alerts.push('😢 かなしそう');
     if (!feedBlock(pet, now)) alerts.push(foodIcon(pet.cat) + (st === 0 ? ' あたためて！' : ' おなか すいた！'));
   }
   box.innerHTML = `<img src="${img(ch.k, st)}" alt=""><div>${esc(pet.name)}（${ch.stages[st]}）が まってるよ！
@@ -2239,9 +2707,9 @@ document.getElementById('btn-howto').onclick = () => {
   resultBox(`<div class="big">📖</div><div class="msg">あそびかた</div>
     <ul class="howto-list">
       <li>🧠 <b>のうトレ</b>を クリアして ごはんと コインを もらおう（ごほうびは 1にち 10かい。おなじ レベルで もらえるのは 1にち 1かい）</li>
-      <li>🍙 ごはんは <b>10ぷん おき</b>に たべられるよ</li>
+      <li>🍙 ごはんは <b>5ふん おき</b>に たべられるよ</li>
       <li>💩 うんちが でたら <b>タッチで おそうじ</b></li>
-      <li>🛁 よごれると ごはんを たべないよ。<b>おふろで ごしごし</b> したら すぐ たべるよ</li>
+      <li>😊 <b>うれしさ</b>が ひくいと かなしくて ごはんを たべないよ。<b>ノーマルゲーム</b>（1ゲーム 10%）・ゆうぐ・おふろで うれしく しよう</li>
       <li>🛏️ <b>よる 9じ</b>に なったら ふとんで ねるよ。あさ 7じに おきるよ</li>
       <li>🪙 のうトレや おせわで <b>育てっコイン</b>が たまるよ。<b>おみせ</b>で <b>ゆうぐと こうかん</b>したり、ばしょを ひろげたり できるよ</li>
       <li>🛝 おいた ゆうぐを タッチすると いっしょに あそぶよ</li>

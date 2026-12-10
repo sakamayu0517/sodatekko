@@ -168,25 +168,32 @@ function lastHourMark(now, hour){
   return t;
 }
 function doWake(pet, t){
-  const h = hoursSince(pet.sleepAt, t), gain = sleepGain(pet, t);
-  // ねている あいだは おなかも うれしさも ゆっくり（はんぶん）
-  pet.full = clamp(fullNow(pet, t) + h * GROW.decayPerHour / 2); pet.fullAt = t;
-  pet.clean = clamp(cleanNow(pet, t) + h * GROW.cleanDecayPerHour / 2); pet.cleanAt = t;
+  const gain = sleepGain(pet, t), d = Math.max(0, t - pet.sleepAt);
+  // ねている あいだは じかんが とまる：おなか・うれしさ・うんちの じかんを ねていた ぶん うしろに ずらす
+  pet.fullAt = (pet.fullAt || pet.sleepAt) + d;
+  if (pet.cleanAt) pet.cleanAt += d;
+  (pet.poops || []).forEach(p => { p.at += d; });
   pet.sleepAt = 0; pet.wokeAt = t;
   pet.exp = Math.min(GROW.max, pet.exp + gain);
   return gain;
 }
-/* じかんで かってに ねる・おきる（あさ 7じに おきる → よる 9じに ねる） */
+/* じかんで かってに ねる・おきる（よる 9じに ねる → あさ 7じに おきる）。
+   だれも ひらかなかった よるも、さかのぼって ちゃんと ねた ことに する */
+function nextHourMark(t, hour){ return lastHourMark(t, hour) + 86400000; }
 function settleSleep(pet, now, log){
   if (!pet) return;
-  const morning = lastHourMark(now, GROW.nightTo), night = lastHourMark(now, GROW.nightFrom);
-  if (pet.sleepAt && pet.sleepAt < morning){
-    const g = doWake(pet, morning);
-    if (log) log('☀️ ' + pet.name + 'が あさ ' + GROW.nightTo + 'じに じぶんで おきたよ' + (g ? '（せいちょう +' + g + '）' : ''));
-  }
-  if (!pet.sleepAt && night > morning && (pet.wokeAt || 0) < night && pet.born < night
-      && petStage(pet, night) > 0 && !canGraduate(pet, night)){
-    pet.sleepAt = night;
+  for (let guard = 0; guard < 60; guard++){
+    if (pet.sleepAt){
+      const wakeT = nextHourMark(pet.sleepAt, GROW.nightTo);
+      if (wakeT > now) return;   // まだ ねている
+      const g = doWake(pet, wakeT);
+      if (log) log('☀️ ' + pet.name + 'が あさ ' + GROW.nightTo + 'じに じぶんで おきたよ' + (g ? '（せいちょう +' + g + '）' : ''));
+      continue;
+    }
+    let N = nextHourMark(Math.max(pet.wokeAt || 0, pet.born || 0), GROW.nightFrom);
+    while (N <= now && (petStage(pet, N) === 0 || canGraduate(pet, N))) N += 86400000;
+    if (N > now) return;          // つぎの よる 9じは まだ
+    pet.sleepAt = N;
     if (log) log('🌙 ' + pet.name + 'は ' + GROW.nightFrom + 'じに じぶんで ふとんに はいったよ');
   }
 }
@@ -232,9 +239,12 @@ function stageByAge(pet, now){
 /* いまの すがた ＝ ポイント と じかん の ひくいほう */
 function petStage(pet, now){ return Math.min(stageOf(pet.exp), stageByAge(pet, now)); }
 function canGraduate(pet, now){ return petStage(pet, now) >= GROW.thresholds.length - 1; }
-function fullNow(pet, now){ return clamp(pet.full - hoursSince(pet.fullAt, now) * GROW.decayPerHour); }
-function poopsNow(pet, now){ return (pet.poops || []).filter(p => p.at <= now); }
+/* ねている あいだは じかんが とまる（ねた ときの じこくで けいさん） */
+function petTime(pet, now){ return pet && pet.sleepAt ? Math.min(now, pet.sleepAt) : now; }
+function fullNow(pet, now){ now = petTime(pet, now); return clamp(pet.full - hoursSince(pet.fullAt, now) * GROW.decayPerHour); }
+function poopsNow(pet, now){ now = petTime(pet, now); return (pet.poops || []).filter(p => p.at <= now); }
 function cleanNow(pet, now){
+  now = petTime(pet, now);
   if (petStage(pet, now) === 0 || pet.clean === undefined) return 100;
   let c = pet.clean - hoursSince(pet.cleanAt, now) * GROW.cleanDecayPerHour;
   poopsNow(pet, now).forEach(p => { c -= hoursSince(Math.max(p.at, pet.cleanAt), now) * GROW.poopDirtyPerHour; });
@@ -266,7 +276,7 @@ function applyUserAction(state, action, p, who, now){
   const log = msg => { st.log.unshift({t:now, who:who, msg:msg}); st.log = st.log.slice(0, 20); };
   const pet = st.pet;
   const addExp = n => { pet.exp = Math.min(GROW.max, pet.exp + n); };
-  const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = now; };
+  const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = petTime(pet, now); };
   const addCoin = n => { st.coins = (st.coins || 0) + n; };
   st.toys = st.toys || [];
   if (st.pet) settleOutfit(st.pet, now);

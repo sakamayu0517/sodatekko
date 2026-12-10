@@ -96,7 +96,7 @@ function lotDrawn(st, who, now){ const m = (st.members || {})[who]; return !!(m 
 function streakDay(n){ return ((Math.max(1, n) - 1) % 7) + 1; }
 /* 👗 きせかえ（あたま・かお・くび に 1こずつ） */
 const OUTFITS = {
-  head: [['crown','👑'], ['hat','🎩'], ['cap','🧢'], ['ribbon','🎀'], ['flower','🌸'], ['party','🥳']],
+  head: [['crown','👑'], ['hat','🎩'], ['cap','🧢'], ['ribbon','🎀'], ['flower','🌸'], ['party','👒']],
   face: [['sun','🕶️'], ['glasses','👓'], ['goggle','🥽']],
   neck: [['scarf','🧣'], ['tie','👔'], ['medal','🏅'], ['necklace','📿']],
 };
@@ -120,7 +120,44 @@ const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
 const poopIcon = cat => cat === 'plant' ? '🍂' : '💩';
 const poopName = cat => cat === 'plant' ? 'かれは' : 'うんち';
 
-function initialState(){ return { pet:null, food:3, coins:0, place:0, toys:[], log:[], album:[], members:{} }; }
+/* 👨‍👩‍👧 ひとり ひとつ そだてる：users[なまえ] に その ひとの こ・ごはん・コイン・へや・ゆうぐ・ずかん */
+function newUser(){ return { pet:null, food:3, coins:0, place:0, toys:[], album:[] }; }
+function initialState(){ return { users:{}, log:[], members:{} }; }
+const USER_KEYS = ['pet', 'food', 'coins', 'place', 'toys', 'album'];
+/* まえの「みんなで 1ぴき」の データを、そだてていた ひとの ものに する */
+function migrateState(s, who){
+  s = s || initialState();
+  if (!s.users){
+    s.users = {};
+    if (s.pet || (s.album && s.album.length) || s.coins){
+      const owner = (s.pet && s.pet.by) || who || 'みんな';
+      const u = newUser(); USER_KEYS.forEach(k => { if (s[k] !== undefined) u[k] = s[k]; });
+      s.users[owner] = u;
+    }
+  }
+  USER_KEYS.forEach(k => { delete s[k]; });
+  s.log = s.log || []; s.members = s.members || {};
+  return s;
+}
+/* その ひと から みた じょうたい（じぶんの こ ＋ みんなの ようす） */
+function userView(full, who){
+  const u = full.users[who] || newUser();
+  return Object.assign(JSON.parse(JSON.stringify(u)), {members:full.members, log:full.log});
+}
+/* 👗 きせかえは 1にち（24じかん）で はずれる */
+const OUTFIT_HOURS = 24;
+function outfitActive(pet, now){ return !!(pet && pet.outfit && pet.outfitAt && now - pet.outfitAt < OUTFIT_HOURS * 3600000); }
+function settleOutfit(pet, now){ if (pet && pet.outfit && !outfitActive(pet, now)){ pet.outfit = null; pet.outfitAt = 0; } }
+function applyAction(state, action, p, who, now){
+  const full = migrateState(JSON.parse(JSON.stringify(state || initialState())), who);
+  const r = applyUserAction(userView(full, who), action, p, who, now);
+  if (!r.state) return r;
+  const v = r.state, u = {};
+  USER_KEYS.forEach(k => { u[k] = v[k]; });
+  full.users[who] = u; full.members = v.members; full.log = v.log;
+  r.state = full;
+  return r;
+}
 function hourJst(now){ return new Date(now + GROW.tzMin * 60000).getUTCHours(); }
 function isNight(now){ const h = hourJst(now); return h >= GROW.nightFrom || h < GROW.nightTo; }
 /* いちばん ちかい「かこの ○じ ちょうど」の じこく */
@@ -224,7 +261,7 @@ function washBlock(pet, now){
   return '';
 }
 function helpWait(a, now){ return Math.max(0, GROW.helpEveryMin - (now - (a.helpAt || 0)) / 60000); }
-function applyAction(state, action, p, who, now){
+function applyUserAction(state, action, p, who, now){
   const st = JSON.parse(JSON.stringify(state));
   const log = msg => { st.log.unshift({t:now, who:who, msg:msg}); st.log = st.log.slice(0, 20); };
   const pet = st.pet;
@@ -232,6 +269,7 @@ function applyAction(state, action, p, who, now){
   const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = now; };
   const addCoin = n => { st.coins = (st.coins || 0) + n; };
   st.toys = st.toys || [];
+  if (st.pet) settleOutfit(st.pet, now);
   p = p || {};
   settleSleep(pet, now, log);
   if (action === 'choose'){
@@ -293,6 +331,7 @@ function applyAction(state, action, p, who, now){
     if (!pet) return {error:'いまは おてつだい する こが いないよ'};
     const i = Number(p.i), a = st.album[i];
     if (!a || !HELPS[a.kind]) return {error:'その こは いないよ'};
+    if (a.owner && a.owner !== who) return {error:a.name + 'は ' + a.owner + 'の なかま だよ'};
     const w = helpWait(a, now);
     if (w > 0) return {error:a.name + 'は ひとやすみ ちゅう。あと ' + Math.ceil(w) + 'ふん'};
     const k = a.kind, vis = poopsNow(pet, now);
@@ -413,10 +452,10 @@ function applyAction(state, action, p, who, now){
     if (!pet) return {error:'まだ そだてている こが いないよ'};
     const o = {};
     ['head', 'face', 'neck'].forEach(k => { const v = (p.o || {})[k]; if (v && OUTFITS[k].some(x => x[0] === v)) o[k] = v; });
-    pet.outfit = o;
+    pet.outfit = o; pet.outfitAt = now;
   } else if (action === 'graduate'){
     if (!pet || !canGraduate(pet, now)) return {error:'まだ だよ'};
-    st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0});
+    st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0, owner:who});
     st.album = st.album.slice(0, 60);
     addCoin(GROW.coinGrad);
     log('🎉' + pet.name + 'が そつぎょう したよ！ おいわいに 🪙' + GROW.coinGrad + '。これからは みまもって おてつだい するよ');
@@ -444,6 +483,7 @@ function doPost(e){
       if (r.error) return out({ok:false, error:r.error, state:st});
       st = r.state;
       saveState(st);
+      return out({ok:true, state:st, practice:!!r.practice, nojoy:r.nojoy || ''});
     }
     return out({ok:true, state:st});
   } finally {
@@ -459,9 +499,8 @@ function loadState(){
   let json = '';
   if (n){ for (let i = 0; i < n; i++) json += props.getProperty('STATE_' + i) || ''; }
   else json = props.getProperty('STATE') || '';   // まえの バージョンの データ
-  const st = json ? JSON.parse(json) : initialState();
-  st.members = st.members || {};
-  return st;
+  // ふるい データの おきかえは、うごかした ひとが わかる applyAction の なかで する
+  return json ? JSON.parse(json) : initialState();
 }
 function saveState(st){
   const props = PropertiesService.getScriptProperties();

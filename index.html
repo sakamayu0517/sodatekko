@@ -371,8 +371,9 @@
   .mood.sad{top:-30px; left:50%; transform:translateX(-50%); font-size:34px; animation:hop 2.4s ease-in-out infinite;}
   .mood.tear{top:30%; left:62%; font-size:18px; animation:floaty 1.6s infinite;}
   .mood.happy{top:-14px; right:-10px; font-size:26px; animation:hop 1.4s ease-in-out infinite;}
-  .wear{position:absolute; transform:translate(-50%,-50%); line-height:1; pointer-events:none; filter:drop-shadow(0 2px 1px rgba(0,0,0,.15));}
-  .wear.w-head{transform:translate(-50%,-70%);}
+  .wear{position:absolute; line-height:0; pointer-events:none; filter:drop-shadow(0 2px 1.5px rgba(70,40,20,.28)) saturate(.92);}
+  .wear.w-face{filter:drop-shadow(0 1px 1px rgba(70,40,20,.22));}
+  .dicon{display:inline-block; width:40px; vertical-align:middle;} .dicon svg{width:100%; height:auto;}
   .btn.joy{background:#ff7eb6; box-shadow:0 5px 0 #e0569a;}
   /* きょうりゅう */
   .dinocard{background:#fff; border-radius:20px; padding:12px; text-align:center; box-shadow:var(--shadow); margin-bottom:12px; transition:background .3s;}
@@ -427,6 +428,10 @@
   .win .who{position:absolute; left:50%; bottom:-70px; transform:translateX(-50%); font-size:52px; transition:bottom .15s; z-index:1;}
   .win.up .who{bottom:4px;}
   .win.got{background:#66bb6a;} .win.oops{background:#e53935;}
+  .others{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .other{background:#fffaf0; border-radius:14px; padding:8px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:13px;}
+  .other .oimg{height:72px; display:flex; align-items:flex-end; justify-content:center; font-size:40px; padding-top:14px;}
+  .other .muted{font-size:11px;}
 </style>
 </head>
 <body>
@@ -522,6 +527,10 @@
       <h2>🌟 そつぎょうした なかま</h2>
       <p class="muted" style="margin:-4px 0 8px">みまもってくれるよ。タッチすると おてつだい してくれる（1じかんに 1かい）</p>
       <div class="helpers" id="helper-list"></div>
+    </div>
+    <div class="card" id="others-card" style="display:none">
+      <h2>👨‍👩‍👧 みんなの こ</h2>
+      <div class="others" id="others"></div>
     </div>
     <div class="card">
       <h2>📣 みんなの ようす</h2>
@@ -923,7 +932,7 @@ function lotDrawn(st, who, now){ const m = (st.members || {})[who]; return !!(m 
 function streakDay(n){ return ((Math.max(1, n) - 1) % 7) + 1; }
 /* 👗 きせかえ（あたま・かお・くび に 1こずつ） */
 const OUTFITS = {
-  head: [['crown','👑'], ['hat','🎩'], ['cap','🧢'], ['ribbon','🎀'], ['flower','🌸'], ['party','🥳']],
+  head: [['crown','👑'], ['hat','🎩'], ['cap','🧢'], ['ribbon','🎀'], ['flower','🌸'], ['party','👒']],
   face: [['sun','🕶️'], ['glasses','👓'], ['goggle','🥽']],
   neck: [['scarf','🧣'], ['tie','👔'], ['medal','🏅'], ['necklace','📿']],
 };
@@ -947,7 +956,44 @@ const foodName = cat => cat === 'plant' ? 'おみず' : 'ごはん';
 const poopIcon = cat => cat === 'plant' ? '🍂' : '💩';
 const poopName = cat => cat === 'plant' ? 'かれは' : 'うんち';
 
-function initialState(){ return { pet:null, food:3, coins:0, place:0, toys:[], log:[], album:[], members:{} }; }
+/* 👨‍👩‍👧 ひとり ひとつ そだてる：users[なまえ] に その ひとの こ・ごはん・コイン・へや・ゆうぐ・ずかん */
+function newUser(){ return { pet:null, food:3, coins:0, place:0, toys:[], album:[] }; }
+function initialState(){ return { users:{}, log:[], members:{} }; }
+const USER_KEYS = ['pet', 'food', 'coins', 'place', 'toys', 'album'];
+/* まえの「みんなで 1ぴき」の データを、そだてていた ひとの ものに する */
+function migrateState(s, who){
+  s = s || initialState();
+  if (!s.users){
+    s.users = {};
+    if (s.pet || (s.album && s.album.length) || s.coins){
+      const owner = (s.pet && s.pet.by) || who || 'みんな';
+      const u = newUser(); USER_KEYS.forEach(k => { if (s[k] !== undefined) u[k] = s[k]; });
+      s.users[owner] = u;
+    }
+  }
+  USER_KEYS.forEach(k => { delete s[k]; });
+  s.log = s.log || []; s.members = s.members || {};
+  return s;
+}
+/* その ひと から みた じょうたい（じぶんの こ ＋ みんなの ようす） */
+function userView(full, who){
+  const u = full.users[who] || newUser();
+  return Object.assign(JSON.parse(JSON.stringify(u)), {members:full.members, log:full.log});
+}
+/* 👗 きせかえは 1にち（24じかん）で はずれる */
+const OUTFIT_HOURS = 24;
+function outfitActive(pet, now){ return !!(pet && pet.outfit && pet.outfitAt && now - pet.outfitAt < OUTFIT_HOURS * 3600000); }
+function settleOutfit(pet, now){ if (pet && pet.outfit && !outfitActive(pet, now)){ pet.outfit = null; pet.outfitAt = 0; } }
+function applyAction(state, action, p, who, now){
+  const full = migrateState(JSON.parse(JSON.stringify(state || initialState())), who);
+  const r = applyUserAction(userView(full, who), action, p, who, now);
+  if (!r.state) return r;
+  const v = r.state, u = {};
+  USER_KEYS.forEach(k => { u[k] = v[k]; });
+  full.users[who] = u; full.members = v.members; full.log = v.log;
+  r.state = full;
+  return r;
+}
 function hourJst(now){ return new Date(now + GROW.tzMin * 60000).getUTCHours(); }
 function isNight(now){ const h = hourJst(now); return h >= GROW.nightFrom || h < GROW.nightTo; }
 /* いちばん ちかい「かこの ○じ ちょうど」の じこく */
@@ -1051,7 +1097,7 @@ function washBlock(pet, now){
   return '';
 }
 function helpWait(a, now){ return Math.max(0, GROW.helpEveryMin - (now - (a.helpAt || 0)) / 60000); }
-function applyAction(state, action, p, who, now){
+function applyUserAction(state, action, p, who, now){
   const st = JSON.parse(JSON.stringify(state));
   const log = msg => { st.log.unshift({t:now, who:who, msg:msg}); st.log = st.log.slice(0, 20); };
   const pet = st.pet;
@@ -1059,6 +1105,7 @@ function applyAction(state, action, p, who, now){
   const bakeClean = () => { pet.clean = cleanNow(pet, now); pet.cleanAt = now; };
   const addCoin = n => { st.coins = (st.coins || 0) + n; };
   st.toys = st.toys || [];
+  if (st.pet) settleOutfit(st.pet, now);
   p = p || {};
   settleSleep(pet, now, log);
   if (action === 'choose'){
@@ -1120,6 +1167,7 @@ function applyAction(state, action, p, who, now){
     if (!pet) return {error:'いまは おてつだい する こが いないよ'};
     const i = Number(p.i), a = st.album[i];
     if (!a || !HELPS[a.kind]) return {error:'その こは いないよ'};
+    if (a.owner && a.owner !== who) return {error:a.name + 'は ' + a.owner + 'の なかま だよ'};
     const w = helpWait(a, now);
     if (w > 0) return {error:a.name + 'は ひとやすみ ちゅう。あと ' + Math.ceil(w) + 'ふん'};
     const k = a.kind, vis = poopsNow(pet, now);
@@ -1240,10 +1288,10 @@ function applyAction(state, action, p, who, now){
     if (!pet) return {error:'まだ そだてている こが いないよ'};
     const o = {};
     ['head', 'face', 'neck'].forEach(k => { const v = (p.o || {})[k]; if (v && OUTFITS[k].some(x => x[0] === v)) o[k] = v; });
-    pet.outfit = o;
+    pet.outfit = o; pet.outfitAt = now;
   } else if (action === 'graduate'){
     if (!pet || !canGraduate(pet, now)) return {error:'まだ だよ'};
-    st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0});
+    st.album.unshift({cat:pet.cat, kind:pet.kind, name:pet.name, born:pet.born, done:now, helpAt:0, owner:who});
     st.album = st.album.slice(0, 60);
     addCoin(GROW.coinGrad);
     log('🎉' + pet.name + 'が そつぎょう したよ！ おいわいに 🪙' + GROW.coinGrad + '。これからは みまもって おてつだい するよ');
@@ -1264,25 +1312,35 @@ let me = { name: LS.get('name', ''), pass: LS.get('pass', '') };
 let state = null;
 let busy = false;
 
+/* サーバーからは みんなの データが くる → じぶんの こ を みる かたちに なおす */
+function toView(full){
+  full = migrateState(full, me.name);
+  return Object.assign(userView(full, me.name), {users:full.users});
+}
 async function api(action, payload){
+  let r;
   if (!CONFIG.API_URL){
-    const cur = LS.get('state', null) || initialState();
-    if (action === 'get') return {ok:true, state:cur};
-    const r = applyAction(cur, action, payload, me.name, Date.now());
-    if (r.error) return {ok:false, error:r.error, state:cur};
-    LS.set('state', r.state);
-    return {ok:true, state:r.state};
+    const cur = migrateState(LS.get('state', null) || initialState(), me.name);
+    if (action === 'get') r = {ok:true, state:cur};
+    else {
+      const x = applyAction(cur, action, payload, me.name, Date.now());
+      if (x.error) r = {ok:false, error:x.error, state:cur};
+      else { LS.set('state', x.state); r = Object.assign({ok:true}, x); }
+    }
+  } else {
+    try {
+      const res = await fetch(CONFIG.API_URL, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({pass:me.pass, who:me.name, action:action, payload:payload || {}}),
+      });
+      r = await res.json();
+    } catch(e){
+      return {ok:false, error:'つながらないよ。でんぱを たしかめてね'};
+    }
   }
-  try {
-    const res = await fetch(CONFIG.API_URL, {
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({pass:me.pass, who:me.name, action:action, payload:payload || {}}),
-    });
-    return await res.json();
-  } catch(e){
-    return {ok:false, error:'つながらないよ。でんぱを たしかめてね'};
-  }
+  if (r && r.state) r.state = toView(r.state);
+  return r;
 }
 
 async function refresh(){
@@ -1368,23 +1426,112 @@ function goHome(){
   renderHome(); show('home');
 }
 const POOP_SPOTS = [{l:'5%', b:'44px'}, {l:'22%', b:'30px'}, {l:'8%', b:'104px'}];
-/* きせかえ：え の うえに かさねる。
-   キャラと だんかい ごとの [かおの よこ%, め の たて%, あたまの うえ%, くび%]（え の なかでの いち） */
-const WEAR_POS = {
-  jem:     [[50, 51, 22, 76], [45, 44, 16, 62], [55, 40, 15, 56]],
-  yumenya: [[52, 48, 20, 70], [60, 42, 20, 58], [58, 30, 12, 45]],
-  penpen:  [[50, 48, 15, 75], [48, 40, 8, 62],  [55, 22, 3, 40]],
-  ryutan:  [[63, 26, 10, 52], [70, 30, 14, 55], [80, 24, 12, 45]],
-  happa:   [[52, 62, 45, 85], [50, 58, 40, 80], [52, 44, 30, 66]],
-  kinoko:  [[50, 68, 24, 88], [50, 62, 16, 85], [50, 55, 12, 78]],
+/* =========================================================
+   👗 きせかえ アイテムの え（キャラの え に あわせた こげちゃ の せん）
+   head：あたまの うえに のせる（viewBox 100×70、した まんなかが あたまの てっぺん）
+   face：め に かける（viewBox 100×36、まんなかが め の たかさ）
+   neck：くびに まく（viewBox 100×70、うえ まんなかが くび）
+   ========================================================= */
+let wearUid = 0;
+const WEAR_ART = {
+  crown: u => `<defs><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f0b429"/></linearGradient></defs>
+    <path d="M14 64L8 22l20 18 22-30 22 30 20-18-6 42z" fill="url(#g${u})" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14 64c20 5 52 5 72 0l1-9c-22 5-52 5-74 0z" fill="#f5c542" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="8" cy="20" r="4" fill="#ffe680" stroke="${INK}" stroke-width="2"/><circle cx="50" cy="8" r="4.5" fill="#ffe680" stroke="${INK}" stroke-width="2"/><circle cx="92" cy="20" r="4" fill="#ffe680" stroke="${INK}" stroke-width="2"/>
+    <circle cx="50" cy="44" r="6" fill="#4fc3a1" stroke="${INK}" stroke-width="2"/><circle cx="30" cy="48" r="4" fill="#ff6b6b" stroke="${INK}" stroke-width="1.8"/><circle cx="70" cy="48" r="4" fill="#ff6b6b" stroke="${INK}" stroke-width="1.8"/>
+    <path d="M26 40l8-8M60 26l6-6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`,
+  hat: u => `<path d="M30 56V14c0-6 6-10 20-10s20 4 20 10v42z" fill="#3b3540" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 44h40v10H30z" fill="#e0525a" stroke="${INK}" stroke-width="2.4"/>
+    <path d="M36 12v28" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".25"/>
+    <ellipse cx="50" cy="60" rx="44" ry="9" fill="#4a4350" stroke="${INK}" stroke-width="3"/>
+    <path d="M14 58c10 3 26 4 36 4" stroke="#fff" stroke-width="2" fill="none" opacity=".25" stroke-linecap="round"/>`,
+  cap: u => `<path d="M14 58c-2-30 14-46 36-46s38 16 36 46c-24 5-48 5-72 0z" fill="#5aa9e6" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 12v46M30 18c-6 10-8 24-8 40M70 18c6 10 8 24 8 40" stroke="#3d86c4" stroke-width="2" fill="none"/>
+    <circle cx="50" cy="12" r="4" fill="#3d86c4" stroke="${INK}" stroke-width="2"/>
+    <path d="M60 58c14-2 30 0 38 6-6 5-26 6-40 2z" fill="#8cc8f2" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 30c4-8 10-12 18-14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>`,
+  ribbon: u => `<path d="M50 48L14 28c-8-4-12 4-10 14l4 18c2 6 8 8 14 4z" fill="#ff6b81" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 48l36-20c8-4 12 4 10 14l-4 18c-2 6-8 8-14 4z" fill="#ff6b81" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M18 34l20 10M82 34L62 44" stroke="#e04a63" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="41" y="38" width="18" height="20" rx="7" fill="#ff8095" stroke="${INK}" stroke-width="3"/>
+    <path d="M14 38c4-4 8-4 12-2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/>`,
+  flower: u => `<g stroke="${INK}" stroke-width="2.6"><path d="M50 62c-6-8-22-6-24 4" fill="#8cc96b"/><path d="M50 62c6-8 22-6 24 4" fill="#8cc96b"/>
+    ${[0, 72, 144, 216, 288].map(a => `<ellipse cx="50" cy="22" rx="11" ry="17" fill="#ffb3c8" transform="rotate(${a} 50 40)"/>`).join('')}
+    <circle cx="50" cy="40" r="9" fill="#ffd84d"/></g><circle cx="47" cy="37" r="2.4" fill="#fff" opacity=".8"/>`,
+  party: u => `<path d="M24 56c-2-26 10-42 26-42s28 16 26 42z" fill="#f6d98b" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 30c8 4 32 4 40 0M27 42c10 4 36 4 46 0" stroke="#d9b35c" stroke-width="2" fill="none"/>
+    <path d="M25 50c14 5 36 5 50 0v6c-14 5-36 5-50 0z" fill="#9b7be0" stroke="${INK}" stroke-width="2.4"/>
+    <ellipse cx="50" cy="60" rx="48" ry="10" fill="#f9e3a6" stroke="${INK}" stroke-width="3"/>
+    <path d="M8 60c8 4 20 6 30 6M62 66c12 0 24-2 30-6" stroke="#d9b35c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M72 52l10 10-12 2z" fill="#9b7be0" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+  // かお（レンズは すけて め が みえる）
+  sun: u => `<path d="M42 14c4-3 12-3 16 0" stroke="${INK}" stroke-width="3" fill="none"/>
+    <path d="M2 10h10M88 10h10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M8 8h34c2 0 3 2 3 4-1 12-7 20-19 20S8 24 7 12c0-2 0-4 1-4z" fill="rgba(25,25,35,.78)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M58 8h34c1 0 1 2 1 4-1 12-7 20-19 20S56 24 55 12c0-2 1-4 3-4z" fill="rgba(25,25,35,.78)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14 13l8 0M64 13l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`,
+  glasses: u => `<path d="M40 16c6-4 14-4 20 0" stroke="#8d5a3b" stroke-width="3.4" fill="none"/>
+    <path d="M2 12h8M90 12h8" stroke="#8d5a3b" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="8" y="4" width="32" height="26" rx="12" fill="rgba(210,235,255,.25)" stroke="#8d5a3b" stroke-width="3.6"/>
+    <rect x="60" y="4" width="32" height="26" rx="12" fill="rgba(210,235,255,.25)" stroke="#8d5a3b" stroke-width="3.6"/>
+    <path d="M14 11l6-3M66 11l6-3" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>`,
+  goggle: u => `<path d="M0 18h8M92 18h8" stroke="#3d86c4" stroke-width="6" stroke-linecap="round"/>
+    <path d="M8 6c14-4 70-4 84 0 4 6 4 20 0 26-10 4-24 2-30-4-4-4-20-4-24 0-6 6-20 8-30 4-4-6-4-20 0-26z" fill="rgba(170,225,245,.35)" stroke="#7b8794" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M8 6c14-4 70-4 84 0 4 6 4 20 0 26-10 4-24 2-30-4-4-4-20-4-24 0-6 6-20 8-30 4-4-6-4-20 0-26z" fill="none" stroke="${INK}" stroke-width="2"/>
+    <path d="M16 12c8-2 16-2 22 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`,
+  // くび
+  scarf: u => `<path d="M4 10c16 14 76 14 92 0l2 16c-18 16-78 16-96 0z" fill="#e8594f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M8 18c20 10 64 10 84 0" stroke="#ffd0c8" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+    <path d="M62 26l-4 38 14 2 6-38z" fill="#e8594f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M58 64l1 6M63 64l0 6M68 65l-1 6" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M60 40h14M59 50h14" stroke="#ffd0c8" stroke-width="3"/>
+    <ellipse cx="66" cy="26" rx="10" ry="8" fill="#f06a5f" stroke="${INK}" stroke-width="3"/>`,
+  tie: u => `<path d="M30 4l20 12-16 10zM70 4L50 16l16 10z" fill="#ffffff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M44 14h12l2 10H42z" fill="#e8594f" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M42 24h16l6 34-14 10-14-10z" fill="#e8594f" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M44 34l14 8M42 46l18 10" stroke="#ffb3a8" stroke-width="3"/>`,
+  medal: u => `<path d="M14 2l28 42h16L86 2" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M14 2l28 42h16L86 2" fill="none" stroke="#4d96ff" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="50" cy="54" r="14" fill="#ffd84d" stroke="${INK}" stroke-width="3"/>
+    <path d="M50 45l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#f0a020" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M42 48c2-3 4-4 7-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>`,
+  necklace: u => `${Array.from({length:13}, (_, i) => { const t = i / 12, x = 6 + t * 88, y = 4 + Math.sin(t * Math.PI) * 30;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${i % 2 ? '#fff6ee' : '#ffd6e0'}" stroke="${INK}" stroke-width="1.6"/>`; }).join('')}
+    <path d="M50 38l8 10-8 12-8-12z" fill="#7fd1c6" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M47 44l3-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
 };
+const WEAR_BOX = {head:[100, 70], face:[100, 36], neck:[100, 70]};
+/* どのくらいの おおきさで のせるか（あたまの はば・め の はば・くびの はば に たいして） */
+const WEAR_SCALE = {crown:1, hat:.95, cap:1.25, ribbon:.8, flower:.55, party:1.35, scarf:1, tie:.4, medal:.55, necklace:.75};
+function wearSVG(id, slot){
+  const [w, h] = WEAR_BOX[slot], u = ++wearUid;
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;overflow:visible">${WEAR_ART[id](u)}</svg>`;
+}
+
+/* キャラと だんかい ごとの いち（え の なかの %。5% ごとの マスで はかった あたい）
+   [め の まんなか よこ, め の まんなか たて, め と め の きょり, かたむき(ど),
+    あたま よこ, あたまの てっぺん, あたまの はば（みみ・つの の あいだ）, くび よこ, くび たて, くびの はば] */
+const WEAR_POS = {
+  jem:     [[59.5, 51, 27, -8,  56, 27, 34, 58, 72, 50], [58.5, 40, 37, -18, 51, 25, 38, 60, 60, 50], [57, 42, 20, -13, 52, 25, 22, 55, 61, 34]],
+  yumenya: [[58, 53, 28, -4,  50, 22, 30, 58, 70, 46], [66, 38, 22, -10, 61, 17, 24, 68, 58, 40], [61, 35.5, 16, -7, 57, 17, 22, 62, 56, 33]],
+  penpen:  [[54, 53, 26, -13, 48, 26, 36, 52, 70, 48], [53.5, 34.5, 29, -6, 50, 10, 36, 51, 48, 58], [53, 28, 18, -5, 52, 8, 30, 52, 40, 44]],
+  ryutan:  [[61, 40.5, 22, 0, 49, 22, 26, 55, 58, 38], [62, 38, 14, 0,  54, 22, 24, 64, 56, 22], [80, 28, 10, 0,  76, 16, 15, 82, 44, 12]],
+  happa:   [[58.5, 70, 23, -4, 55, 47, 42, 58, 84, 40], [55.5, 59.5, 19, -12, 52, 41, 36, 55, 80, 34], [53.5, 55, 19, 0, 52, 42, 30, 54, 70, 34]],
+  kinoko:  [[54, 72, 24, -9,  52, 34, 32, 55, 84, 40], [53.5, 56.5, 23, -7, 50, 13, 34, 52, 74, 40], [55, 52, 22, -4, 55, 12, 30, 54, 70, 36]],
+};
+/* め と め の きょり → めがねの はば（レンズの まんなか どうしの わりあい） */
+const FACE_SPAN = {sun:.5, glasses:.52, goggle:.6};
 function outfitEmoji(slot, id){ const x = (OUTFITS[slot] || []).find(o => o[0] === id); return x ? x[1] : ''; }
 function outfitHTML(o, kind, st, h){
   if (!o || !st) return '';
-  const p = (WEAR_POS[kind] || WEAR_POS.jem)[Math.min(3, st) - 1];
-  const at = {head:[p[2], .26], face:[p[1], .22], neck:[p[3], .18]};
-  return ['head', 'face', 'neck'].filter(k => o[k]).map(k =>
-    `<span class="wear w-${k}" style="left:${p[0]}%;top:${at[k][0]}%;font-size:${Math.round(h * at[k][1])}px">${outfitEmoji(k, o[k])}</span>`).join('');
+  const [fx, fy, dist, tilt, hx, hy, hw, nx, ny, nw] = (WEAR_POS[kind] || WEAR_POS.jem)[Math.min(3, st) - 1];
+  const place = {
+    neck: id => `left:${nx}%;top:${ny}%;width:${nw * WEAR_SCALE[id]}%;transform:translate(-50%,-25%) rotate(${tilt * .6}deg)`,
+    face: id => `left:${fx}%;top:${fy}%;width:${dist / FACE_SPAN[id]}%;transform:translate(-50%,-38%) rotate(${tilt}deg)`,
+    head: id => `left:${hx}%;top:${hy}%;width:${hw * WEAR_SCALE[id]}%;transform:translate(-50%,-80%) rotate(${tilt}deg);transform-origin:50% 80%`,
+  };
+  return ['neck', 'face', 'head'].filter(k => o[k] && WEAR_ART[o[k]]).map(k =>
+    `<span class="wear w-${k}" style="${place[k](o[k])}">${wearSVG(o[k], k)}</span>`).join('');
 }
 function petHTML(pet, now){
   const st = petStage(pet, now), ch = charOf(pet.kind);
@@ -1393,7 +1540,7 @@ function petHTML(pet, now){
   // うれしさ：ひくいと あまぐも、たかいと ハート
   const mood = st === 0 ? '' : c < 30 ? '<span class="mood sad">🌧️</span><span class="mood tear">💧</span>'
     : c < 50 ? '<span class="mood sad">☁️</span>' : c >= 85 ? '<span class="mood happy">💕</span>' : '';
-  return `<div class="pet ${st === 0 ? 'egg' : ''}" id="pet"><span class="body"><img src="${img(ch.k, st)}" style="--h:${h}px" alt="">${outfitHTML(pet.outfit, ch.k, st, h)}${mood}</span></div>`;
+  return `<div class="pet ${st === 0 ? 'egg' : ''}" id="pet"><span class="body"><img src="${img(ch.k, st)}" style="--h:${h}px" alt="">${outfitHTML(outfitActive(pet, now) ? pet.outfit : null, ch.k, st, h)}${mood}</span></div>`;
 }
 function talk(pet){
   const now = Date.now(), f = fullNow(pet, now), c = cleanNow(pet, now), poops = poopsNow(pet, now).length;
@@ -1411,6 +1558,20 @@ function talk(pet){
   if (f >= 70) return pick(['おなか いっぱい！', 'たのしいね♪', 'みんな だいすき！', 'ねむたく なってきた…']);
   return pick(['きょうも げんき！', 'のうトレ がんばって〜', 'あそぼうよ']);
 }
+/* ---- みんなの こ（ほかの ひとが そだてている こ） ---- */
+function renderOthers(now){
+  const users = state.users || {}, names = Object.keys(users).filter(n => n !== me.name && (users[n].pet || (users[n].album || []).length));
+  document.getElementById('others-card').style.display = names.length ? 'block' : 'none';
+  document.getElementById('others').innerHTML = names.map(n => {
+    const u = users[n], pet = u.pet;
+    if (!pet) return `<div class="other"><div class="oimg">📖</div><b>${esc(n)}</b><span class="muted">そつぎょう ${u.album.length}ひき</span></div>`;
+    settleSleep(pet, now, null);
+    const st = petStage(pet, now), ch = charOf(pet.kind);
+    return `<div class="other"><div class="oimg"><span style="position:relative;display:inline-block"><img src="${img(ch.k, st)}" style="height:70px;display:block" alt="">${outfitHTML(outfitActive(pet, Date.now()) ? pet.outfit : null, ch.k, st, 70)}</span></div>
+      <b>${esc(pet.name)}</b><span class="muted">${esc(n)}の こ・${ch.stages[st]}${pet.sleepAt ? ' 💤' : ''}</span></div>`;
+  }).join('');
+}
+
 /* ---- そつぎょうした なかま（みまもり・おてつだい） ---- */
 const CHEERS = ['がんばれ〜', 'みてるよ！', 'いいこ いいこ', 'ファイト！', 'えらいね', 'いっしょに あそぼ'];
 function watchersHTML(){
@@ -1556,6 +1717,7 @@ function renderHome(){
   grad.textContent = '🎓 そつぎょう させる';
   document.getElementById('btn-games').textContent = '🧠 のうトレで ' + foodName(cat) + 'と 🪙を もらう';
   renderHelpers(now);
+  renderOthers(now);
   renderBdBanner('home-bd');
   document.getElementById('btn-lot').classList.toggle('new', !lotDrawn(state, me.name, now));
   document.getElementById('t-lot').classList.toggle('new', !lotDrawn(state, me.name, now));
@@ -2410,9 +2572,9 @@ function dressGame(area){
       ${st === 0 ? '<p class="center muted">たまごが うまれたら きせられるよ</p>' : ''}
       ${['head', 'face', 'neck'].map(k => `<p class="lvgroup">${{head:'🎩 あたま', face:'👓 かお', neck:'🧣 くび'}[k]}</p>
         <div class="dressrow"><button class="dbtn ${!o[k] ? 'sel' : ''}" data-s="${k}" data-v="">なし</button>${OUTFITS[k].map(([id, e]) =>
-        `<button class="dbtn ${o[k] === id ? 'sel' : ''}" data-s="${k}" data-v="${id}">${e}</button>`).join('')}</div>`).join('')}
+        `<button class="dbtn ${o[k] === id ? 'sel' : ''}" data-s="${k}" data-v="${id}"><span class="dicon">${wearSVG(id, k)}</span></button>`).join('')}</div>`).join('')}
       <button class="btn green" id="dr-ok">できた！</button>
-      <p class="center muted">${st === 0 ? '' : 'きせた ものは そのまま きがえに なるよ'}</p>`;
+      <p class="center muted">きせた ものは 1にち（24じかん）たつと はずれるよ</p>`;
     area.querySelectorAll('.dbtn').forEach(b => b.onclick = () => { if (b.dataset.v) o[b.dataset.s] = b.dataset.v; else delete o[b.dataset.s]; draw(); });
     document.getElementById('dr-ok').onclick = async () => {
       const r = await api('dress', {o});
@@ -2714,7 +2876,7 @@ document.getElementById('btn-howto').onclick = () => {
       <li>🪙 のうトレや おせわで <b>育てっコイン</b>が たまるよ。<b>おみせ</b>で <b>ゆうぐと こうかん</b>したり、ばしょを ひろげたり できるよ</li>
       <li>🛝 おいた ゆうぐを タッチすると いっしょに あそぶよ</li>
       <li>🎰 <b>デイリーくじ</b>は 1にち 1かい。まいにち ひくと 3にちめ・7にちめに ボーナス！</li>
-      <li>👨‍👩‍👧 <b>みんなで 1ぴき</b>を そだてるよ</li>
+      <li>👨‍👩‍👧 <b>ひとり 1ぴき</b> そだてるよ。ごはん・コイン・おへやも ひとり ずつ。みんなの こも みられるよ</li>
       <li>🎓 <b>3にち</b>で そつぎょう！ そのあとは みまもって <b>おてつだい</b> してくれるよ</li>
     </ul>
     <button class="btn" id="r-ok">わかった！</button>`);

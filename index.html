@@ -432,6 +432,13 @@
   .other{background:#fffaf0; border-radius:14px; padding:8px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:13px;}
   .other .oimg{height:72px; display:flex; align-items:flex-end; justify-content:center; font-size:40px; padding-top:14px;}
   .other .muted{font-size:11px;}
+  button.other{border:0; font:inherit; color:inherit; cursor:pointer; box-shadow:0 3px 0 #ecdcc0; transition:transform .1s;}
+  button.other:active{transform:translateY(2px); box-shadow:0 1px 0 #ecdcc0;}
+  .other .go{font-style:normal; font-size:11px; font-weight:bold; color:#fff; background:#26a69a; border-radius:99px; padding:2px 8px; margin-top:3px;}
+  .visit-head{text-align:center; font-size:20px; margin:4px 0 8px;}
+  .visit-album{position:absolute; inset:0; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:10px; padding:60px 20px 20px;}
+  .visit-album img{height:70px;}
+  .btn.pink{background:#ff80ab; box-shadow:0 5px 0 #e0608b;}
   .btn.invite{background:#26a69a; box-shadow:0 5px 0 #00796b;}
   .mbtn.invite{background:#26a69a;}
   .menu{grid-template-columns:repeat(4,1fr) !important; gap:6px !important;}
@@ -605,6 +612,23 @@
   </section>
 
   <!-- ずかん -->
+  <section class="screen" id="s-visit">
+    <div class="topbar">
+      <div class="topleft"><button class="chip" id="visit-back">◀ じぶんの おへやに かえる</button></div>
+    </div>
+    <div class="visit-head" id="visit-head"></div>
+    <div class="stage" id="vstage"></div>
+    <div class="card" id="visit-info"></div>
+    <div class="row">
+      <button class="btn pink" id="v-pet">💕 なでなで</button>
+      <button class="btn aqua" id="v-hi">👋 やっほー</button>
+    </div>
+    <div class="card" id="visit-others" style="display:none">
+      <h2>🚪 ほかの おへやにも いく</h2>
+      <div class="others" id="visit-list"></div>
+    </div>
+  </section>
+
   <section class="screen" id="s-album">
     <div class="playhead">
       <button class="close" data-go="home">✕</button>
@@ -626,7 +650,7 @@
              空のままだと、この端末の中だけで遊べます（おためし用）。
    ========================================================= */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbwKsEIlmcHBw7fvBN_N5b6qukem6nQyg_f7zPh_Xc7UiFXBLTNLjtqNyUAX5pFilkzOVA/exec',
+  API_URL: '',
   REFRESH_SEC: 20,
 };
 
@@ -1367,7 +1391,7 @@ async function api(action, payload){
 
 async function refresh(){
   const r = await api('get');
-  if (r.ok && !washing){ state = r.state; renderHome(); renderTitleNow(); maybeCelebrate(); }
+  if (r.ok && !washing){ state = r.state; renderHome(); renderTitleNow(); maybeCelebrate(); renderVisit(false); }
   return r;
 }
 
@@ -1659,13 +1683,97 @@ function renderOthers(now){
   document.getElementById('others-card').style.display = names.length ? 'block' : 'none';
   document.getElementById('others').innerHTML = names.map(n => {
     const u = users[n], pet = u.pet;
-    if (!pet) return `<div class="other"><div class="oimg">📖</div><b>${esc(n)}</b><span class="muted">そつぎょう ${u.album.length}ひき</span></div>`;
+    if (!pet) return `<button class="other" data-n="${esc(n)}"><div class="oimg">📖</div><b>${esc(n)}</b><span class="muted">そつぎょう ${u.album.length}ひき</span><em class="go">🚪 あそびに いく</em></button>`;
     settleSleep(pet, now, null);
     const st = petStage(pet, now), ch = charOf(pet.kind);
-    return `<div class="other"><div class="oimg"><span style="position:relative;display:inline-block"><img src="${img(ch.k, st)}" style="height:70px;display:block" alt="">${outfitHTML(outfitActive(pet, Date.now()) ? pet.outfit : null, ch.k, st, 70)}</span></div>
-      <b>${esc(pet.name)}</b><span class="muted">${esc(n)}の こ・${ch.stages[st]}${pet.sleepAt ? ' 💤' : ''}</span></div>`;
+    return `<button class="other" data-n="${esc(n)}"><div class="oimg"><span style="position:relative;display:inline-block"><img src="${img(ch.k, st)}" style="height:70px;display:block" alt="">${outfitHTML(outfitActive(pet, Date.now()) ? pet.outfit : null, ch.k, st, 70)}</span></div>
+      <b>${esc(pet.name)}</b><span class="muted">${esc(n)}の こ・${ch.stages[st]}${pet.sleepAt ? ' 💤' : ''}</span><em class="go">🚪 あそびに いく</em></button>`;
   }).join('');
+  document.querySelectorAll('#others .other').forEach(b => b.onclick = () => openVisit(b.dataset.n));
 }
+
+/* ---- 🚪 ほかの ひとの おへやに あそびに いく（みるだけ。おせわは その ひとが するよ） ---- */
+let visiting = '';
+function openVisit(name){
+  if (!state.users || !state.users[name]) return;
+  visiting = name; show('visit'); renderVisit(true);
+}
+function visitTalk(pet, owner){
+  const now = Date.now(), pick = a => a[Math.floor(Math.random() * a.length)];
+  if (pet.sleepAt) return pick(['すやすや…', 'むにゃむにゃ…', 'Zzz…']);
+  if (petStage(pet, now) === 0) return pick(['（たまごが ゆれた！）', '（ころん…）']);
+  if (fullNow(pet, now) < 30) return pick([owner + 'さんに ごはん たのんでね…', 'おなか すいたなぁ']);
+  return pick(['いらっしゃい！', me.name + 'さん、あそびに きてくれたの？', 'ゆっくり していってね', 'うれしいな♪', owner + 'さんと くらしてるよ']);
+}
+function renderVisit(scrollTop){
+  if (current !== 'visit') return;
+  const u = (state.users || {})[visiting];
+  if (!u){ backHome(); return; }
+  const now = Date.now(), pet = u.pet;
+  document.getElementById('visit-head').innerHTML = `🏡 <b>${esc(visiting)}</b> の おへや`;
+  const stg = document.getElementById('vstage');
+  const btns = [document.getElementById('v-pet'), document.getElementById('v-hi')];
+  if (!pet){
+    const al = u.album || [];
+    stg.className = 'stage';
+    stg.innerHTML = `<div class="visit-album">${al.slice(0, 6).map(x => `<img src="${img(charOf(x.kind).k, 'face')}" alt="">`).join('')}</div>
+      <div class="bubble">${esc(visiting)}さんは いま たまごを えらんでいるよ</div>`;
+    document.getElementById('visit-info').innerHTML = `<p style="margin:0">📖 そつぎょう した こ：<b>${al.length}ひき</b></p>`;
+    btns.forEach(b => b.style.display = 'none');
+  } else {
+    btns.forEach(b => b.style.display = '');
+    settleSleep(pet, now, null);
+    const ch = charOf(pet.kind), st = petStage(pet, now), sleeping = !!pet.sleepAt;
+    const place = placeOf(u), scale = worldScale(place), poops = poopsNow(pet, now);
+    stg.className = 'stage' + (sleeping ? ' night' : isNight(now) ? ' dusk' : '');
+    stg.style.setProperty('--vw', (stg.clientWidth || 360) + 'px');
+    const toyHTML = toysOn(u).map((t, i) => `<div class="toy t-${t.k}" style="left:calc(var(--vw) * ${TOY_X[i]})">${TOY_ART[t.k]()}</div>`).join('');
+    const al = (u.album || []).slice(0, 2);
+    const watchers = sleeping ? '' : al.map((x, i) => `<div class="watcher ${i ? 'r' : ''}" style="${i ? 'right:6px' : 'left:6px'};animation-delay:${i * .7}s"><img src="${img(charOf(x.kind).k, 'face')}" alt=""></div>`).join('');
+    const petPart = (sleeping ? bedHTML(pet, now) : petHTML(pet, now)).replace('id="pet"', 'id="vpet"');
+    stg.innerHTML = `<div class="wscroll" id="vscroll"><div class="world" style="width:calc(var(--vw) * ${scale})">
+        ${PLACES.slice(0, place + 1).map((_, i) => segHTML(i)).join('')}
+        ${toyHTML}
+        <div class="firstscreen">${petPart}
+        ${poops.map((p, i) => { const sp = POOP_SPOTS[i % 3];
+          return `<div class="poop" style="${sp.l ? 'left:' + sp.l : 'right:' + sp.r};bottom:${sp.b}">${poopIcon(pet.cat)}<span class="stink">〰</span></div>`; }).join('')}</div>
+      </div></div>`
+      + (sleeping ? nightSky() : '')
+      + (scale > 1 ? `<div class="swipe">ひろいよ ▶</div>` : '')
+      + `<div class="bubble" id="vbubble">${esc(visitTalk(pet, visiting))}</div>`
+      + `<div class="petname">${esc(pet.name)}</div>`
+      + `<div class="petstage">${ch.stages[st]}</div>` + watchers;
+    const ws = document.getElementById('vscroll'), sw = stg.querySelector('.swipe');
+    if (sw){ ws.onscroll = () => sw.classList.toggle('hide', ws.scrollLeft > 20); }
+    stg.querySelectorAll('.poop').forEach(el => el.onclick = () => toast('うんちは ' + visiting + 'さんが おそうじ するよ。おしえて あげてね'));
+    stg.querySelectorAll('.toy').forEach(el => el.onclick = () => toast('ここは ' + visiting + 'さんの おもちゃ だよ'));
+    document.getElementById('vpet').onclick = () => visitPoke(pet, '');
+    const f = Math.round(fullNow(pet, now)), c = Math.round(cleanNow(pet, now));
+    const meter = (lb, v, cls) => `<div class="meter"><div class="label"><span>${lb}</span><span>${v}%</span></div><div class="bar ${cls}"><div style="width:${v}%"></div></div></div>`;
+    document.getElementById('visit-info').innerHTML = meter('おなか', f, 'full') + (st === 0 ? '' : meter('うれしさ', c, 'clean'))
+      + `<p class="muted" style="margin:6px 0 0">${sleeping ? '💤 いまは ねているよ。しずかにね' : poops.length ? '💩 うんちが ' + poops.length + 'こ あるよ' : 'げんき だよ！'}${(u.album || []).length ? '・📖 そつぎょう ' + u.album.length + 'ひき' : ''}</p>`;
+    btns[0].onclick = () => visitPoke(pet, pet.sleepAt ? '💤' : '💕');
+    btns[1].onclick = () => visitPoke(pet, '👋');
+  }
+  // ほかの おへや
+  const others = Object.keys(state.users || {}).filter(n => n !== visiting && n !== me.name && (state.users[n].pet || (state.users[n].album || []).length));
+  document.getElementById('visit-others').style.display = others.length ? 'block' : 'none';
+  document.getElementById('visit-list').innerHTML = others.map(n => { const q = state.users[n].pet;
+    return `<button class="other" data-n="${esc(n)}"><div class="oimg">${q ? `<img src="${img(charOf(q.kind).k, 'face')}" style="height:56px" alt="">` : '📖'}</div><b>${esc(n)}</b><em class="go">🚪 いく</em></button>`; }).join('');
+  document.querySelectorAll('#visit-list .other').forEach(b => b.onclick = () => openVisit(b.dataset.n));
+  if (scrollTop) window.scrollTo(0, 0);
+}
+function visitPoke(pet, icon){
+  const p = document.getElementById('vpet'); if (!p) return;
+  if (!pet.sleepAt){ p.classList.remove('jump'); void p.offsetWidth; p.classList.add('jump'); }
+  const b = document.getElementById('vbubble');
+  if (b) b.textContent = pet.sleepAt ? (icon === '👋' ? 'しーっ… ねてるよ 🤫' : 'むにゃ…（なでなで されて にっこり）')
+    : icon === '💕' ? 'えへへ、くすぐったい！' : icon === '👋' ? 'やっほー！ ' + me.name + 'さん！' : visitTalk(pet, visiting);
+  if (icon){ const fl = document.createElement('div'); fl.className = 'floaty'; fl.textContent = icon;
+    document.getElementById('vstage').appendChild(fl); setTimeout(() => fl.remove(), 1500); }
+}
+function backHome(){ visiting = ''; show('home'); renderHome(); }
+document.getElementById('visit-back').onclick = backHome;
 
 /* ---- そつぎょうした なかま（みまもり・おてつだい） ---- */
 const CHEERS = ['がんばれ〜', 'みてるよ！', 'いいこ いいこ', 'ファイト！', 'えらいね', 'いっしょに あそぼ'];
@@ -2994,8 +3102,8 @@ document.getElementById('btn-install').onclick = async () => {
   readInvite();
   if (isStandalone()) document.getElementById('btn-install').style.display = 'none';
   renderTitle(); show('title');
-  setInterval(() => { if ((current === 'home' || current === 'title') && !document.hidden) refresh(); }, CONFIG.REFRESH_SEC * 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (current === 'home' || current === 'title')) refresh(); });
+  setInterval(() => { if ((current === 'home' || current === 'title' || current === 'visit') && !document.hidden) refresh(); }, CONFIG.REFRESH_SEC * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (current === 'home' || current === 'title' || current === 'visit')) refresh(); });
   if (invitedBy && !LS.get('name', '')){ initSetup(); show('setup'); return; }   // しょうたいで きた ひとは すぐ なまえ にゅうりょく
   if (!me.name || (CONFIG.API_URL && !me.pass)) return;
   const r = await refresh();

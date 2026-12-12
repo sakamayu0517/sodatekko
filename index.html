@@ -432,6 +432,15 @@
   .other{background:#fffaf0; border-radius:14px; padding:8px 2px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:13px;}
   .other .oimg{height:72px; display:flex; align-items:flex-end; justify-content:center; font-size:40px; padding-top:14px;}
   .other .muted{font-size:11px;}
+  .btn.invite{background:#26a69a; box-shadow:0 5px 0 #00796b;}
+  .mbtn.invite{background:#26a69a;}
+  .menu{grid-template-columns:repeat(4,1fr) !important; gap:6px !important;}
+  .menu .mbtn{flex-direction:column; gap:0; padding:6px 2px; font-size:13px;}
+  .menu .mbtn span{font-size:22px;}
+  .qrbox{display:flex; justify-content:center; margin:8px auto; padding:10px; background:#fff; border-radius:16px; width:max-content;}
+  .notice{background:#fff3cd; border-radius:12px; padding:8px; font-size:13px; text-align:left;}
+  .small{font-size:12px;}
+  .welcome{background:#e0f2f1; border-radius:16px; padding:12px; text-align:center; font-weight:bold; margin-bottom:10px; animation:popin .4s;}
 </style>
 </head>
 <body>
@@ -451,6 +460,7 @@
       <button class="btn lot" id="t-lot">🎰 くじ</button>
       <button class="btn shop" id="t-shop">🏪 おみせ</button>
     </div>
+    <button class="btn invite" id="t-invite">💌 かぞくや ともだちを よぶ</button>
     <div class="row">
       <button class="btn gray" id="btn-howto">❓ あそびかた</button>
       <button class="btn gray" id="btn-install">📱 アイコンに する</button>
@@ -460,6 +470,7 @@
   <!-- はじめての せってい -->
   <section class="screen" id="s-setup">
     <h1>🌱 みんなで そだてっこ 🐣</h1>
+    <div class="welcome" id="setup-welcome" style="display:none"></div>
     <div class="card">
       <h2>なまえを おしえてね</h2>
       <input type="text" id="in-name" maxlength="10" placeholder="れい：はるちゃん">
@@ -498,6 +509,7 @@
       <button class="mbtn lot" id="btn-lot"><span>🎰</span>くじ</button>
       <button class="mbtn shop" id="btn-shop"><span>🏪</span>おみせ</button>
       <button class="mbtn album" id="btn-album"><span>📖</span>ずかん</button>
+      <button class="mbtn invite" id="btn-invite"><span>💌</span>よぶ</button>
     </div>
     <div id="home-bd"></div>
     <div class="stage" id="stage"></div>
@@ -1382,6 +1394,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 /* ---------- はじめての せってい ---------- */
 function initSetup(){
   document.getElementById('in-name').value = me.name;
+  document.getElementById('setup-welcome').innerHTML = invitedBy ? `💌 <b>${esc(invitedBy)}</b> から しょうたい されたよ！<br>なまえを いれて はじめてね` : '';
+  document.getElementById('setup-welcome').style.display = invitedBy ? 'block' : 'none';
+  document.getElementById('in-pass').value = me.pass || '';
   const bm = document.getElementById('in-bm'), bdd = document.getElementById('in-bdd');
   bm.innerHTML = '<option value="">-- がつ</option>' + Array.from({length:12}, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1}がつ</option>`).join('');
   bdd.innerHTML = '<option value="">-- にち</option>' + Array.from({length:31}, (_, i) => `<option value="${String(i + 1).padStart(2, '0')}">${i + 1}にち</option>`).join('');
@@ -1395,8 +1410,22 @@ function initSetup(){
     if (CONFIG.API_URL) me.pass = document.getElementById('in-pass').value.trim();
     const r = await api('get');
     if (!r.ok){ document.getElementById('setup-msg').textContent = r.error || 'うまく いかなかったよ'; return; }
+    // おなじ なまえの ひとが もう いたら かくにん（べつの ひとの こを そだてて しまわないように）
+    const prevName = LS.get('name', '');
+    const taken = r.state && r.state.users && r.state.users[me.name];
+    if (taken && prevName !== me.name && !initSetup.ok){
+      resultBox(`<div class="big">🤔</div><div class="msg">「${esc(me.name)}」は もう いるよ</div>
+        <p>${esc(me.name)}さん ほんにん？<br><span class="muted">ほんにんなら、その こ の つづきから あそべるよ</span></p>
+        <button class="btn green" id="nm-same">うん、じぶんだよ</button>
+        <button class="btn gray" id="nm-other">ちがう ひと（なまえを かえる）</button>`);
+      document.getElementById('nm-same').onclick = () => { hideResult(); initSetup.ok = true; document.getElementById('btn-setup').click(); };
+      document.getElementById('nm-other').onclick = () => { hideResult(); me.name = prevName; const i = document.getElementById('in-name'); i.value = ''; i.placeholder = 'べつの なまえを いれてね'; i.focus(); };
+      return;
+    }
+    initSetup.ok = false;
     LS.set('name', me.name); LS.set('pass', me.pass);
     state = r.state;
+    invitedBy = '';
     const bd = bm.value && bdd.value ? bm.value + '-' + bdd.value : '';
     if ((bm.value || bdd.value) && !bd){ toast('がつ と にち を りょうほう えらんでね'); return; }
     if (bd && !validBd(bd)){ toast('その ひづけは ないよ'); return; }
@@ -1409,6 +1438,62 @@ function initSetup(){
     goHome(); maybeCelebrate();
   };
 }
+
+/* ---------- 💌 しょうたい ---------- */
+/* しょうたいリンク：#join=あいことば&from=なまえ。ひらくと あいことばが はいった じょうたいで はじまる */
+function inviteURL(){
+  const base = location.href.split('#')[0];
+  const q = new URLSearchParams();
+  if (CONFIG.API_URL && me.pass) q.set('join', me.pass);
+  if (me.name) q.set('from', me.name);
+  return base + (q.toString() ? '#' + q.toString() : '');
+}
+let invitedBy = '';
+function readInvite(){
+  if (!location.hash) return;
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get('join') && !me.pass){ me.pass = q.get('join'); }
+  invitedBy = (q.get('from') || '').slice(0, 10);
+  history.replaceState(null, '', location.href.split('#')[0]);   // アドレスから けす
+}
+function loadQR(){
+  return new Promise(res => {
+    if (window.QRCode) return res(true);
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+    sc.onload = () => res(true); sc.onerror = () => res(false);
+    document.head.appendChild(sc);
+    setTimeout(() => res(!!window.QRCode), 4000);
+  });
+}
+async function openInvite(){
+  const url = inviteURL();
+  const msg = `🌱 みんなで そだてっこ 🐣\n${me.name ? me.name + 'から しょうたい だよ！' : 'いっしょに あそぼう！'}\nリンクを ひらいて、なまえを いれてね👇\n${url}`;
+  const shared = !!CONFIG.API_URL;
+  resultBox(`<div class="big">💌</div><div class="msg">かぞくや ともだちを よぼう</div>
+    ${shared ? '' : `<p class="notice">⚠️ いまは この たんまつ だけで あそぶ モードです。<br>かぞくで いっしょに あそぶには、おうちの ひとが さきに「Googleの せってい」（README の ステップ2）を してね。<br><span class="muted">このまま おくると、それぞれ べつべつに あそぶ ことに なるよ</span></p>`}
+    <div id="qr" class="qrbox"></div>
+    <p class="muted" style="margin:4px 0 8px">ちかくに いる ひとは カメラで よみとってね</p>
+    <button class="btn green" id="iv-share">📤 LINE などで おくる</button>
+    <button class="btn blue" id="iv-copy">📋 リンクを コピー</button>
+    ${shared ? '<p class="muted small">🔑 リンクには あいことばが はいっているよ。しっている ひと だけに おくってね</p>' : ''}
+    <button class="btn gray" id="r-ok">とじる</button>`);
+  document.getElementById('r-ok').onclick = hideResult;
+  document.getElementById('iv-share').onclick = async () => {
+    if (navigator.share){ try { await navigator.share({title:'みんなで そだてっこ', text:msg}); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+    window.open('https://line.me/R/share?text=' + encodeURIComponent(msg), '_blank');
+  };
+  document.getElementById('iv-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(msg); toast('コピー したよ！ メッセージに はりつけてね'); }
+    catch(e){ prompt('この ぶんを コピーしてね', msg); }
+  };
+  if (await loadQR()){
+    const box = document.getElementById('qr');
+    if (box){ box.innerHTML = ''; new QRCode(box, {text:url, width:180, height:180, correctLevel:QRCode.CorrectLevel.M}); }
+  } else { const box = document.getElementById('qr'); if (box) box.style.display = 'none'; }
+}
+document.getElementById('t-invite').onclick = openInvite;
+document.getElementById('btn-invite').onclick = openInvite;
 
 /* ---------- なにを そだてる？ ---------- */
 let pickKind = null;
@@ -2906,10 +2991,12 @@ document.getElementById('btn-install').onclick = async () => {
 
 /* ---------- スタート ---------- */
 (async function boot(){
+  readInvite();
   if (isStandalone()) document.getElementById('btn-install').style.display = 'none';
   renderTitle(); show('title');
   setInterval(() => { if ((current === 'home' || current === 'title') && !document.hidden) refresh(); }, CONFIG.REFRESH_SEC * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (current === 'home' || current === 'title')) refresh(); });
+  if (invitedBy && !LS.get('name', '')){ initSetup(); show('setup'); return; }   // しょうたいで きた ひとは すぐ なまえ にゅうりょく
   if (!me.name || (CONFIG.API_URL && !me.pass)) return;
   const r = await refresh();
   if (!r.ok) lastBootError = r.error || '';
